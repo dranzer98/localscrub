@@ -24,7 +24,7 @@ import {
   formatBytes,
   megabytesToBytes,
 } from '../engine/settings'
-import { APP_ROUTES } from '../routes'
+import { pathForPreset } from '../routes'
 import type {
   ExportProgress,
   ExportResult,
@@ -185,7 +185,7 @@ export function ExportPanel({
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Preset</p>
             <div className="flex flex-wrap gap-1.5">
               {WORKFLOW_PRESETS.map((preset) => {
-                const path = APP_ROUTES.find((r) => r.presetId === preset.id)?.path ?? '/'
+                const path = pathForPreset(preset.id)
                 return (
                   <Link
                     key={preset.id}

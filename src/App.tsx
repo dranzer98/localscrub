@@ -19,7 +19,6 @@ import { Header } from './components/Header'
 import { PageGrid } from './components/PageGrid'
 import { QualityGateDialog } from './components/QualityGateDialog'
 import { RedactionCanvas } from './components/RedactionCanvas'
-import { SeoContent } from './components/SeoContent'
 import { nextRotation, rotateBoxClockwise } from './engine/geometry'
 import {
   downloadBytes,
@@ -33,7 +32,7 @@ import { downloadPdf, exportPdf, scrubbedFileName } from './engine/pdfExporter'
 import { countPii, scanPagesForPii, summarizePii } from './engine/piiScanner'
 import { createSamplePdf } from './engine/samplePdf'
 import { WORKFLOW_PRESETS, formatBytes } from './engine/settings'
-import { matchRoute } from './routes'
+import { matchPdfRoute } from './routes'
 import { DocumentMeta } from './seo/DocumentMeta'
 import type {
   ExportProgress,
@@ -62,7 +61,7 @@ interface ThumbEntry {
 
 export default function App() {
   const location = useLocation()
-  const route = matchRoute(location.pathname)
+  const route = matchPdfRoute(location.pathname)
 
   const [step, setStep] = useState<Step>('upload')
   const [files, setFiles] = useState<SourceFile[]>([])
@@ -509,22 +508,25 @@ export default function App() {
                   body="Merge PDFs and phone photos, auto-detect PII, then export a scrubbed PDF or image ZIP for strict portals."
                 />
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-sm text-emerald-900">
-                  <p className="font-semibold">More local tools</p>
+                  <p className="font-semibold">Questions?</p>
                   <p className="mt-1 text-emerald-800/90">
-                    Need Marketplace photo scrubbing or Discord-sized video? Try{' '}
-                    <Link to="/scrub-image" className="font-semibold underline-offset-2 hover:underline">
-                      Image EXIF &amp; Blur
+                    See the{' '}
+                    <Link to="/faq" className="font-semibold underline-offset-2 hover:underline">
+                      FAQ
                     </Link>{' '}
-                    and{' '}
+                    for redaction, compression, and image-to-PDF details, or open{' '}
+                    <Link to="/scrub-image" className="font-semibold underline-offset-2 hover:underline">
+                      Images
+                    </Link>{' '}
+                    /{' '}
                     <Link to="/compress-video" className="font-semibold underline-offset-2 hover:underline">
-                      Video Compress
+                      Video
                     </Link>
-                    , still with zero uploads.
+                    .
                   </p>
                 </div>
               </aside>
             </div>
-            <SeoContent />
           </>
         )}
 

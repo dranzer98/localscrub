@@ -1,13 +1,30 @@
 import { ShieldCheck, WifiOff } from 'lucide-react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
 const TOOLS = [
-  { to: '/', label: 'PDF', end: true },
+  { to: '/pdf', label: 'PDF' },
   { to: '/scrub-image', label: 'Images' },
   { to: '/compress-video', label: 'Video' },
+  { to: '/faq', label: 'FAQ' },
 ] as const
 
+function isToolActive(pathname: string, to: string): boolean {
+  if (to === '/pdf') {
+    return (
+      pathname === '/pdf' ||
+      pathname.startsWith('/redact-pdf') ||
+      pathname.startsWith('/apartment-') ||
+      pathname.startsWith('/resume-') ||
+      pathname.startsWith('/scrub-pdf') ||
+      pathname.startsWith('/compress-pdf')
+    )
+  }
+  return pathname === to
+}
+
 export function Header() {
+  const { pathname } = useLocation()
+
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/85 backdrop-blur supports-[backdrop-filter]:bg-white/70">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
@@ -24,20 +41,23 @@ export function Header() {
         </Link>
 
         <nav aria-label="Tools" className="hidden items-center gap-1 sm:flex">
-          {TOOLS.map((tool) => (
-            <NavLink
-              key={tool.to}
-              to={tool.to}
-              end={'end' in tool ? tool.end : false}
-              className={({ isActive }) =>
-                `rounded-lg px-2.5 py-1.5 text-sm font-medium transition ${
-                  isActive ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`
-              }
-            >
-              {tool.label}
-            </NavLink>
-          ))}
+          {TOOLS.map((tool) => {
+            const active = isToolActive(pathname, tool.to)
+            return (
+              <Link
+                key={tool.to}
+                to={tool.to}
+                aria-current={active ? 'page' : undefined}
+                className={`rounded-lg px-2.5 py-1.5 text-sm font-medium transition ${
+                  active
+                    ? 'bg-slate-900 text-white'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`}
+              >
+                {tool.label}
+              </Link>
+            )
+          })}
         </nav>
 
         <span
@@ -53,24 +73,22 @@ export function Header() {
           <WifiOff className="hidden size-3.5 sm:block" />
         </span>
       </div>
-      <nav
-        aria-label="Tools"
-        className="flex gap-1 border-t border-slate-100 px-4 py-1.5 sm:hidden"
-      >
-        {TOOLS.map((tool) => (
-          <NavLink
-            key={tool.to}
-            to={tool.to}
-            end={'end' in tool ? tool.end : false}
-            className={({ isActive }) =>
-              `flex-1 rounded-md py-1.5 text-center text-xs font-semibold ${
-                isActive ? 'bg-slate-900 text-white' : 'text-slate-600'
-              }`
-            }
-          >
-            {tool.label}
-          </NavLink>
-        ))}
+      <nav aria-label="Tools" className="flex gap-1 border-t border-slate-100 px-4 py-1.5 sm:hidden">
+        {TOOLS.map((tool) => {
+          const active = isToolActive(pathname, tool.to)
+          return (
+            <Link
+              key={tool.to}
+              to={tool.to}
+              aria-current={active ? 'page' : undefined}
+              className={`flex-1 rounded-md py-1.5 text-center text-xs font-semibold ${
+                active ? 'bg-slate-900 text-white' : 'text-slate-600'
+              }`}
+            >
+              {tool.label}
+            </Link>
+          )
+        })}
       </nav>
     </header>
   )

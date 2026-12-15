@@ -1,6 +1,4 @@
-import { Link } from 'react-router-dom'
-
-const USE_CASES = [
+export const USE_CASES = [
   {
     to: '/apartment-application-packet',
     title: 'Apartment and loan packets',
@@ -31,9 +29,9 @@ const USE_CASES = [
     title: 'Local video shrinker',
     body: 'Compress MP4 and MOV files under Discord (10 MB) or email (25 MB) limits with ffmpeg.wasm loaded only on that route.',
   },
-]
+] as const
 
-const STEPS = [
+export const PDF_STEPS = [
   {
     title: 'Add PDFs or images locally',
     body: 'Drop PDFs and phone photos into your browser tab. Images become PDF pages with EXIF stripped. Files stay in memory; LocalScrub never uploads them.',
@@ -46,16 +44,16 @@ const STEPS = [
     title: 'Scrub and download',
     body: 'Inspect Author, Creator, Producer, and dates, then download a scrubbed PDF or a ZIP of high-resolution page images for portals that reject PDFs.',
   },
-]
+] as const
 
-const FAQS: { q: string; a: string }[] = [
+export const FAQS: { q: string; a: string }[] = [
   {
     q: 'Does LocalScrub upload my PDF?',
-    a: 'No. Every operation runs in your browser with pdf.js and pdf-lib. Once the page has loaded, you can disconnect from the internet and keep working.',
+    a: 'No. Every operation runs in your browser with pdf.js and pdf-lib. Once the page has loaded, you can disconnect from the internet and keep working on PDFs and images.',
   },
   {
     q: 'How do I redact a bank statement offline?',
-    a: 'Open LocalScrub, drop the statement, click the page, and drag black boxes over SSNs or account numbers. On export, choose Flatten All Pages so the blacked-out text cannot be selected or recovered from a text layer.',
+    a: 'Open the PDF studio, drop the statement, click the page, and drag black boxes over SSNs or account numbers. On export, choose Flatten All Pages so the blacked-out text cannot be selected or recovered from a text layer.',
   },
   {
     q: 'How do I remove PDF author metadata for free?',
@@ -89,66 +87,12 @@ const FAQS: { q: string; a: string }[] = [
     q: 'Can I convert JPG or PNG photos to PDF offline?',
     a: 'Yes. Drop JPG, PNG, or WebP files alongside PDFs. LocalScrub re-encodes each image (which strips GPS and camera EXIF), wraps it as a PDF page, and lets you merge it into the same packet before redacting and exporting.',
   },
+  {
+    q: 'Can I resize photos for passport or visa forms?',
+    a: 'Yes. On the image studio, choose a size preset (for example US 2×2″ at 300 DPI), crop with aspect lock, optionally set a soft file-size target, and download. Presets match common pixel sizes; always confirm the official guide before filing.',
+  },
+  {
+    q: 'Does video compression upload my file?',
+    a: 'No. Encoding runs in your browser with ffmpeg.wasm. The encoder binary is downloaded from jsDelivr on first use of that page because it is too large to ship in the static app build; your video stays local.',
+  },
 ]
-
-/** Below-the-fold marketing and FAQ copy for humans and search crawlers. */
-export function SeoContent() {
-  return (
-    <section className="mt-16 border-t border-slate-200 pt-14" aria-label="About LocalScrub">
-      <div className="mx-auto max-w-3xl">
-        <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
-          Free offline PDF redaction, compression, and image-to-PDF
-        </h2>
-        <p className="mt-3 text-base leading-relaxed text-slate-600">
-          LocalScrub is a zero-upload PDF privacy studio for people who need to redact bank statements,
-          turn smartphone photos into PDF pages with EXIF stripped, flatten pages so text cannot be copied,
-          compress packets under portal size limits, or export scrubbed pages as a PNG/JPEG ZIP, without
-          trusting a SaaS uploader. The tools run entirely in this tab.
-        </p>
-      </div>
-
-      <div className="mt-12">
-        <h2 className="text-xl font-semibold tracking-tight text-slate-900">How it works</h2>
-        <ol className="mt-6 grid gap-6 sm:grid-cols-3">
-          {STEPS.map((step, i) => (
-            <li key={step.title}>
-              <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Step {i + 1}</p>
-              <h3 className="mt-1 text-base font-semibold text-slate-900">{step.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{step.body}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-
-      <div className="mt-14">
-        <h2 className="text-xl font-semibold tracking-tight text-slate-900">Common use cases</h2>
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-          {USE_CASES.map((item) => (
-            <li key={item.to} className="rounded-xl border border-slate-200 bg-white p-5">
-              <h3 className="text-base font-semibold text-slate-900">
-                <Link to={item.to} className="hover:text-emerald-800">
-                  {item.title}
-                </Link>
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.body}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="mt-14">
-        <h2 className="text-xl font-semibold tracking-tight text-slate-900">Privacy FAQ</h2>
-        <dl className="mt-6 space-y-5">
-          {FAQS.map((faq) => (
-            <div key={faq.q} className="border-b border-slate-100 pb-5 last:border-0">
-              <dt>
-                <h3 className="text-base font-semibold text-slate-900">{faq.q}</h3>
-              </dt>
-              <dd className="mt-2 text-sm leading-relaxed text-slate-600">{faq.a}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </section>
-  )
-}

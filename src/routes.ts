@@ -19,6 +19,31 @@ const byId = (id: string) => {
   return preset
 }
 
+/** Marketing home (not the PDF studio). */
+export const HOME_ROUTE: AppRoute = {
+  path: '/',
+  presetId: null,
+  title: 'LocalScrub: Zero-upload privacy tools for PDFs, photos & video',
+  description:
+    'Redact and compress PDFs, scrub photo EXIF, crop passport sizes, and shrink video locally. Free browser tools with zero uploads.',
+  h1: 'Privacy tools that never upload your files.',
+  lead:
+    'LocalScrub redacts PDFs, strips photo GPS, and compresses video entirely in your browser. Close the tab and nothing remains on a server, because nothing was sent.',
+  settings: DEFAULT_SETTINGS,
+}
+
+export const FAQ_ROUTE: AppRoute = {
+  path: '/faq',
+  presetId: null,
+  title: 'LocalScrub FAQ — Offline PDF, image & video privacy',
+  description:
+    'Answers about zero-upload PDF redaction, metadata scrubbing, image-to-PDF, EXIF removal, passport photo sizes, and local video compression.',
+  h1: 'Frequently asked questions',
+  lead:
+    'How LocalScrub keeps files on your device, how redaction and compression work, and what the image and video tools can do.',
+  settings: DEFAULT_SETTINGS,
+}
+
 export const TOOL_ROUTES: AppRoute[] = [
   {
     path: '/scrub-image',
@@ -44,11 +69,12 @@ export const TOOL_ROUTES: AppRoute[] = [
   },
 ]
 
-export const APP_ROUTES: AppRoute[] = [
+/** PDF studio entry + SEO/preset deep links. */
+export const PDF_ROUTES: AppRoute[] = [
   {
-    path: '/',
+    path: '/pdf',
     presetId: null,
-    title: 'LocalScrub: Zero-upload PDF redaction, compress & image-to-PDF',
+    title: 'Redact & Compress PDFs Offline — Image-to-PDF | LocalScrub',
     description:
       'Redact PDFs, convert JPG/PNG photos to PDF with EXIF stripped, compress under portal limits, and export page images as a ZIP. Free, offline, zero uploads.',
     h1: 'Redact, compress, and build PDF packets without uploading them anywhere.',
@@ -113,9 +139,17 @@ export const APP_ROUTES: AppRoute[] = [
   },
 ]
 
-export function matchRoute(pathname: string): AppRoute {
+/** @deprecated Prefer PDF_ROUTES; kept for Dropzone preset lookups. */
+export const APP_ROUTES = PDF_ROUTES
+
+export function matchPdfRoute(pathname: string): AppRoute {
   const normalized = pathname.replace(/\/+$/, '') || '/'
-  return APP_ROUTES.find((r) => r.path === normalized) ?? APP_ROUTES[0]
+  return PDF_ROUTES.find((r) => r.path === normalized) ?? PDF_ROUTES[0]
+}
+
+/** @deprecated Use matchPdfRoute for the PDF studio. */
+export function matchRoute(pathname: string): AppRoute {
+  return matchPdfRoute(pathname)
 }
 
 export function matchToolRoute(pathname: string): AppRoute {
@@ -123,7 +157,17 @@ export function matchToolRoute(pathname: string): AppRoute {
   return TOOL_ROUTES.find((r) => r.path === normalized) ?? TOOL_ROUTES[0]
 }
 
+export function matchSiteRoute(pathname: string): AppRoute {
+  const normalized = pathname.replace(/\/+$/, '') || '/'
+  if (normalized === '/faq') return FAQ_ROUTE
+  return HOME_ROUTE
+}
+
 export function canonicalUrl(path: string): string {
   if (path === '/') return `${SITE_ORIGIN}/`
   return `${SITE_ORIGIN}${path}`
+}
+
+export function pathForPreset(presetId: string): string {
+  return PDF_ROUTES.find((r) => r.presetId === presetId)?.path ?? '/pdf'
 }

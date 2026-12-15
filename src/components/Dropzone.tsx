@@ -1,7 +1,7 @@
 import { Check, FileLock2, FileUp, Loader2 } from 'lucide-react'
 import { useRef, useState, type DragEvent, type MouseEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { APP_ROUTES } from '../routes'
+import { pathForPreset } from '../routes'
 import { WORKFLOW_PRESETS } from '../engine/settings'
 
 interface DropzoneProps {
@@ -11,10 +11,6 @@ interface DropzoneProps {
   loading: boolean
   sampleLoading?: boolean
   compact?: boolean
-}
-
-function pathForPreset(presetId: string): string {
-  return APP_ROUTES.find((r) => r.presetId === presetId)?.path ?? '/'
 }
 
 export function Dropzone({

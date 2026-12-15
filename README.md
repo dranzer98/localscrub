@@ -65,13 +65,15 @@ own origin. The pdf.js worker is bundled through Vite's `?url` import.
 
 | Path | Intent |
 | --- | --- |
-| `/` | Homepage |
+| `/` | Marketing home |
+| `/pdf` | PDF studio |
+| `/faq` | FAQ and use cases |
 | `/redact-pdf-offline` | General offline redaction |
 | `/apartment-application-packet` | Loan / apartment preset |
 | `/resume-privacy-scrub` | Resume / ATS-friendly scrub |
 | `/scrub-pdf-metadata` | Metadata removal |
 | `/compress-pdf-under-2mb` | Portal size limit |
-| `/scrub-image` | Image EXIF + blur studio |
+| `/scrub-image` | Image EXIF + crop studio |
 | `/compress-video` | Local video compress |
 
 ## Project layout
@@ -80,7 +82,8 @@ own origin. The pdf.js worker is bundled through Vite's `?url` import.
 src/
 ├── types/pdf.ts                 # PageItem, RedactionBox (normalized), ExportSettings, …
 ├── routes.ts                    # SEO routes and preset deep links
-├── pages/                       # /scrub-image and /compress-video
+├── pages/                       # Home, FAQ, /scrub-image, /compress-video
+├── content/siteCopy.ts          # Shared FAQ and use-case copy
 ├── seo/DocumentMeta.tsx         # title / Open Graph / canonical updates
 ├── engine/
 │   ├── pdfLoader.ts             # pdf.js loading, thumbnails, metadata extraction
