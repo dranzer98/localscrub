@@ -34,6 +34,9 @@ export const COMPRESSION_ORDER: CompressionLevel[] = ['high', 'balanced', 'small
 /** Last-resort profile used when a size target is still exceeded. */
 export const FALLBACK_PROFILE = { quality: 0.45, scale: 1.1 }
 
+/** Default portal upload cap used by the Strict Portal Limit preset. */
+export const DEFAULT_PORTAL_LIMIT_BYTES = 2 * 1024 * 1024
+
 export const DEFAULT_SETTINGS: ExportSettings = {
   flattenMode: 'all',
   compression: 'balanced',
@@ -65,14 +68,14 @@ export const WORKFLOW_PRESETS: WorkflowPreset[] = [
     },
   },
   {
-    id: 'portal-2mb',
-    label: 'Strict Portal Limit (< 2MB)',
-    description: 'Strip metadata with aggressive compression and a 2MB target',
+    id: 'portal-limit',
+    label: 'Strict Portal Limit',
+    description: 'Aggressive compression with a custom size target (default 2 MB)',
     settings: {
       flattenMode: 'all',
       compression: 'small',
       stripMetadata: true,
-      targetMaxBytes: 2 * 1024 * 1024,
+      targetMaxBytes: DEFAULT_PORTAL_LIMIT_BYTES,
     },
   },
 ]
@@ -81,4 +84,12 @@ export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+}
+
+export function bytesToMegabytes(bytes: number): number {
+  return bytes / (1024 * 1024)
+}
+
+export function megabytesToBytes(mb: number): number {
+  return Math.round(mb * 1024 * 1024)
 }

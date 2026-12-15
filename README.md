@@ -10,7 +10,7 @@ keeps working.
 ## Features
 
 - **Three-step workflow**: Add PDFs → Arrange & Redact → Scrub & Export.
-- **Workflow presets**: *Apartment / Loan Packet*, *Resume Privacy Scrub*, *Strict Portal Limit (< 2MB)*.
+- **Workflow presets**: *Apartment / Loan Packet*, *Resume Privacy Scrub*, *Strict Portal Limit* (custom size target, default 2 MB).
 - **Destructive redaction**: boxes are stored as normalized (0..1) coordinates and burned into the page
   bitmap with `ctx.fillRect('#000000')` on a 2.0× (or 1.5×) canvas. The original text under a box is gone,
   not covered.

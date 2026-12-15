@@ -16,8 +16,11 @@ import { describeHiddenContent, pageNeedsRaster } from '../engine/pdfExporter'
 import {
   COMPRESSION_ORDER,
   COMPRESSION_PROFILES,
+  DEFAULT_PORTAL_LIMIT_BYTES,
   WORKFLOW_PRESETS,
+  bytesToMegabytes,
   formatBytes,
+  megabytesToBytes,
 } from '../engine/settings'
 import type {
   ExportProgress,
@@ -27,8 +30,6 @@ import type {
   PageItem,
   SourceFile,
 } from '../types/pdf'
-
-const TWO_MB = 2 * 1024 * 1024
 
 interface ExportPanelProps {
   files: SourceFile[]
@@ -277,20 +278,50 @@ export function ExportPanel({
             </p>
           </div>
 
-          <label className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-lg border border-slate-200 p-3 text-sm hover:bg-slate-50">
-            <input
-              type="checkbox"
-              className="mt-0.5 size-4 accent-emerald-600"
-              checked={settings.targetMaxBytes !== null}
-              onChange={(e) => update({ targetMaxBytes: e.target.checked ? TWO_MB : null })}
-            />
-            <span>
-              <span className="font-medium text-slate-800">Keep under 2 MB</span>
-              <span className="block text-xs text-slate-500">
-                Automatically re-compresses at a lower resolution if the first pass is too large.
+          <div className="mt-4 rounded-lg border border-slate-200 p-3 text-sm">
+            <label className="flex cursor-pointer items-start gap-2.5">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-4 accent-emerald-600"
+                checked={settings.targetMaxBytes !== null}
+                onChange={(e) =>
+                  update({
+                    targetMaxBytes: e.target.checked
+                      ? settings.targetMaxBytes ?? DEFAULT_PORTAL_LIMIT_BYTES
+                      : null,
+                  })
+                }
+              />
+              <span>
+                <span className="font-medium text-slate-800">Enforce portal size limit</span>
+                <span className="block text-xs text-slate-500">
+                  Re-compresses at a lower resolution if the first pass exceeds your target.
+                </span>
               </span>
-            </span>
-          </label>
+            </label>
+            {settings.targetMaxBytes !== null && (
+              <div className="mt-3 flex items-center gap-2 pl-6">
+                <label htmlFor="portal-limit-mb" className="text-xs font-medium text-slate-600">
+                  Max size
+                </label>
+                <input
+                  id="portal-limit-mb"
+                  type="number"
+                  min={0.1}
+                  max={50}
+                  step={0.1}
+                  value={Number(bytesToMegabytes(settings.targetMaxBytes).toFixed(2))}
+                  onChange={(e) => {
+                    const mb = Number(e.target.value)
+                    if (!Number.isFinite(mb) || mb <= 0) return
+                    update({ targetMaxBytes: megabytesToBytes(Math.min(50, mb)) })
+                  }}
+                  className="w-20 rounded-md border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-900 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                />
+                <span className="text-xs font-medium text-slate-500">MB</span>
+              </div>
+            )}
+          </div>
 
           <dl className="mt-5 grid grid-cols-3 gap-2 text-center">
             <Stat label="Pages" value={pages.length} />
@@ -466,15 +497,15 @@ function ResultSummary({
         </div>
       </div>
 
-      {result.usedFallback && (
+      {result.usedFallback && target !== null && (
         <p className="mt-3 text-xs text-slate-600">
-          The first pass exceeded 2 MB, so pages were re-rendered at a lower resolution.
+          The first pass exceeded {formatBytes(target)}, so pages were re-rendered at a lower resolution.
         </p>
       )}
-      {overTarget && (
+      {overTarget && target !== null && (
         <p className="mt-3 flex gap-1.5 text-xs text-amber-700">
           <AlertTriangle className="mt-px size-3.5 shrink-0" />
-          Still above 2 MB. Remove pages or split the packet to meet the portal limit.
+          Still above {formatBytes(target)}. Remove pages or split the packet to meet the portal limit.
         </p>
       )}
 
