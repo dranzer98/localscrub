@@ -44,24 +44,21 @@ npm run lint
 fonts, CMaps, ICC profiles and WASM image decoders into `public/pdfjs/` so they are served from the app's
 own origin. The pdf.js worker is bundled through Vite's `?url` import.
 
-## Deploy to localscrub.app (Cloudflare Pages)
+## Deploy to localscrub.app (Cloudflare)
 
-This is a static Vite app (`dist/`). Host it on Cloudflare Pages and attach the domain you already
-registered.
+This is a static Vite app (`dist/`). It deploys as a Cloudflare Worker with static assets
+(`wrangler.toml` → `[assets]`), then you attach the domain you already registered.
 
-### Option A: Cloudflare dashboard (fastest)
+### Option A: Cloudflare dashboard (Git connected)
 
-1. Open [Cloudflare Pages](https://dash.cloudflare.com/509093cf65ed7204650865f320339d8d/pages) → **Create** → **Connect to Git**.
-2. Pick `dranzer98/localscrub`, production branch `main`.
-3. Build settings (important):
-   - **Framework preset:** Vite
+1. Open the project in [Workers & Pages](https://dash.cloudflare.com/509093cf65ed7204650865f320339d8d/workers-and-pages).
+2. Keep these build settings (do **not** empty the deploy field; the dashboard often returns
+   **Invalid request body** if you try):
    - **Build command:** `npm run build`
-   - **Deploy command:** leave empty (do **not** use `npx wrangler deploy`)
-   - **Build output directory:** `dist`
-   - **Root directory:** `/`
-4. Deploy. When the first deploy finishes, open **Custom domains** → **Set up a custom domain** → `localscrub.app` (and optionally `www.localscrub.app`). Because the domain is already on this Cloudflare account, DNS records are created for you.
-
-If a deploy fails with `Missing entry-point to Worker script`, the project still has a Workers-style deploy command. Clear it under **Settings → Builds & deployments**, keep output directory `dist`, and retry.
+   - **Deploy command:** `npx wrangler deploy`
+3. Retry the deployment. After it succeeds, open **Custom domains** → add `localscrub.app`
+   (and optionally `www.localscrub.app`). Because the domain is already on this account, DNS
+   is usually configured for you.
 
 ### Option B: GitHub Actions
 
@@ -71,11 +68,10 @@ repository secrets under **Settings → Secrets and variables → Actions**:
 | Secret | Where to get it |
 | --- | --- |
 | `CLOUDFLARE_ACCOUNT_ID` | `509093cf65ed7204650865f320339d8d` (from your dashboard URL) |
-| `CLOUDFLARE_API_TOKEN` | [Create token](https://dash.cloudflare.com/profile/api-tokens) with **Account → Cloudflare Pages → Edit** |
+| `CLOUDFLARE_API_TOKEN` | [Create token](https://dash.cloudflare.com/profile/api-tokens) with **Account → Workers Scripts → Edit** |
 
-Then either wait for the next push, or run **Actions → Deploy to Cloudflare Pages → Run workflow**. After
-the Pages project exists, attach `localscrub.app` under the project's **Custom domains** tab the same way
-as in option A.
+Then either wait for the next push, or run **Actions → Deploy to Cloudflare → Run workflow**. Attach
+`localscrub.app` under the Worker's **Custom domains** tab after the first successful deploy.
 
 ### Option C: Deploy from your laptop
 

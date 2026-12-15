@@ -1,7 +1,12 @@
-# Cloudflare Pages project for localscrub.app.
-# In the Pages dashboard: Build command = `npm run build`,
-# Deploy command = leave blank, Build output directory = `dist`.
-# CLI: npm run build && npx wrangler pages deploy dist --project-name=localscrub
+# Static site on Cloudflare Workers (assets). Dashboard settings:
+#   Build command:  npm run build
+#   Deploy command: npx wrangler deploy
+# Do not clear the deploy command — Cloudflare's form often returns
+# "Invalid request body" when that field is emptied.
 name = "localscrub"
 compatibility_date = "2026-12-15"
-pages_build_output_dir = "dist"
+
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
+html_handling = "auto-trailing-slash"
