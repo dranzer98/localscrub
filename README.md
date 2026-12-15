@@ -44,6 +44,44 @@ npm run lint
 fonts, CMaps, ICC profiles and WASM image decoders into `public/pdfjs/` so they are served from the app's
 own origin. The pdf.js worker is bundled through Vite's `?url` import.
 
+## Deploy to localscrub.app (Cloudflare Pages)
+
+This is a static Vite app (`dist/`). Host it on Cloudflare Pages and attach the domain you already
+registered.
+
+### Option A: Cloudflare dashboard (fastest)
+
+1. Open [Cloudflare Pages](https://dash.cloudflare.com/509093cf65ed7204650865f320339d8d/pages) → **Create** → **Connect to Git**.
+2. Pick `dranzer98/localscrub`, production branch `main`.
+3. Build settings:
+   - **Framework preset:** Vite
+   - **Build command:** `npm run build`
+   - **Build output directory:** `dist`
+   - **Root directory:** `/`
+4. Deploy. When the first deploy finishes, open **Custom domains** → **Set up a custom domain** → `localscrub.app` (and optionally `www.localscrub.app`). Because the domain is already on this Cloudflare account, DNS records are created for you.
+
+### Option B: GitHub Actions
+
+The workflow in `.github/workflows/deploy-cloudflare.yml` deploys on every push to `main`. Add these
+repository secrets under **Settings → Secrets and variables → Actions**:
+
+| Secret | Where to get it |
+| --- | --- |
+| `CLOUDFLARE_ACCOUNT_ID` | `509093cf65ed7204650865f320339d8d` (from your dashboard URL) |
+| `CLOUDFLARE_API_TOKEN` | [Create token](https://dash.cloudflare.com/profile/api-tokens) with **Account → Cloudflare Pages → Edit** |
+
+Then either wait for the next push, or run **Actions → Deploy to Cloudflare Pages → Run workflow**. After
+the Pages project exists, attach `localscrub.app` under the project's **Custom domains** tab the same way
+as in option A.
+
+### Option C: Deploy from your laptop
+
+```bash
+npm i -D wrangler
+npx wrangler login
+npm run deploy
+```
+
 ## Privacy guarantees
 
 - Production builds ship a strict `Content-Security-Policy` (`default-src 'self'`, `connect-src 'self' blob: data:`),

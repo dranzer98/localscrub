@@ -1,0 +1,9 @@
+# Cloudflare Pages project for localscrub.app.
+# Connect this repo in the Cloudflare dashboard, or deploy with:
+#   npm run build && npx wrangler pages deploy dist --project-name=localscrub
+name = "localscrub"
+compatibility_date = "2026-12-15"
+pages_build_output_dir = "dist"
+
+[vars]
+# Pure static client; no server-side bindings.
