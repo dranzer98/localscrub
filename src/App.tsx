@@ -510,27 +510,26 @@ export default function App() {
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>LocalScrub · localscrub.app</p>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
             <a
               href="https://github.com/dranzer98/localscrub/blob/main/LICENSE"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 font-medium text-slate-600 transition hover:border-slate-300 hover:bg-white hover:text-slate-900"
+              className="inline-flex items-center gap-1.5 text-slate-500 transition hover:text-slate-900"
               title="MIT License"
             >
-              <MitMark className="size-3.5" />
+              <LawMark className="size-3.5" />
               MIT License
             </a>
             <a
               href="https://github.com/dranzer98/localscrub"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 font-medium text-slate-600 transition hover:border-slate-300 hover:bg-white hover:text-slate-900"
+              className="text-slate-500 transition hover:text-slate-900"
               aria-label="LocalScrub source code on GitHub"
               title="Source on GitHub"
             >
-              <GitHubMark className="size-3.5" />
-              GitHub
+              <GitHubMark className="size-4" />
             </a>
           </div>
         </div>
@@ -618,22 +617,11 @@ function GitHubMark({ className }: { className?: string }) {
   )
 }
 
-/** Compact MIT wordmark used as a license badge (no official logo exists). */
-function MitMark({ className }: { className?: string }) {
+/** GitHub's "law" octicon, the same mark shown next to MIT License on GitHub. */
+function LawMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="currentColor">
-      <rect x="1" y="1" width="22" height="22" rx="3" fill="none" stroke="currentColor" strokeWidth="2" />
-      <text
-        x="12"
-        y="16"
-        textAnchor="middle"
-        fontSize="9"
-        fontFamily="ui-sans-serif, system-ui, sans-serif"
-        fontWeight="700"
-        letterSpacing="0.04em"
-      >
-        MIT
-      </text>
+    <svg viewBox="0 0 16 16" aria-hidden="true" className={className} fill="currentColor">
+      <path d="M8.75.75V2h.985c.304 0 .603.08.867.231l1.29.736c.038.022.08.033.124.033h2.234a.75.75 0 0 1 0 1.5h-.427l2.111 4.692a.75.75 0 0 1-.154.838l-.53-.53.53.53-.001.002-.002.003-.005.007-.014.019a6.864 6.864 0 0 1-.22.27 8.198 8.198 0 0 1-.61.625A8.312 8.312 0 0 1 9.58 10.998a.75.75 0 0 1-1.158 0 8.312 8.312 0 0 1-2.97-2.528 8.198 8.198 0 0 1-.61-.625 6.864 6.864 0 0 1-.234-.289l-.005-.007-.002-.003v-.001h-.001L2.654 5.25H2.227a.75.75 0 0 1 0-1.5h2.234a.251.251 0 0 0 .124-.033l1.29-.736A1.75 1.75 0 0 1 6.765 2H7.75V.75a.75.75 0 0 1 1.5 0ZM7.766 3.5a.25.25 0 0 0-.124.033L6.352 4.27a1.75 1.75 0 0 1-.867.231H4.509l1.733 3.852c.385.428.875.793 1.433 1.078.558-.285 1.048-.65 1.433-1.078L10.741 4.5H9.015a1.75 1.75 0 0 1-.867-.231L7.89 3.533a.25.25 0 0 0-.124-.033ZM3.92 12.146a.75.75 0 0 1 0 1.06A4.248 4.248 0 0 1 1 16.25a.75.75 0 0 1 0-1.5c.83 0 1.601-.333 2.16-.893a.75.75 0 0 1 1.06 0c.56.56 1.33.893 2.16.893a.75.75 0 0 1 0 1.5 4.248 4.248 0 0 1-2.92-1.044.75.75 0 0 1 0-1.06Z" />
     </svg>
   )
 }
