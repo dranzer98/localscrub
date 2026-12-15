@@ -6,6 +6,7 @@ const TOOLS = [
   { to: '/scrub-image', label: 'Images' },
   { to: '/compress-video', label: 'Video' },
   { to: '/faq', label: 'FAQ' },
+  { to: '/privacy', label: 'Privacy' },
 ] as const
 
 function isToolActive(pathname: string, to: string): boolean {

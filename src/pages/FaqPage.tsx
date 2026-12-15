@@ -1,14 +1,52 @@
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
 import { FAQS, PDF_STEPS, USE_CASES } from '../content/siteCopy'
 import { DocumentMeta } from '../seo/DocumentMeta'
-import { FAQ_ROUTE } from '../routes'
+import { JsonLd } from '../seo/JsonLd'
+import { FAQ_ROUTE, SITE_ORIGIN } from '../routes'
 
 export default function FaqPage() {
+  const faqLd = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: FAQS.map((faq) => ({
+        '@type': 'Question',
+        name: faq.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.a,
+        },
+      })),
+    }),
+    [],
+  )
+
+  const howToLd = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@type': 'HowTo',
+      name: 'How to scrub a PDF offline with LocalScrub',
+      description: FAQ_ROUTE.description,
+      totalTime: 'PT5M',
+      step: PDF_STEPS.map((step, i) => ({
+        '@type': 'HowToStep',
+        position: i + 1,
+        name: step.title,
+        text: step.body,
+        url: `${SITE_ORIGIN}/pdf`,
+      })),
+    }),
+    [],
+  )
+
   return (
     <div className="flex min-h-dvh flex-col">
       <DocumentMeta route={FAQ_ROUTE} />
+      <JsonLd id="faq-page" data={faqLd} />
+      <JsonLd id="faq-howto" data={howToLd} />
       <Header />
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-8 sm:px-6">
@@ -41,6 +79,12 @@ export default function FaqPage() {
             className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
             Video compress
+          </Link>
+          <Link
+            to="/privacy"
+            className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            How privacy works
           </Link>
         </div>
 

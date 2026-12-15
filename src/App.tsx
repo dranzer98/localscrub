@@ -2,24 +2,28 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  Eraser,
   EyeOff,
   FilePlus2,
   LayoutGrid,
   RotateCcw,
   ScanSearch,
   SquareDashedMousePointer,
+  Undo2,
   X,
 } from 'lucide-react'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Dropzone } from './components/Dropzone'
 import { ExportPanel } from './components/ExportPanel'
 import { FirstVisitTip } from './components/FirstVisitTip'
 import { Footer } from './components/Footer'
+import { GuidedLeasePanel } from './components/GuidedLeasePanel'
 import { Header } from './components/Header'
 import { PageGrid } from './components/PageGrid'
 import { QualityGateDialog } from './components/QualityGateDialog'
 import { RedactionCanvas } from './components/RedactionCanvas'
+import { RelatedLinks } from './components/RelatedLinks'
 import { PDF_STEPS } from './content/siteCopy'
 import { nextRotation, rotateBoxClockwise } from './engine/geometry'
 import {
@@ -33,9 +37,11 @@ import { createId, destroyPdf, isPdfFile, loadPdf, PdfLoadError, renderThumbnail
 import { downloadPdf, exportPdf, scrubbedFileName } from './engine/pdfExporter'
 import { countPii, scanPagesForPii, summarizePii } from './engine/piiScanner'
 import { createSamplePdf } from './engine/samplePdf'
-import { WORKFLOW_PRESETS, formatBytes } from './engine/settings'
-import { matchPdfRoute } from './routes'
+import { DEFAULT_PORTAL_LIMIT_BYTES, WORKFLOW_PRESETS, formatBytes } from './engine/settings'
+import { dismissTip } from './lib/firstVisitTip'
+import { SITE_ORIGIN, matchPdfRoute } from './routes'
 import { DocumentMeta } from './seo/DocumentMeta'
+import { JsonLd } from './seo/JsonLd'
 import type {
   ExportProgress,
   ExportResult,
@@ -325,6 +331,21 @@ export default function App() {
   }, [pages, files, piiScanningAll, updatePages])
   const undoBox = useCallback((pageId: string) => editBoxes(pageId, (b) => b.slice(0, -1)), [editBoxes])
   const clearBoxes = useCallback((pageId: string) => editBoxes(pageId, () => []), [editBoxes])
+  const clearAllBoxes = useCallback(() => {
+    updatePages((prev) => prev.map((p) => (p.redactions.length ? { ...p, redactions: [] } : p)))
+  }, [updatePages])
+  const undoLastAnywhere = useCallback(() => {
+    updatePages((prev) => {
+      for (let i = prev.length - 1; i >= 0; i--) {
+        if (prev[i].redactions.length > 0) {
+          const next = [...prev]
+          next[i] = { ...next[i], redactions: next[i].redactions.slice(0, -1) }
+          return next
+        }
+      }
+      return prev
+    })
+  }, [updatePages])
   const closeEditor = useCallback(() => setEditorIndex(null), [])
 
   // ---------- settings & export ----------
@@ -387,6 +408,7 @@ export default function App() {
         ),
       )
       setResult(output)
+      dismissTip('pdf')
     } catch (error) {
       if (error instanceof ExportCancelledError) {
         setExportError(null)
@@ -443,9 +465,31 @@ export default function App() {
   const totalSize = files.reduce((n, f) => n + f.size, 0)
   const canAdvance = pages.length > 0
 
+  const showLeaseGuide = activePresetId === 'loan-packet' || location.pathname.includes('apartment')
+
+  const howToLd = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@type': 'HowTo',
+      name: 'Scrub a PDF offline with LocalScrub',
+      description: route.description,
+      totalTime: 'PT5M',
+      tool: { '@type': 'HowToTool', name: 'Web browser' },
+      step: PDF_STEPS.map((s, i) => ({
+        '@type': 'HowToStep',
+        position: i + 1,
+        name: s.title,
+        text: s.body,
+        url: `${SITE_ORIGIN}${route.path}`,
+      })),
+    }),
+    [route.description, route.path],
+  )
+
   return (
     <div className="flex min-h-dvh flex-col">
       <DocumentMeta route={route} />
+      <JsonLd id="pdf-howto" data={howToLd} />
       <Header />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-16 pt-6 sm:px-6 sm:pt-8">
@@ -467,6 +511,29 @@ export default function App() {
         {step === 'upload' && (
           <>
             <FirstVisitTip tipId="pdf" steps={PDF_STEPS} heading="Three steps to a clean PDF" />
+            {showLeaseGuide && (
+              <GuidedLeasePanel
+                status={{
+                  hasFiles: files.length > 0,
+                  hasRedactions: totalBoxes > 0,
+                  hasSizeLimit: settings.targetMaxBytes !== null,
+                  hasDownloaded: result !== null,
+                }}
+                detecting={piiScanningAll}
+                onGoUpload={() => {
+                  /* already on upload */
+                }}
+                onDetectPii={() => {
+                  setStep('organize')
+                  void detectPiiAll()
+                }}
+                onEnableSizeLimit={() => {
+                  changeSettings({ ...settings, targetMaxBytes: DEFAULT_PORTAL_LIMIT_BYTES })
+                  setStep('export')
+                }}
+                onGoExport={() => setStep(files.length ? 'export' : 'upload')}
+              />
+            )}
             <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12">
               <div>
                 <h1 className="max-w-2xl text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
@@ -535,11 +602,29 @@ export default function App() {
 
         {step === 'organize' && (
           <div>
+            {showLeaseGuide && (
+              <GuidedLeasePanel
+                status={{
+                  hasFiles: files.length > 0,
+                  hasRedactions: totalBoxes > 0,
+                  hasSizeLimit: settings.targetMaxBytes !== null,
+                  hasDownloaded: result !== null,
+                }}
+                detecting={piiScanningAll}
+                onGoUpload={() => setStep('upload')}
+                onDetectPii={() => void detectPiiAll()}
+                onEnableSizeLimit={() => {
+                  changeSettings({ ...settings, targetMaxBytes: DEFAULT_PORTAL_LIMIT_BYTES })
+                  setStep('export')
+                }}
+                onGoExport={() => setStep('export')}
+              />
+            )}
             <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Arrange &amp; redact</h1>
                 <p className="mt-1 text-sm text-slate-500">
-                  Click a page to black out sensitive details. Drag cards or use the arrows to reorder.
+                  Tap a page to black out sensitive details. Drag cards or use the arrows to reorder.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -560,7 +645,13 @@ export default function App() {
                   <FilePlus2 className="size-4" /> {loading ? 'Adding…' : 'Add files'}
                 </SecondaryButton>
                 <SecondaryButton onClick={() => void detectPiiAll()} disabled={piiScanningAll || pages.length === 0}>
-                  <ScanSearch className="size-4" /> {piiScanningAll ? 'Scanning…' : 'Redact detected PII'}
+                  <ScanSearch className="size-4" /> {piiScanningAll ? 'Scanning…' : 'Black out detected PII'}
+                </SecondaryButton>
+                <SecondaryButton onClick={undoLastAnywhere} disabled={totalBoxes === 0}>
+                  <Undo2 className="size-4" /> Undo last box
+                </SecondaryButton>
+                <SecondaryButton onClick={clearAllBoxes} disabled={totalBoxes === 0}>
+                  <Eraser className="size-4" /> Clear all blackouts
                 </SecondaryButton>
                 <SecondaryButton onClick={startOver}>
                   <RotateCcw className="size-4" /> Start over
@@ -634,11 +725,33 @@ export default function App() {
 
         {step === 'export' && (
           <div>
+            {showLeaseGuide && (
+              <GuidedLeasePanel
+                status={{
+                  hasFiles: files.length > 0,
+                  hasRedactions: totalBoxes > 0,
+                  hasSizeLimit: settings.targetMaxBytes !== null,
+                  hasDownloaded: result !== null,
+                }}
+                detecting={piiScanningAll}
+                onGoUpload={() => setStep('upload')}
+                onDetectPii={() => {
+                  setStep('organize')
+                  void detectPiiAll()
+                }}
+                onEnableSizeLimit={() =>
+                  changeSettings({ ...settings, targetMaxBytes: DEFAULT_PORTAL_LIMIT_BYTES })
+                }
+                onGoExport={() => {
+                  /* already here */
+                }}
+              />
+            )}
             <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Scrub &amp; export</h1>
                 <p className="mt-1 text-sm text-slate-500">
-                  Review what will be removed, pick a flattening mode and compression, then download.
+                  Review what will be removed, choose how permanent blackouts are, then download.
                 </p>
               </div>
               <SecondaryButton onClick={() => setStep('organize')}>
@@ -668,6 +781,8 @@ export default function App() {
             )}
           </div>
         )}
+
+        <RelatedLinks tool="pdf" currentPath={location.pathname} />
       </main>
 
       <Footer />

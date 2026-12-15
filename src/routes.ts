@@ -23,9 +23,9 @@ const byId = (id: string) => {
 export const HOME_ROUTE: AppRoute = {
   path: '/',
   presetId: null,
-  title: 'LocalScrub: Zero-upload privacy tools for PDFs, photos & video',
+  title: 'Redact bank statements & scrub photos in your browser | LocalScrub',
   description:
-    'Redact and compress PDFs, scrub photo EXIF, crop passport sizes, and shrink video locally. Free browser tools with zero uploads.',
+    'Black out PDFs, strip photo GPS, crop passport sizes, and shrink video locally. Free browser tools with zero uploads.',
   h1: 'Privacy tools that never upload your files.',
   lead:
     'LocalScrub redacts PDFs, strips photo GPS, and compresses video entirely in your browser. Close the tab and nothing remains on a server, because nothing was sent.',
@@ -35,12 +35,24 @@ export const HOME_ROUTE: AppRoute = {
 export const FAQ_ROUTE: AppRoute = {
   path: '/faq',
   presetId: null,
-  title: 'LocalScrub FAQ — Offline PDF, image & video privacy',
+  title: 'How do I redact a PDF offline? LocalScrub FAQ',
   description:
-    'Answers about zero-upload PDF redaction, metadata scrubbing, image-to-PDF, EXIF removal, passport photo sizes, and local video compression.',
+    'Answers about zero-upload PDF redaction, metadata scrubbing, image-to-PDF, removing photo location tags, passport photo sizes, and local video compression.',
   h1: 'Frequently asked questions',
   lead:
     'How LocalScrub keeps files on your device, how redaction and compression work, and what the image and video tools can do.',
+  settings: DEFAULT_SETTINGS,
+}
+
+export const PRIVACY_ROUTE: AppRoute = {
+  path: '/privacy',
+  presetId: null,
+  title: 'How LocalScrub stays private — zero uploads explained',
+  description:
+    'A short printable guide: LocalScrub never uploads your PDFs, photos, or videos. Processing stays in your browser tab.',
+  h1: 'How LocalScrub stays private',
+  lead:
+    'A one-page explanation you can print or share: files stay in your browser, blackouts destroy text, and closing the tab leaves nothing on a LocalScrub server.',
   settings: DEFAULT_SETTINGS,
 }
 
@@ -48,9 +60,9 @@ export const TOOL_ROUTES: AppRoute[] = [
   {
     path: '/scrub-image',
     presetId: null,
-    title: 'Scrub Image EXIF, Crop & Resize Offline | LocalScrub',
+    title: 'Remove GPS from a photo offline | LocalScrub',
     description:
-      'Strip GPS and camera EXIF, crop to passport or visa pixel sizes, lock aspect ratio, blur private details, and hit soft file-size targets. Zero uploads.',
+      'Strip GPS and camera tags, crop to passport or visa pixel sizes, lock aspect ratio, blur private details, and hit soft file-size targets. Zero uploads.',
     h1: 'Wipe photo metadata, crop to size, and blur private details offline.',
     lead:
       'Drop a JPG, PNG, or WebP to inspect GPS and camera tags, crop to common passport or square sizes with DPI, blur faces or labels, and download a scrubbed image that never left this device. Size presets match common rules; always confirm the official guide before filing.',
@@ -59,9 +71,9 @@ export const TOOL_ROUTES: AppRoute[] = [
   {
     path: '/compress-video',
     presetId: null,
-    title: 'Compress Video Offline for Discord & Email | LocalScrub',
+    title: 'Shrink a video for Discord or email offline | LocalScrub',
     description:
-      'Shrink MP4 and MOV files under Discord (10 MB) or email (25 MB) limits with ffmpeg.wasm in your browser. Videos are never uploaded.',
+      'Shrink MP4 and MOV files under Discord (10 MB) or email (25 MB) limits in your browser. Videos are never uploaded.',
     h1: 'Compress video locally under Discord and email limits.',
     lead:
       'On first use this page downloads a WebAssembly FFmpeg engine, then shrinks .mp4 or .mov clips to fit Discord, email, or a custom size cap. Your video never leaves the browser.',
@@ -74,18 +86,18 @@ export const PDF_ROUTES: AppRoute[] = [
   {
     path: '/pdf',
     presetId: null,
-    title: 'Redact & Compress PDFs Offline — Image-to-PDF | LocalScrub',
+    title: 'Redact bank statements offline in your browser | LocalScrub',
     description:
-      'Redact PDFs, convert JPG/PNG photos to PDF with EXIF stripped, compress under portal limits, and export page images as a ZIP. Free, offline, zero uploads.',
+      'Black out PDFs, convert photos to PDF with location tags removed, compress under portal limits, and export page images as a ZIP. Free, offline, zero uploads.',
     h1: 'Redact, compress, and build PDF packets without uploading them anywhere.',
     lead:
-      'Black out account numbers, drop phone photos of IDs next to bank statements (GPS/EXIF wiped), compress for strict portals, or export scrubbed pages as PNG/JPEG. Everything stays in this browser tab.',
+      'Black out account numbers, drop phone photos of IDs next to bank statements (location tags wiped), compress for strict portals, or export scrubbed pages as PNG/JPEG. Everything stays in this browser tab.',
     settings: DEFAULT_SETTINGS,
   },
   {
     path: '/redact-pdf-offline',
     presetId: null,
-    title: 'Redact a PDF Offline — Free Browser Tool | LocalScrub',
+    title: 'Black out sensitive text in a PDF offline | LocalScrub',
     description:
       'Permanently black out sensitive text in a PDF offline. Boxes are burned into pixels so the original text cannot be copied. No uploads.',
     h1: 'Redact a PDF offline in your browser.',
@@ -96,45 +108,45 @@ export const PDF_ROUTES: AppRoute[] = [
   {
     path: '/apartment-application-packet',
     presetId: 'loan-packet',
-    title: 'Apartment Application PDF Scrubber — Redact, Compress, Image-to-PDF | LocalScrub',
+    title: 'Prepare a lease or loan PDF packet offline | LocalScrub',
     description:
-      'Merge bank statements with phone photos of IDs into one packet. Redact PII, strip EXIF and PDF metadata, flatten pages, and compress offline for leasing portals.',
+      'Merge bank statements with phone photos of IDs into one packet. Black out PII, strip location and PDF author info, make blackouts permanent, and compress offline for leasing portals.',
     h1: 'Apartment application PDF scrubber.',
     lead:
-      'Built for leasing portals and loan packets: drop PDF statements plus JPG/PNG ID photos (EXIF stripped), redact sensitive lines, flatten pages, and compress so the packet fits upload limits without leaking private details.',
+      'Built for leasing portals and loan packets: drop PDF statements plus JPG/PNG ID photos (location tags stripped), black out sensitive lines, make blackouts permanent, and compress so the packet fits upload limits without leaking private details.',
     settings: byId('loan-packet').settings,
   },
   {
     path: '/resume-privacy-scrub',
     presetId: 'resume',
-    title: 'Resume Privacy Scrub — Strip PDF Metadata, Keep Text Selectable | LocalScrub',
+    title: 'Clean resume PDF metadata for job portals | LocalScrub',
     description:
-      'Strip author, creator, and software fingerprints from your resume PDF while keeping text selectable for ATS systems. Free and offline.',
+      'Strip author and software fingerprints from your resume PDF while keeping text selectable for ATS systems. Free and offline.',
     h1: 'Resume privacy scrub for ATS-friendly PDFs.',
     lead:
-      'Remove Title, Author, Creator, and Producer metadata from your resume while leaving unredacted pages as selectable text so applicant-tracking systems can still read them.',
+      'Remove who created the file from your resume while leaving pages without black boxes as selectable text so applicant-tracking systems can still read them.',
     settings: byId('resume').settings,
   },
   {
     path: '/scrub-pdf-metadata',
     presetId: 'resume',
-    title: 'Remove PDF Author Metadata Free — Offline Metadata Scrubber | LocalScrub',
+    title: 'Remove who created a PDF for free offline | LocalScrub',
     description:
-      'Remove PDF author, creator, producer, and dates in your browser. Free metadata scrubber with zero uploads and no account required.',
+      'Remove PDF author, software name, and dates in your browser. Free metadata scrubber with zero uploads and no account required.',
     h1: 'Remove PDF author metadata for free.',
     lead:
-      'Clear Title, Author, Subject, Keywords, Creator, Producer, and dates from a freshly rebuilt PDF. Nothing is uploaded; the scrub runs entirely on your device.',
+      'Clear title, author, software name, and dates from a freshly rebuilt PDF. Nothing is uploaded; the scrub runs entirely on your device.',
     settings: byId('resume').settings,
   },
   {
     path: '/compress-pdf-under-2mb',
     presetId: 'portal-limit',
-    title: 'Compress PDF Under 2 MB for Portals — Offline | LocalScrub',
+    title: 'Shrink a PDF under 2 MB for portals offline | LocalScrub',
     description:
-      'Compress and flatten a PDF to fit strict portal upload limits (default 2 MB). Mix in JPG/PNG pages, custom size target, quality warnings, zero uploads.',
+      'Compress a PDF to fit strict portal upload limits (default 2 MB). Mix in photo pages, custom size target, quality warnings, zero uploads.',
     h1: 'Compress a PDF under a portal size limit.',
     lead:
-      'Chase a custom upload cap (default 2 MB) with aggressive compression. Add phone photos as PDF pages if needed, then LocalScrub warns you before quality drops too far and shows a preview so you can decide whether to proceed.',
+      'Chase a custom upload cap (default 2 MB) with smaller quality settings. Add phone photos as PDF pages if needed, then LocalScrub warns you before quality drops too far and shows a preview so you can decide whether to proceed.',
     settings: byId('portal-limit').settings,
   },
 ]
@@ -160,6 +172,7 @@ export function matchToolRoute(pathname: string): AppRoute {
 export function matchSiteRoute(pathname: string): AppRoute {
   const normalized = pathname.replace(/\/+$/, '') || '/'
   if (normalized === '/faq') return FAQ_ROUTE
+  if (normalized === '/privacy') return PRIVACY_ROUTE
   return HOME_ROUTE
 }
 

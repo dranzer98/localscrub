@@ -24,7 +24,9 @@ import { Link } from 'react-router-dom'
 import { FirstVisitTip } from '../components/FirstVisitTip'
 import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
+import { RelatedLinks } from '../components/RelatedLinks'
 import { IMAGE_TIP_STEPS } from '../content/siteCopy'
+import { dismissTip } from '../lib/firstVisitTip'
 import { downloadBytes } from '../engine/imageExport'
 import { createId } from '../engine/pdfLoader'
 import { readExif, type ExifReport } from '../engine/exif'
@@ -310,7 +312,10 @@ export default function ScrubImagePage() {
       } else if (result.metSizeTarget === true && maxBytes) {
         bits.push(`under ${formatBytes(maxBytes)}`)
       }
-      setLastExportNote(bits.join(' · '))
+      setLastExportNote(
+        `${bits.join(' · ')} · location tags removed · safe to close this tab`,
+      )
+      dismissTip('image')
     } catch (e) {
       console.error(e)
       setError('Export failed. Try a smaller output size or JPEG instead of PNG.')
@@ -764,9 +769,16 @@ export default function ScrubImagePage() {
                   {lastExportNote}
                 </p>
               )}
+              {exporting && (
+                <p className="mt-2 text-center text-xs font-semibold text-emerald-800">
+                  Still on your device · scrubbing photo…
+                </p>
+              )}
             </div>
           </aside>
         </div>
+
+        <RelatedLinks tool="image" currentPath="/scrub-image" />
       </main>
       <Footer />
     </div>

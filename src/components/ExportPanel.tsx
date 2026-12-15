@@ -24,6 +24,7 @@ import {
   formatBytes,
   megabytesToBytes,
 } from '../engine/settings'
+import { PlainLabel } from './PlainLabel'
 import { pathForPreset } from '../routes'
 import type {
   ExportProgress,
@@ -207,7 +208,7 @@ export function ExportPanel({
 
           <fieldset className="mt-5">
             <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Make blackouts permanent
+              <PlainLabel tech="PDF flattening / rasterization">Make blackouts permanent</PlainLabel>
             </legend>
             <div className="space-y-2">
               <FlattenOption
@@ -246,7 +247,9 @@ export function ExportPanel({
             <span>
               <span className="flex items-center gap-1.5 font-medium text-slate-800">
                 <EyeOff className="size-3.5 text-emerald-700" />
-                Remove who created this file
+                <PlainLabel tech="Strip PDF Info dictionary / metadata (Author, Creator, Producer, dates)">
+                  Remove who created this file
+                </PlainLabel>
               </span>
               <span className="mt-0.5 block text-xs text-slate-500">
                 {settings.stripMetadata
@@ -388,6 +391,10 @@ export function ExportPanel({
 
           {(exporting || exportingImages) && progress && (
             <div className="mt-3" aria-live="polite">
+              <p className="mb-1.5 text-xs font-semibold text-emerald-800">
+                Still on your device · step {Math.min(progress.done + 1, Math.max(1, progress.total))} of{' '}
+                {Math.max(1, progress.total)}
+              </p>
               <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
                 <div
                   className="h-full rounded-full bg-emerald-500 transition-all"
@@ -490,10 +497,21 @@ function ResultSummary({
             <h2 className="font-semibold text-slate-900">
               {result.stripMetadata ? 'Scrubbed and downloaded' : 'Exported and downloaded'}
             </h2>
-            <p className="text-sm text-slate-500">
-              {result.pageCount} page{result.pageCount > 1 ? 's' : ''} · {result.rasterizedPages} burned in as
-              images · {result.copiedPages} kept as text · {(result.durationMs / 1000).toFixed(1)}s ·{' '}
-              {result.qualityStep.label}
+            <p className="mt-1 text-sm text-slate-700">
+              {[
+                result.stripMetadata ? 'Who created the file was cleared' : null,
+                result.rasterizedPages > 0
+                  ? `${result.rasterizedPages} page${result.rasterizedPages === 1 ? '' : 's'} burned in as images`
+                  : null,
+                target !== null
+                  ? overTarget
+                    ? `still over the ${formatBytes(target)} limit`
+                    : `under the ${formatBytes(target)} portal limit`
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(' · ') || `${result.pageCount} page packet ready`}
+              .
             </p>
             <p className="mt-1 text-sm font-medium text-emerald-800">
               Done on this device. Safe to close this tab.
@@ -509,6 +527,23 @@ function ResultSummary({
         </button>
       </div>
 
+      {target !== null && (
+        <div
+          className={`mt-4 rounded-xl px-4 py-3 text-sm font-semibold ${
+            overTarget
+              ? 'border border-rose-200 bg-rose-50 text-rose-800'
+              : 'border border-emerald-200 bg-emerald-50 text-emerald-900'
+          }`}
+          role="status"
+        >
+          {overTarget ? (
+            <>Will this upload? Likely no — {formatBytes(result.scrubbedSize)} is over {formatBytes(target)}.</>
+          ) : (
+            <>Will this upload? Yes for a {formatBytes(target)} cap — file is {formatBytes(result.scrubbedSize)}.</>
+          )}
+        </div>
+      )}
+
       <div className="mt-5 grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-xl bg-slate-50 p-4">
         <div>
           <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Before</p>
@@ -519,7 +554,10 @@ function ResultSummary({
         <ArrowRight className="size-5 text-slate-400" />
         <div className="text-right">
           <p className="text-xs font-medium uppercase tracking-wide text-slate-500">After</p>
-          <p className="text-xl font-semibold text-emerald-700" data-testid="size-after">
+          <p
+            className={`text-xl font-semibold ${overTarget ? 'text-rose-700' : 'text-emerald-700'}`}
+            data-testid="size-after"
+          >
             {formatBytes(result.scrubbedSize)}
           </p>
           <p className="text-xs text-slate-500">
@@ -551,7 +589,7 @@ function ResultSummary({
         {result.stripMetadata ? (
           <>
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Metadata fields removed ({result.removedFields.length})
+              Hidden file details removed ({result.removedFields.length})
             </p>
             {result.removedFields.length ? (
               <ul className="mt-2 flex flex-wrap gap-1.5">
@@ -571,9 +609,9 @@ function ResultSummary({
             ) : (
               <p className="mt-1 text-sm text-slate-500">The originals had no document info fields.</p>
             )}
-            <p className="mt-3 text-xs text-slate-500">
-              Output info dictionary: Title, Author, Subject, Keywords and Creator are empty; Producer is
-              “LocalScrub”.
+            <p className="mt-3 text-xs text-slate-500" title="PDF Info dictionary: Title, Author, Subject, Keywords, Creator empty; Producer = LocalScrub">
+              The download no longer lists a personal author or the app that made the original. LocalScrub
+              is noted only as the tool that rebuilt the file.
             </p>
           </>
         ) : (

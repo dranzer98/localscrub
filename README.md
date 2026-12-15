@@ -68,6 +68,7 @@ own origin. The pdf.js worker is bundled through Vite's `?url` import.
 | `/` | Marketing home |
 | `/pdf` | PDF studio |
 | `/faq` | FAQ and use cases |
+| `/privacy` | Printable “how this stays private” guide |
 | `/redact-pdf-offline` | General offline redaction |
 | `/apartment-application-packet` | Loan / apartment preset |
 | `/resume-privacy-scrub` | Resume / ATS-friendly scrub |

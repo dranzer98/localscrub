@@ -6,6 +6,7 @@ import App from './App.tsx'
 
 const HomePage = lazy(() => import('./pages/HomePage.tsx'))
 const FaqPage = lazy(() => import('./pages/FaqPage.tsx'))
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage.tsx'))
 const ScrubImagePage = lazy(() => import('./pages/ScrubImagePage.tsx'))
 const CompressVideoPage = lazy(() => import('./pages/CompressVideoPage.tsx'))
 
@@ -22,6 +23,7 @@ createRoot(document.getElementById('root')!).render(
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/faq" element={<FaqPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/scrub-image" element={<ScrubImagePage />} />
           <Route path="/compress-video" element={<CompressVideoPage />} />
           {/* Legacy: old home was the PDF tool */}

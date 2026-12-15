@@ -1,7 +1,6 @@
 import { Check, X } from 'lucide-react'
 import { useState } from 'react'
-
-const STORAGE_PREFIX = 'localscrub-tip-dismissed-v1:'
+import { dismissTip, isTipDismissed } from '../lib/firstVisitTip'
 
 export interface TipStep {
   title: string
@@ -16,23 +15,12 @@ interface FirstVisitTipProps {
 }
 
 export function FirstVisitTip({ tipId, heading = 'How this works', steps }: FirstVisitTipProps) {
-  const storageKey = `${STORAGE_PREFIX}${tipId}`
-  const [visible, setVisible] = useState(() => {
-    try {
-      return localStorage.getItem(storageKey) !== '1'
-    } catch {
-      return true
-    }
-  })
+  const [visible, setVisible] = useState(() => !isTipDismissed(tipId))
 
   if (!visible) return null
 
-  const dismiss = () => {
-    try {
-      localStorage.setItem(storageKey, '1')
-    } catch {
-      /* private mode */
-    }
+  const hide = () => {
+    dismissTip(tipId)
     setVisible(false)
   }
 
@@ -45,12 +33,12 @@ export function FirstVisitTip({ tipId, heading = 'How this works', steps }: Firs
         <div>
           <p className="text-sm font-semibold text-emerald-950">{heading}</p>
           <p className="mt-0.5 text-xs text-emerald-900/80">
-            Files stay in this browser tab. Nothing is uploaded to a server.
+            Files never leave this tab. Nothing is uploaded to a server.
           </p>
         </div>
         <button
           type="button"
-          onClick={dismiss}
+          onClick={hide}
           className="shrink-0 rounded-lg p-1.5 text-emerald-800/70 transition hover:bg-emerald-100 hover:text-emerald-950"
           aria-label="Dismiss tip"
         >
@@ -72,7 +60,7 @@ export function FirstVisitTip({ tipId, heading = 'How this works', steps }: Firs
       </ol>
       <button
         type="button"
-        onClick={dismiss}
+        onClick={hide}
         className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:text-emerald-950"
       >
         <Check className="size-3.5" /> Got it, hide this tip

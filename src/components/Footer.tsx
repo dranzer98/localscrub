@@ -1,9 +1,17 @@
+import { Link } from 'react-router-dom'
+
 export function Footer() {
   return (
     <footer className="border-t border-slate-200 bg-white">
       <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p>LocalScrub · localscrub.app</p>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Link to="/privacy" className="text-slate-500 transition hover:text-slate-900">
+            How privacy works
+          </Link>
+          <Link to="/faq" className="text-slate-500 transition hover:text-slate-900">
+            FAQ
+          </Link>
           <a
             href="https://github.com/dranzer98/localscrub/blob/main/LICENSE"
             target="_blank"

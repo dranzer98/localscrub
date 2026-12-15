@@ -17,6 +17,7 @@ import {
   useState,
   type PointerEvent,
   type ReactNode,
+  type TouchEvent as ReactTouchEvent,
 } from 'react'
 import { clamp01, displaySize } from '../engine/geometry'
 import { createId } from '../engine/pdfLoader'
@@ -73,6 +74,8 @@ export function RedactionCanvas({
   const [piiHits, setPiiHits] = useState<PiiMatch[]>([])
   const [piiScanning, setPiiScanning] = useState(false)
   const [piiMessage, setPiiMessage] = useState<string | null>(null)
+  const [zoom, setZoom] = useState(1)
+  const pinchRef = useRef<{ distance: number; zoom: number } | null>(null)
   const piiPageRef = useRef<string | null>(null)
 
   const size = page ? displaySize(page) : { width: 1, height: 1 }
@@ -190,6 +193,7 @@ export function RedactionCanvas({
     setPiiHits([])
     setPiiMessage(null)
     piiPageRef.current = page.id
+    setZoom(1)
   }, [page])
 
   const runPiiScan = useCallback(async () => {
@@ -232,8 +236,17 @@ export function RedactionCanvas({
     }
   }
 
+  const touchDistance = (touches: ReactTouchEvent['touches']) => {
+    if (touches.length < 2) return 0
+    const a = touches.item(0)
+    const b = touches.item(1)
+    if (!a || !b) return 0
+    return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
+  }
+
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 || rendering) return
+    if (event.pointerType === 'touch' && (event as unknown as { isPrimary: boolean }).isPrimary === false) return
     event.currentTarget.setPointerCapture(event.pointerId)
     const point = toPoint(event)
     setStart(point)
@@ -250,9 +263,35 @@ export function RedactionCanvas({
     const box = normalizeBox(start, end)
     setStart(null)
     setCurrent(null)
-    if (box.width * cssWidth >= MIN_BOX_PX && box.height * cssHeight >= MIN_BOX_PX) {
+    // Slightly larger accidental-click threshold on touch.
+    const minPx = event.pointerType === 'touch' ? 10 : MIN_BOX_PX
+    if (box.width * cssWidth >= minPx && box.height * cssHeight >= minPx) {
       onAddBox(page.id, { id: createId('box'), ...box })
     }
+  }
+
+  const onTouchStart = (event: ReactTouchEvent<HTMLDivElement>) => {
+    if (event.touches.length === 2) {
+      event.preventDefault()
+      setStart(null)
+      setCurrent(null)
+      pinchRef.current = { distance: touchDistance(event.touches), zoom }
+    }
+  }
+
+  const onTouchMove = (event: ReactTouchEvent<HTMLDivElement>) => {
+    if (event.touches.length === 2 && pinchRef.current) {
+      event.preventDefault()
+      const next = touchDistance(event.touches)
+      if (pinchRef.current.distance > 0) {
+        const ratio = next / pinchRef.current.distance
+        setZoom(Math.min(3, Math.max(1, pinchRef.current.zoom * ratio)))
+      }
+    }
+  }
+
+  const onTouchEnd = () => {
+    pinchRef.current = null
   }
 
   if (!page) return null
@@ -326,10 +365,18 @@ export function RedactionCanvas({
         </p>
       )}
 
-      <div ref={stageRef} className="relative min-h-0 flex-1 m-3 sm:m-6">
+      <p className="border-b border-white/10 bg-white/5 px-3 py-2 text-center text-xs text-emerald-100 sm:hidden">
+        Tap, then drag to draw a black box · Pinch to zoom ({zoom.toFixed(1)}×)
+      </p>
+
+      <div ref={stageRef} className="relative min-h-0 flex-1 overflow-auto m-3 sm:m-6">
         <div
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 shadow-2xl shadow-black/50"
-          style={{ width: cssWidth, height: cssHeight }}
+          className="absolute left-1/2 top-1/2 origin-center shadow-2xl shadow-black/50"
+          style={{
+            width: cssWidth,
+            height: cssHeight,
+            transform: `translate(-50%, -50%) scale(${zoom})`,
+          }}
         >
           <canvas
             ref={canvasRef}
@@ -338,7 +385,7 @@ export function RedactionCanvas({
           />
           <div
             ref={overlayRef}
-            className={`absolute inset-0 touch-none select-none ${rendering ? 'cursor-wait' : 'cursor-crosshair'}`}
+            className={`absolute inset-0 select-none touch-none ${rendering ? 'cursor-wait' : 'cursor-crosshair'}`}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={finishDraw}
@@ -346,6 +393,9 @@ export function RedactionCanvas({
               setStart(null)
               setCurrent(null)
             }}
+            onTouchStart={onTouchStart}
+            onTouchMove={onTouchMove}
+            onTouchEnd={onTouchEnd}
             data-testid="redaction-overlay"
           >
             {piiHits.map((hit) => (
@@ -363,7 +413,7 @@ export function RedactionCanvas({
             {page.redactions.map((box, i) => (
               <div
                 key={box.id}
-                className="group absolute bg-black ring-1 ring-emerald-400/70"
+                className="group absolute bg-black ring-2 ring-emerald-400/80"
                 style={boxStyle(box)}
               >
                 <button
@@ -375,9 +425,9 @@ export function RedactionCanvas({
                     e.stopPropagation()
                     onRemoveBox(page.id, box.id)
                   }}
-                  className="absolute -right-2.5 -top-2.5 grid size-5 place-items-center rounded-full bg-white text-slate-900 shadow ring-1 ring-slate-300 transition hover:bg-rose-500 hover:text-white"
+                  className="absolute -right-3 -top-3 grid size-8 place-items-center rounded-full bg-white text-slate-900 shadow-md ring-1 ring-slate-300 transition hover:bg-rose-500 hover:text-white sm:size-6"
                 >
-                  <X className="size-3" strokeWidth={3} />
+                  <X className="size-4 sm:size-3" strokeWidth={3} />
                 </button>
               </div>
             ))}
@@ -406,13 +456,25 @@ export function RedactionCanvas({
           <ChevronLeft className="size-4" />
           <span>Previous<span className="hidden sm:inline"> Page</span></span>
         </ToolbarButton>
-        <p className="hidden items-center gap-1.5 text-center text-xs text-slate-400 md:flex">
-          <MousePointerSquareDashed className="size-3.5" />
-          Drag to black out · <Kbd>Ctrl</Kbd>+<Kbd>Z</Kbd> undo · <Kbd>←</Kbd> <Kbd>→</Kbd> pages · <Kbd>Esc</Kbd> close
-        </p>
-        <p className="text-xs text-slate-400 md:hidden">
-          {page.redactions.length} box{page.redactions.length === 1 ? '' : 'es'}
-        </p>
+        <div className="flex flex-col items-center gap-1">
+          <p className="hidden items-center gap-1.5 text-center text-xs text-slate-400 md:flex">
+            <MousePointerSquareDashed className="size-3.5" />
+            Drag to black out · <Kbd>Ctrl</Kbd>+<Kbd>Z</Kbd> undo · <Kbd>←</Kbd> <Kbd>→</Kbd> pages · <Kbd>Esc</Kbd>{' '}
+            close
+          </p>
+          <p className="text-xs text-slate-400 md:hidden">
+            {page.redactions.length} box{page.redactions.length === 1 ? '' : 'es'} · pinch to zoom
+          </p>
+          {zoom > 1 && (
+            <button
+              type="button"
+              onClick={() => setZoom(1)}
+              className="text-[11px] font-medium text-emerald-300 hover:text-emerald-200"
+            >
+              Reset zoom
+            </button>
+          )}
+        </div>
         <ToolbarButton onClick={() => goTo(index + 1)} disabled={index === pages.length - 1} label="Next page (→)">
           <span>Next<span className="hidden sm:inline"> Page</span></span>
           <ChevronRight className="size-4" />

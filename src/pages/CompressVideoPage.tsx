@@ -4,7 +4,9 @@ import { Link } from 'react-router-dom'
 import { FirstVisitTip } from '../components/FirstVisitTip'
 import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
+import { RelatedLinks } from '../components/RelatedLinks'
 import { VIDEO_TIP_STEPS } from '../content/siteCopy'
+import { dismissTip } from '../lib/firstVisitTip'
 import { compressVideoFile } from '../engine/ffmpegLoader'
 import { downloadBytes } from '../engine/imageExport'
 import { formatBytes } from '../engine/settings'
@@ -62,6 +64,7 @@ export default function CompressVideoPage() {
       })
       setResult(output)
       downloadBytes(output.bytes, output.fileName, output.mime)
+      dismissTip('video')
     } catch (e) {
       console.error(e)
       setError(
@@ -202,7 +205,9 @@ export default function CompressVideoPage() {
                     style={{ width: `${Math.round(progress.ratio * 100)}%` }}
                   />
                 </div>
-                <p className="mt-1.5 text-xs text-slate-500">{progress.label}</p>
+                <p className="mt-1.5 text-xs font-semibold text-emerald-800">
+                  Still on your device · {progress.label}
+                </p>
               </div>
             )}
 
@@ -216,7 +221,8 @@ export default function CompressVideoPage() {
               <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-sm text-emerald-900">
                 <p className="font-semibold">Compressed and downloaded</p>
                 <p className="mt-1">
-                  {file ? formatBytes(file.size) : '?'} → {formatBytes(result.bytes.byteLength)} ·{' '}
+                  {file ? formatBytes(file.size) : '?'} → {formatBytes(result.bytes.byteLength)} · safe to close
+                  this tab ·{' '}
                   <button
                     type="button"
                     className="font-medium underline-offset-2 hover:underline"
@@ -224,6 +230,17 @@ export default function CompressVideoPage() {
                   >
                     Download again
                   </button>
+                </p>
+                <p
+                  className={`mt-2 rounded-lg px-3 py-2 text-xs font-semibold ${
+                    result.bytes.byteLength <= targetBytes
+                      ? 'bg-emerald-100 text-emerald-950'
+                      : 'bg-rose-100 text-rose-900'
+                  }`}
+                >
+                  {result.bytes.byteLength <= targetBytes
+                    ? `Will this upload? Yes for a ${formatBytes(targetBytes)} cap.`
+                    : `Will this upload? Likely no — still over ${formatBytes(targetBytes)}.`}
                 </p>
               </div>
             )}
@@ -233,6 +250,8 @@ export default function CompressVideoPage() {
             The encoder (~31 MB) downloads from jsDelivr the first time you compress on this page. Your video
             stays in this tab and is never uploaded.
           </p>
+
+          <RelatedLinks tool="video" currentPath="/compress-video" />
         </div>
       </main>
       <Footer />
