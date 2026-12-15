@@ -415,8 +415,8 @@ function ResultSummary({
             {delta <= 0
               ? `${pct}% smaller`
               : pct >= 100
-                ? `${(result.scrubbedSize / result.originalSize).toFixed(1)}× larger — text pages are now images`
-                : `${pct}% larger — pages are now images`}
+                ? `${(result.scrubbedSize / result.originalSize).toFixed(1)}× larger, since text pages are now images`
+                : `${pct}% larger, since pages are now images`}
           </p>
         </div>
       </div>

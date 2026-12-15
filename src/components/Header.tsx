@@ -34,7 +34,7 @@ export function Header() {
               <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
             </span>
             <span className="sm:hidden">0 Bytes Uploaded</span>
-            <span className="hidden sm:inline">0 Bytes Uploaded — 100% Offline Ready</span>
+            <span className="hidden sm:inline">0 Bytes Uploaded, 100% Offline Ready</span>
             <WifiOff className="hidden size-3.5 sm:block" />
           </span>
           <a

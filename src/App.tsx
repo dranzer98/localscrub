@@ -332,7 +332,7 @@ export default function App() {
               </h1>
               <p className="mt-3 max-w-2xl text-base text-slate-600">
                 Black out account numbers, strip author and software fingerprints, and compress packets for strict
-                portals. Everything runs in this browser tab — close it and nothing remains.
+                portals. Everything runs in this browser tab. Close it and nothing remains.
               </p>
               <div className="mt-8">
                 <Dropzone
@@ -372,7 +372,7 @@ export default function App() {
               <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-sm text-emerald-900">
                 <p className="font-semibold">Verify it yourself</p>
                 <p className="mt-1 text-emerald-800/90">
-                  Once this page loads you can switch off Wi-Fi — LocalScrub keeps working, because there is no server
+                  Once this page loads you can switch off Wi-Fi and LocalScrub keeps working, because there is no server
                   to talk to.
                 </p>
               </div>
@@ -498,7 +498,7 @@ export default function App() {
 
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>LocalScrub · localscrub.app — no accounts, no analytics, no uploads.</p>
+          <p>LocalScrub · localscrub.app. No accounts, no analytics, no uploads.</p>
           <p className="flex items-center gap-1.5">
             <ScanLine className="size-3.5 text-emerald-600" /> Powered by pdf.js and pdf-lib, running on your device.
           </p>

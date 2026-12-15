@@ -1,6 +1,6 @@
 # LocalScrub
 
-**[localscrub.app](https://localscrub.app)** — a 100% browser-based, zero-upload PDF privacy and workflow studio.
+**[localscrub.app](https://localscrub.app)**: a 100% browser-based, zero-upload PDF privacy and workflow studio.
 
 Drop in one or more PDFs, black out sensitive details, reorder/rotate/delete pages, and export a freshly
 rebuilt PDF with every piece of hidden metadata wiped. Nothing is uploaded: there is no backend, no CDN,
@@ -9,20 +9,20 @@ keeps working.
 
 ## Features
 
-- **Three-step workflow** — Add PDFs → Arrange & Redact → Scrub & Export.
-- **Workflow presets** — *Apartment / Loan Packet*, *Resume Privacy Scrub*, *Strict Portal Limit (< 2MB)*.
-- **Destructive redaction** — boxes are stored as normalized (0..1) coordinates and burned into the page
+- **Three-step workflow**: Add PDFs → Arrange & Redact → Scrub & Export.
+- **Workflow presets**: *Apartment / Loan Packet*, *Resume Privacy Scrub*, *Strict Portal Limit (< 2MB)*.
+- **Destructive redaction**: boxes are stored as normalized (0..1) coordinates and burned into the page
   bitmap with `ctx.fillRect('#000000')` on a 2.0× (or 1.5×) canvas. The original text under a box is gone,
   not covered.
-- **Page organizer** — merge multiple files, drag or arrow-key reorder, rotate 90°, delete.
-- **Metadata inspector** — shows Author, Creator, Producer, dates, custom keys, XMP, attachments, form
+- **Page organizer**: merge multiple files, drag or arrow-key reorder, rotate 90°, delete.
+- **Metadata inspector**: shows Author, Creator, Producer, dates, custom keys, XMP, attachments, form
   fields and JavaScript found in the originals, struck through to show they will be wiped.
-- **Clean rebuild** — a brand-new `pdf-lib` document with empty Title/Author/Subject/Keywords/Creator and
+- **Clean rebuild**: a brand-new `pdf-lib` document with empty Title/Author/Subject/Keywords/Creator and
   Producer set to `LocalScrub`. Choose **Flatten All Pages (Maximum Privacy)** or **Flatten Redacted Pages
   Only** (unredacted pages copied via `copyPages`, keeping selectable text for ATS systems).
-- **Compression** — High Quality (JPEG 0.92), Balanced (0.75), Small File (0.55 at 1.5×), plus an optional
+- **Compression**: High Quality (JPEG 0.92), Balanced (0.75), Small File (0.55 at 1.5×), plus an optional
   automatic 2 MB target with a lower-resolution retry.
-- **Before vs. After summary** — original vs. scrubbed size and the list of removed metadata.
+- **Before vs. After summary**: original vs. scrubbed size and the list of removed metadata.
 
 ## Stack
 

@@ -128,7 +128,7 @@ export function Dropzone({ onFiles, activePresetId, onPresetSelect, loading, com
         {!compact && (
           <p className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
             <FileLock2 className="size-3.5 text-emerald-600" />
-            Processed in browser memory — no server, no uploads, no tracking
+            Processed in browser memory: no server, no uploads, no tracking
           </p>
         )}
       </div>

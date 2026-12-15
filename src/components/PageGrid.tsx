@@ -91,7 +91,7 @@ export function PageGrid({ pages, files, thumbnails, onOpen, onMove, onRotate, o
               {multiFile && (
                 <span
                   className={`truncate rounded px-1.5 py-0.5 text-[10px] font-medium ${FILE_ACCENTS[fIndex % FILE_ACCENTS.length]}`}
-                  title={`${file?.name} — page ${page.sourceIndex + 1}`}
+                  title={`${file?.name}, page ${page.sourceIndex + 1}`}
                 >
                   File {fIndex + 1} · p{page.sourceIndex + 1}
                 </span>
