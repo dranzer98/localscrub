@@ -60,20 +60,7 @@ This is a static Vite app (`dist/`). It deploys as a Cloudflare Worker with stat
    (and optionally `www.localscrub.app`). Because the domain is already on this account, DNS
    is usually configured for you.
 
-### Option B: GitHub Actions
-
-The workflow in `.github/workflows/deploy-cloudflare.yml` deploys on every push to `main`. Add these
-repository secrets under **Settings → Secrets and variables → Actions**:
-
-| Secret | Where to get it |
-| --- | --- |
-| `CLOUDFLARE_ACCOUNT_ID` | `509093cf65ed7204650865f320339d8d` (from your dashboard URL) |
-| `CLOUDFLARE_API_TOKEN` | [Create token](https://dash.cloudflare.com/profile/api-tokens) with **Account → Workers Scripts → Edit** |
-
-Then either wait for the next push, or run **Actions → Deploy to Cloudflare → Run workflow**. Attach
-`localscrub.app` under the Worker's **Custom domains** tab after the first successful deploy.
-
-### Option C: Deploy from your laptop
+### Option B: Deploy from your laptop
 
 ```bash
 npm i -D wrangler
