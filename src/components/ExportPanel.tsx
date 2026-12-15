@@ -12,6 +12,7 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { describeHiddenContent, pageNeedsRaster } from '../engine/pdfExporter'
 import {
   COMPRESSION_ORDER,
@@ -22,6 +23,7 @@ import {
   formatBytes,
   megabytesToBytes,
 } from '../engine/settings'
+import { APP_ROUTES } from '../routes'
 import type {
   ExportProgress,
   ExportResult,
@@ -37,7 +39,6 @@ interface ExportPanelProps {
   settings: ExportSettings
   activePresetId: string | null
   onSettingsChange: (settings: ExportSettings) => void
-  onPresetSelect: (presetId: string) => void
   onExport: () => void
   onDownloadAgain: () => void
   exporting: boolean
@@ -52,7 +53,6 @@ export function ExportPanel({
   settings,
   activePresetId,
   onSettingsChange,
-  onPresetSelect,
   onExport,
   onDownloadAgain,
   exporting,
@@ -179,22 +179,24 @@ export function ExportPanel({
           <div className="mt-4">
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Preset</p>
             <div className="flex flex-wrap gap-1.5">
-              {WORKFLOW_PRESETS.map((preset) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  onClick={() => onPresetSelect(preset.id)}
-                  aria-pressed={preset.id === activePresetId}
-                  title={preset.description}
-                  className={`rounded-full border px-2.5 py-1 text-xs font-medium transition ${
-                    preset.id === activePresetId
-                      ? 'border-emerald-600 bg-emerald-600 text-white'
-                      : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                  }`}
-                >
-                  {preset.label}
-                </button>
-              ))}
+              {WORKFLOW_PRESETS.map((preset) => {
+                const path = APP_ROUTES.find((r) => r.presetId === preset.id)?.path ?? '/'
+                return (
+                  <Link
+                    key={preset.id}
+                    to={path}
+                    aria-current={preset.id === activePresetId ? 'page' : undefined}
+                    title={preset.description}
+                    className={`rounded-full border px-2.5 py-1 text-xs font-medium transition ${
+                      preset.id === activePresetId
+                        ? 'border-emerald-600 bg-emerald-600 text-white'
+                        : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    {preset.label}
+                  </Link>
+                )
+              })}
             </div>
           </div>
 

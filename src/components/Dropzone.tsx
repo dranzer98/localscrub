@@ -1,19 +1,34 @@
 import { Check, FileLock2, FileUp, Loader2 } from 'lucide-react'
-import { useRef, useState, type DragEvent } from 'react'
+import { useRef, useState, type DragEvent, type MouseEvent } from 'react'
+import { Link } from 'react-router-dom'
+import { APP_ROUTES } from '../routes'
 import { WORKFLOW_PRESETS } from '../engine/settings'
 
 interface DropzoneProps {
   onFiles: (files: File[]) => void
+  onSample: () => void
   activePresetId: string | null
-  onPresetSelect: (presetId: string) => void
   loading: boolean
+  sampleLoading?: boolean
   compact?: boolean
 }
 
-export function Dropzone({ onFiles, activePresetId, onPresetSelect, loading, compact }: DropzoneProps) {
+function pathForPreset(presetId: string): string {
+  return APP_ROUTES.find((r) => r.presetId === presetId)?.path ?? '/'
+}
+
+export function Dropzone({
+  onFiles,
+  onSample,
+  activePresetId,
+  loading,
+  sampleLoading,
+  compact,
+}: DropzoneProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
   const dragDepth = useRef(0)
+  const busy = loading || sampleLoading
 
   const handleDrop = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault()
@@ -23,6 +38,12 @@ export function Dropzone({ onFiles, activePresetId, onPresetSelect, loading, com
     if (files.length) onFiles(files)
   }
 
+  const handleSampleClick = (event: MouseEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
+    if (!busy) onSample()
+  }
+
   return (
     <div className="space-y-5">
       {!compact && (
@@ -30,17 +51,15 @@ export function Dropzone({ onFiles, activePresetId, onPresetSelect, loading, com
           <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
             Start from a workflow preset
           </p>
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Workflow presets">
+          <div className="flex flex-wrap gap-2" role="navigation" aria-label="Workflow presets">
             {WORKFLOW_PRESETS.map((preset) => {
               const active = preset.id === activePresetId
               return (
-                <button
+                <Link
                   key={preset.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  onClick={() => onPresetSelect(preset.id)}
+                  to={pathForPreset(preset.id)}
                   title={preset.description}
+                  aria-current={active ? 'page' : undefined}
                   className={`group inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-medium transition ${
                     active
                       ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm'
@@ -49,7 +68,7 @@ export function Dropzone({ onFiles, activePresetId, onPresetSelect, loading, com
                 >
                   {active && <Check className="size-4" />}
                   {preset.label}
-                </button>
+                </Link>
               )
             })}
           </div>
@@ -64,10 +83,10 @@ export function Dropzone({ onFiles, activePresetId, onPresetSelect, loading, com
         role="button"
         tabIndex={0}
         aria-label="Add PDF files"
-        aria-busy={loading}
-        onClick={() => !loading && inputRef.current?.click()}
+        aria-busy={busy}
+        onClick={() => !busy && inputRef.current?.click()}
         onKeyDown={(e) => {
-          if ((e.key === 'Enter' || e.key === ' ') && !loading) {
+          if ((e.key === 'Enter' || e.key === ' ') && !busy) {
             e.preventDefault()
             inputRef.current?.click()
           }
@@ -109,7 +128,7 @@ export function Dropzone({ onFiles, activePresetId, onPresetSelect, loading, com
             compact ? 'size-10' : 'size-16'
           } ${dragging ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-emerald-400'}`}
         >
-          {loading ? (
+          {busy ? (
             <Loader2 className={`${compact ? 'size-5' : 'size-7'} animate-spin`} />
           ) : (
             <FileUp className={compact ? 'size-5' : 'size-7'} />
@@ -117,7 +136,13 @@ export function Dropzone({ onFiles, activePresetId, onPresetSelect, loading, com
         </span>
         <div>
           <p className={`font-semibold text-slate-900 ${compact ? 'text-sm' : 'text-lg'}`}>
-            {loading ? 'Reading PDFs locally…' : dragging ? 'Drop to open in your browser' : 'Drop PDFs here or click to browse'}
+            {busy
+              ? sampleLoading
+                ? 'Building sample PDF…'
+                : 'Reading PDFs locally…'
+              : dragging
+                ? 'Drop to open in your browser'
+                : 'Drop PDFs here or click to browse'}
           </p>
           {!compact && (
             <p className="mt-1 text-sm text-slate-500">
@@ -126,10 +151,20 @@ export function Dropzone({ onFiles, activePresetId, onPresetSelect, loading, com
           )}
         </div>
         {!compact && (
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
-            <FileLock2 className="size-3.5 text-emerald-600" />
-            Processed in browser memory: no server, no uploads, no tracking
-          </p>
+          <>
+            <p className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+              <FileLock2 className="size-3.5 text-emerald-600" />
+              Processed in browser memory: no server, no uploads, no tracking
+            </p>
+            <button
+              type="button"
+              onClick={handleSampleClick}
+              disabled={busy}
+              className="text-sm font-medium text-emerald-700 underline-offset-2 hover:text-emerald-800 hover:underline disabled:opacity-50"
+            >
+              Try with a sample PDF
+            </button>
+          </>
         )}
       </div>
     </div>

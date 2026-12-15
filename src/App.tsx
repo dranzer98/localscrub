@@ -10,16 +10,21 @@ import {
   X,
 } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
 import { Dropzone } from './components/Dropzone'
 import { ExportPanel } from './components/ExportPanel'
 import { Header } from './components/Header'
 import { PageGrid } from './components/PageGrid'
 import { QualityGateDialog } from './components/QualityGateDialog'
 import { RedactionCanvas } from './components/RedactionCanvas'
+import { SeoContent } from './components/SeoContent'
 import { nextRotation, rotateBoxClockwise } from './engine/geometry'
+import { createSamplePdf } from './engine/samplePdf'
 import { destroyPdf, isPdfFile, loadPdf, PdfLoadError, renderThumbnail } from './engine/pdfLoader'
 import { downloadPdf, exportPdf, scrubbedFileName } from './engine/pdfExporter'
-import { DEFAULT_SETTINGS, WORKFLOW_PRESETS, formatBytes } from './engine/settings'
+import { WORKFLOW_PRESETS, formatBytes } from './engine/settings'
+import { matchRoute } from './routes'
+import { DocumentMeta } from './seo/DocumentMeta'
 import type {
   ExportProgress,
   ExportResult,
@@ -46,13 +51,18 @@ interface ThumbEntry {
 }
 
 export default function App() {
+  const location = useLocation()
+  const route = matchRoute(location.pathname)
+
   const [step, setStep] = useState<Step>('upload')
   const [files, setFiles] = useState<SourceFile[]>([])
   const [pages, setPages] = useState<PageItem[]>([])
   const [thumbnails, setThumbnails] = useState<Record<string, string>>({})
-  const [settings, setSettings] = useState<ExportSettings>(DEFAULT_SETTINGS)
-  const [activePresetId, setActivePresetId] = useState<string | null>(null)
+  const [settings, setSettings] = useState<ExportSettings>(route.settings)
+  const [activePresetId, setActivePresetId] = useState<string | null>(route.presetId)
+  const [routePath, setRoutePath] = useState(location.pathname)
   const [loading, setLoading] = useState(false)
+  const [sampleLoading, setSampleLoading] = useState(false)
   const [loadErrors, setLoadErrors] = useState<string[]>([])
   const [editorIndex, setEditorIndex] = useState<number | null>(null)
   const [exporting, setExporting] = useState(false)
@@ -61,6 +71,14 @@ export default function App() {
   const [exportError, setExportError] = useState<string | null>(null)
   const [qualityGate, setQualityGate] = useState<QualityGateRequest | null>(null)
   const qualityGateResolver = useRef<((decision: QualityGateDecision) => void) | null>(null)
+
+  // Sync export settings when the SEO/preset route changes (React "store previous prop" pattern).
+  if (location.pathname !== routePath) {
+    setRoutePath(location.pathname)
+    setActivePresetId(route.presetId)
+    setSettings(route.settings)
+    setResult(null)
+  }
 
   const thumbRef = useRef(new Map<string, ThumbEntry>())
   const inflight = useRef(new Set<string>())
@@ -261,14 +279,6 @@ export default function App() {
 
   // ---------- settings & export ----------
 
-  const selectPreset = useCallback((presetId: string) => {
-    const preset = WORKFLOW_PRESETS.find((p) => p.id === presetId)
-    if (!preset) return
-    setActivePresetId(presetId)
-    setSettings(preset.settings)
-    setResult(null)
-  }, [])
-
   const changeSettings = useCallback(
     (next: ExportSettings) => {
       setSettings(next)
@@ -278,6 +288,20 @@ export default function App() {
     },
     [activePresetId],
   )
+
+  const loadSample = useCallback(async () => {
+    setSampleLoading(true)
+    setLoadErrors([])
+    try {
+      const file = await createSamplePdf()
+      await handleFiles([file])
+    } catch (error) {
+      console.error(error)
+      setLoadErrors(['The sample PDF could not be created in this browser.'])
+    } finally {
+      setSampleLoading(false)
+    }
+  }, [handleFiles])
 
   const askQualityGate = useCallback((request: QualityGateRequest) => {
     return new Promise<QualityGateDecision>((resolve) => {
@@ -348,6 +372,7 @@ export default function App() {
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <DocumentMeta route={route} />
       <Header />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-16 pt-6 sm:px-6 sm:pt-8">
@@ -367,59 +392,61 @@ export default function App() {
         )}
 
         {step === 'upload' && (
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12">
-            <div>
-              <h1 className="max-w-2xl text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
-                Redact, reorder and scrub PDFs without uploading them anywhere.
-              </h1>
-              <p className="mt-3 max-w-2xl text-base text-slate-600">
-                Black out account numbers, strip author and software fingerprints, and compress packets for strict
-                portals. Everything runs in this browser tab. Close it and nothing remains.
-              </p>
-              <div className="mt-8">
-                <Dropzone
-                  onFiles={handleFiles}
-                  activePresetId={activePresetId}
-                  onPresetSelect={selectPreset}
-                  loading={loading}
-                />
+          <>
+            <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12">
+              <div>
+                <h1 className="max-w-2xl text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+                  {route.h1}
+                </h1>
+                <p className="mt-3 max-w-2xl text-base text-slate-600">{route.lead}</p>
+                <div className="mt-8">
+                  <Dropzone
+                    onFiles={handleFiles}
+                    onSample={loadSample}
+                    activePresetId={activePresetId}
+                    loading={loading}
+                    sampleLoading={sampleLoading}
+                  />
+                </div>
+                {files.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setStep('organize')}
+                    className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 hover:text-emerald-800"
+                  >
+                    Continue with {pages.length} loaded page{pages.length === 1 ? '' : 's'}{' '}
+                    <ArrowRight className="size-4" />
+                  </button>
+                )}
               </div>
-              {files.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setStep('organize')}
-                  className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 hover:text-emerald-800"
-                >
-                  Continue with {pages.length} loaded page{pages.length === 1 ? '' : 's'} <ArrowRight className="size-4" />
-                </button>
-              )}
-            </div>
 
-            <aside className="space-y-3 lg:pt-2">
-              <Feature
-                icon={<SquareDashedMousePointer className="size-4" />}
-                title="Destructive redaction"
-                body="Boxes are burned into the page pixels, not layered on top. The text underneath is gone, not hidden."
-              />
-              <Feature
-                icon={<EyeOff className="size-4" />}
-                title="Metadata wiped"
-                body="Author, software, timestamps, XMP streams, attachments and scripts are dropped from a freshly built PDF."
-              />
-              <Feature
-                icon={<LayoutGrid className="size-4" />}
-                title="Packet builder"
-                body="Merge several PDFs, reorder, rotate or delete pages, then compress to fit upload limits."
-              />
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-sm text-emerald-900">
-                <p className="font-semibold">Verify it yourself</p>
-                <p className="mt-1 text-emerald-800/90">
-                  Once this page loads you can switch off Wi-Fi and LocalScrub keeps working, because there is no server
-                  to talk to.
-                </p>
-              </div>
-            </aside>
-          </div>
+              <aside className="space-y-3 lg:pt-2">
+                <Feature
+                  icon={<SquareDashedMousePointer className="size-4" />}
+                  title="Destructive redaction"
+                  body="Boxes are burned into the page pixels, not layered on top. The text underneath is gone, not hidden."
+                />
+                <Feature
+                  icon={<EyeOff className="size-4" />}
+                  title="Metadata wiped"
+                  body="Author, software, timestamps, XMP streams, attachments and scripts are dropped from a freshly built PDF."
+                />
+                <Feature
+                  icon={<LayoutGrid className="size-4" />}
+                  title="Packet builder"
+                  body="Merge several PDFs, reorder, rotate or delete pages, then compress to fit upload limits."
+                />
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-sm text-emerald-900">
+                  <p className="font-semibold">Verify it yourself</p>
+                  <p className="mt-1 text-emerald-800/90">
+                    Once this page loads you can switch off Wi-Fi and LocalScrub keeps working, because there is no
+                    server to talk to.
+                  </p>
+                </div>
+              </aside>
+            </div>
+            <SeoContent />
+          </>
         )}
 
         {step === 'organize' && (
@@ -525,7 +552,6 @@ export default function App() {
                 settings={settings}
                 activePresetId={activePresetId}
                 onSettingsChange={changeSettings}
-                onPresetSelect={selectPreset}
                 onExport={runExport}
                 onDownloadAgain={downloadAgain}
                 exporting={exporting}

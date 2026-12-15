@@ -62,6 +62,20 @@ This is a static Vite app (`dist/`). It deploys as a Cloudflare Worker with stat
    (and optionally `www.localscrub.app`). Because the domain is already on this account, DNS
    is usually configured for you.
 
+### Canonical host (www → apex)
+
+Pick one primary host so search engines do not split ranking. Recommended: redirect
+`www.localscrub.app` → `https://localscrub.app`.
+
+In Cloudflare: **Rules → Redirect Rules → Create rule**
+
+- If hostname equals `www.localscrub.app`
+- Then Dynamic redirect to `concat("https://localscrub.app", http.request.uri.path)`
+  (or Static `https://localscrub.app/` for a simple apex-only redirect)
+- Status code: `301`
+
+Also submit `https://localscrub.app/sitemap.xml` in [Google Search Console](https://search.google.com/search-console).
+
 ### Option B: Deploy from your laptop
 
 ```bash
@@ -77,18 +91,35 @@ npm run deploy
 - `PDFDocumentProxy` instances are destroyed when files are removed or the session is reset, and every
   `URL.createObjectURL()` blob URL (thumbnails and downloads) is revoked as soon as it is no longer needed.
 
+## SEO landing routes
+
+| Path | Intent |
+| --- | --- |
+| `/` | Homepage |
+| `/redact-pdf-offline` | General offline redaction |
+| `/apartment-application-packet` | Loan / apartment preset |
+| `/resume-privacy-scrub` | Resume / ATS-friendly scrub |
+| `/scrub-pdf-metadata` | Metadata removal |
+| `/compress-pdf-under-2mb` | Portal size limit |
+
+Each route sets a unique title, meta description, canonical URL, and H1. `public/sitemap.xml`
+and `public/robots.txt` list them for crawlers.
+
 ## Project layout
 
 ```text
 src/
 ├── types/pdf.ts                 # PageItem, RedactionBox (normalized), ExportSettings, …
+├── routes.ts                    # SEO routes and preset deep links
+├── seo/DocumentMeta.tsx         # title / Open Graph / canonical updates
 ├── engine/
 │   ├── pdfLoader.ts             # pdf.js loading, thumbnails, metadata extraction
 │   ├── redactionRenderer.ts     # high-DPI canvas rendering + pixel-burned redactions
 │   ├── pdfExporter.ts           # pdf-lib rebuild, metadata wipe, download helper
+│   ├── samplePdf.ts             # in-browser demo bank statement
 │   ├── geometry.ts              # rotation math for normalized boxes
 │   └── settings.ts              # compression profiles and workflow presets
-├── components/                  # Header, Dropzone, PageGrid, RedactionCanvas, ExportPanel
+├── components/                  # Header, Dropzone, PageGrid, RedactionCanvas, ExportPanel, SeoContent
 └── App.tsx                      # 3-step workflow state manager
 ```
 

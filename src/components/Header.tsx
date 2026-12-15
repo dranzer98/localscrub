@@ -1,10 +1,11 @@
 import { ShieldCheck, WifiOff } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 export function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/85 backdrop-blur supports-[backdrop-filter]:bg-white/70">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <a href="./" className="flex min-w-0 items-center gap-2.5" aria-label="LocalScrub home">
+        <Link to="/" className="flex min-w-0 items-center gap-2.5" aria-label="LocalScrub home">
           <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-slate-900 text-emerald-400 shadow-sm">
             <ShieldCheck className="size-5" strokeWidth={2.25} />
           </span>
@@ -14,7 +15,7 @@ export function Header() {
             </span>
             <span className="hidden text-xs text-slate-500 sm:block">Zero-upload PDF privacy studio</span>
           </span>
-        </a>
+        </Link>
 
         <span
           className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800"
