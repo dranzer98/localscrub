@@ -23,8 +23,8 @@ const USE_CASES = [
   },
   {
     to: '/scrub-image',
-    title: 'Image EXIF and blur studio',
-    body: 'Wipe GPS, camera serials, and timestamps from smartphone photos, then blur faces, plates, or labels before posting online.',
+    title: 'Image EXIF, crop, and blur studio',
+    body: 'Wipe GPS and camera tags, crop to passport or Marketplace sizes with DPI, soft file-size targets, and blur faces or labels before posting or filing.',
   },
   {
     to: '/compress-video',

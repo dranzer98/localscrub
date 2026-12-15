@@ -16,7 +16,7 @@ your video still never leaves the browser.
 - **PII auto-detect**: regex scan of the PDF text layer for SSNs, Luhn-valid cards, emails, and phones, with one-click redact.
 - **Image-to-PDF**: drop JPG/PNG/WebP beside PDFs; EXIF/GPS is stripped as pages are built.
 - **PDF-to-image ZIP**: export scrubbed pages as high-res PNG or JPEG in a local ZIP (JSZip).
-- **`/scrub-image`**: EXIF inspector + blur/pixelate studio for Marketplace-style photo posts.
+- **`/scrub-image`**: EXIF inspector, crop/resize presets (passport, visa, square), DPI, soft size targets, and blur/pixelate.
 - **`/compress-video`**: ffmpeg.wasm shrinks MP4/MOV under Discord (10 MB) or email (25 MB) caps (engine fetched once from jsDelivr; video stays local).
 - **Workflow presets**: *Apartment / Loan Packet*, *Resume Privacy Scrub*, *Strict Portal Limit* (custom size target, default 2 MB).
 - **Destructive redaction**: boxes are stored as normalized (0..1) coordinates and burned into the page

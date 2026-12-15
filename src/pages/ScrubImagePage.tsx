@@ -1,16 +1,20 @@
 import {
+  Crop,
   Download,
   Eraser,
   ImageIcon,
   Loader2,
+  Lock,
   ShieldCheck,
   Trash2,
   Undo2,
+  Unlock,
   Upload,
 } from 'lucide-react'
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
@@ -21,7 +25,18 @@ import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
 import { downloadBytes } from '../engine/imageExport'
 import { createId } from '../engine/pdfLoader'
-import { readExif, stripImageMetadata, type ExifReport } from '../engine/exif'
+import { readExif, type ExifReport } from '../engine/exif'
+import {
+  FULL_CROP,
+  PHOTO_PRESETS,
+  SIZE_TARGET_PRESETS,
+  constrainCropToAspect,
+  coverCropForAspect,
+  cropPixelSize,
+  exportScrubbedPhoto,
+  type NormRect,
+} from '../engine/photoResize'
+import { formatBytes } from '../engine/settings'
 import { DocumentMeta } from '../seo/DocumentMeta'
 import { matchToolRoute } from '../routes'
 
@@ -38,6 +53,8 @@ interface Point {
   y: number
 }
 
+type ToolMode = 'blur' | 'crop'
+
 const MIN_BOX_PX = 6
 
 export default function ScrubImagePage() {
@@ -52,12 +69,58 @@ export default function ScrubImagePage() {
   const [natural, setNatural] = useState({ width: 0, height: 0 })
   const [stage, setStage] = useState({ width: 0, height: 0 })
   const [boxes, setBoxes] = useState<BlurBox[]>([])
+  const [crop, setCrop] = useState<NormRect>(FULL_CROP)
+  const [tool, setTool] = useState<ToolMode>('blur')
+  const [presetId, setPresetId] = useState('original')
+  const [customW, setCustomW] = useState('600')
+  const [customH, setCustomH] = useState('600')
+  const [customDpi, setCustomDpi] = useState('300')
+  const [aspectLocked, setAspectLocked] = useState(false)
+  const [lockAspect, setLockAspect] = useState(1)
+  const [sizeTargetId, setSizeTargetId] = useState<(typeof SIZE_TARGET_PRESETS)[number]['id']>('off')
+  const [customMaxKb, setCustomMaxKb] = useState('')
   const [start, setStart] = useState<Point | null>(null)
   const [current, setCurrent] = useState<Point | null>(null)
   const [loading, setLoading] = useState(false)
   const [exporting, setExporting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [format, setFormat] = useState<'image/jpeg' | 'image/png'>('image/jpeg')
+  const [lastExportNote, setLastExportNote] = useState<string | null>(null)
+
+  const preset = PHOTO_PRESETS.find((p) => p.id === presetId) ?? PHOTO_PRESETS[0]
+  const isCustom = presetId === 'custom'
+
+  const outSize = useMemo(() => {
+    if (presetId === 'original') return cropPixelSize(crop, natural.width || 1, natural.height || 1)
+    if (isCustom) {
+      return {
+        width: Math.max(1, Math.round(Number(customW) || 1)),
+        height: Math.max(1, Math.round(Number(customH) || 1)),
+      }
+    }
+    return {
+      width: preset.width ?? cropPixelSize(crop, natural.width || 1, natural.height || 1).width,
+      height: preset.height ?? cropPixelSize(crop, natural.width || 1, natural.height || 1).height,
+    }
+  }, [presetId, isCustom, customW, customH, preset, crop, natural.width, natural.height])
+
+  const dpi = useMemo(() => {
+    if (isCustom) {
+      const n = Number(customDpi)
+      return Number.isFinite(n) && n > 0 ? Math.round(n) : null
+    }
+    return preset.dpi
+  }, [isCustom, customDpi, preset.dpi])
+
+  const maxBytes = useMemo(() => {
+    if (customMaxKb.trim()) {
+      const n = Number(customMaxKb)
+      return Number.isFinite(n) && n > 0 ? Math.round(n * 1024) : null
+    }
+    return SIZE_TARGET_PRESETS.find((p) => p.id === sizeTargetId)?.bytes ?? null
+  }, [customMaxKb, sizeTargetId])
+
+  const activeAspect = aspectLocked ? lockAspect : preset.aspect
 
   const aspect = natural.width / Math.max(natural.height, 1)
   const cssWidth = Math.max(0, Math.floor(Math.min(stage.width, stage.height * aspect, 960)))
@@ -96,7 +159,6 @@ export default function ScrubImagePage() {
       const bw = box.width * cssWidth
       const bh = box.height * cssHeight
       if (bw < 1 || bh < 1) continue
-      // Strong pixelate blur for faces / plates / labels.
       const sample = document.createElement('canvas')
       const sw = Math.max(2, Math.floor(bw / 12))
       const sh = Math.max(2, Math.floor(bh / 12))
@@ -118,10 +180,32 @@ export default function ScrubImagePage() {
     paint()
   }, [paint])
 
+  const applyPreset = (id: string) => {
+    const next = PHOTO_PRESETS.find((p) => p.id === id) ?? PHOTO_PRESETS[0]
+    setPresetId(id)
+    setLastExportNote(null)
+    if (next.aspect && natural.width && natural.height) {
+      setCrop(coverCropForAspect(natural.width, natural.height, next.aspect))
+      setAspectLocked(true)
+      setLockAspect(next.aspect)
+    } else if (id === 'original') {
+      setCrop(FULL_CROP)
+      setAspectLocked(false)
+    } else if (id === 'custom') {
+      setAspectLocked(false)
+    }
+    if (next.width && next.height) {
+      setCustomW(String(next.width))
+      setCustomH(String(next.height))
+    }
+    if (next.dpi) setCustomDpi(String(next.dpi))
+  }
+
   const loadFile = async (file: File) => {
     setLoading(true)
     setError(null)
     setBoxes([])
+    setLastExportNote(null)
     try {
       const report = await readExif(file)
       setExif(report)
@@ -134,9 +218,18 @@ export default function ScrubImagePage() {
       })
       URL.revokeObjectURL(url)
       sourceRef.current = img
-      setNatural({ width: img.naturalWidth, height: img.naturalHeight })
+      const size = { width: img.naturalWidth, height: img.naturalHeight }
+      setNatural(size)
       setFileName(file.name)
       setFormat(file.type === 'image/png' || /\.png$/i.test(file.name) ? 'image/png' : 'image/jpeg')
+      const currentPreset = PHOTO_PRESETS.find((p) => p.id === presetId) ?? PHOTO_PRESETS[0]
+      if (currentPreset.aspect) {
+        setCrop(coverCropForAspect(size.width, size.height, currentPreset.aspect))
+        setAspectLocked(true)
+        setLockAspect(currentPreset.aspect)
+      } else {
+        setCrop(FULL_CROP)
+      }
     } catch (e) {
       console.error(e)
       setError('That image could not be opened in this browser.')
@@ -160,7 +253,7 @@ export default function ScrubImagePage() {
   const finishDraw = (event: ReactPointerEvent) => {
     if (!start) return
     const end = toPoint(event)
-    const box = {
+    let box: NormRect = {
       x: Math.min(start.x, end.x),
       y: Math.min(start.y, end.y),
       width: Math.abs(start.x - end.x),
@@ -168,88 +261,78 @@ export default function ScrubImagePage() {
     }
     setStart(null)
     setCurrent(null)
-    if (box.width * cssWidth >= MIN_BOX_PX && box.height * cssHeight >= MIN_BOX_PX) {
-      setBoxes((prev) => [...prev, { id: createId('blur'), ...box }])
+    if (box.width * cssWidth < MIN_BOX_PX || box.height * cssHeight < MIN_BOX_PX) return
+
+    if (tool === 'crop') {
+      if (activeAspect && natural.width && natural.height) {
+        box = constrainCropToAspect(box, natural.width, natural.height, activeAspect)
+      }
+      setCrop(box)
+      setLastExportNote(null)
+      return
     }
+
+    setBoxes((prev) => [...prev, { id: createId('blur'), ...box }])
   }
 
   const exportImage = async () => {
-    if (!sourceRef.current || !fileName) return
+    if (!sourceRef.current || !fileName || !natural.width) return
     setExporting(true)
     setError(null)
+    setLastExportNote(null)
     try {
-      // Full-resolution compose: strip EXIF via canvas, then burn blur boxes.
-      const stripped = await stripImageMetadata(
-        await (async () => {
-          // Rebuild a File from the currently loaded image pixels first.
-          const c = document.createElement('canvas')
-          c.width = sourceRef.current!.naturalWidth
-          c.height = sourceRef.current!.naturalHeight
-          const ctx = c.getContext('2d')!
-          ctx.drawImage(sourceRef.current!, 0, 0)
-          const blob = await new Promise<Blob>((res, rej) =>
-            c.toBlob((b) => (b ? res(b) : rej(new Error('encode'))), format, 0.95),
-          )
-          c.width = 0
-          c.height = 0
-          return new File([blob], fileName, { type: format })
-        })(),
+      const result = await exportScrubbedPhoto({
+        source: sourceRef.current,
+        sourceWidth: natural.width,
+        sourceHeight: natural.height,
+        crop,
+        outWidth: outSize.width,
+        outHeight: outSize.height,
+        blurs: boxes,
         format,
-        0.95,
-      )
-
-      const out = document.createElement('canvas')
-      out.width = stripped.width
-      out.height = stripped.height
-      const ctx = out.getContext('2d')!
-      const base = await createImageBitmap(stripped.blob)
-      ctx.drawImage(base, 0, 0)
-      base.close()
-
-      for (const box of boxes) {
-        const bx = Math.floor(box.x * out.width)
-        const by = Math.floor(box.y * out.height)
-        const bw = Math.ceil(box.width * out.width)
-        const bh = Math.ceil(box.height * out.height)
-        const sw = Math.max(2, Math.floor(bw / 14))
-        const sh = Math.max(2, Math.floor(bh / 14))
-        const sample = document.createElement('canvas')
-        sample.width = sw
-        sample.height = sh
-        const sctx = sample.getContext('2d')!
-        sctx.imageSmoothingEnabled = false
-        sctx.drawImage(out, bx, by, bw, bh, 0, 0, sw, sh)
-        ctx.imageSmoothingEnabled = false
-        ctx.drawImage(sample, 0, 0, sw, sh, bx, by, bw, bh)
-        sample.width = 0
-        sample.height = 0
-      }
-
-      const blob = await new Promise<Blob>((res, rej) =>
-        out.toBlob((b) => (b ? res(b) : rej(new Error('encode'))), format, 0.92),
-      )
-      out.width = 0
-      out.height = 0
-      const bytes = new Uint8Array(await blob.arrayBuffer())
+        dpi,
+        maxBytes: format === 'image/jpeg' ? maxBytes : null,
+      })
       const stem = fileName.replace(/\.[^.]+$/, '') || 'image'
       const ext = format === 'image/png' ? 'png' : 'jpg'
-      downloadBytes(bytes, `${stem}-scrubbed.${ext}`, format)
+      downloadBytes(new Uint8Array(await result.blob.arrayBuffer()), `${stem}-scrubbed.${ext}`, format)
+
+      const bits = [
+        `${result.width}×${result.height}px`,
+        dpi ? `${dpi} DPI` : null,
+        formatBytes(result.blob.size),
+        format === 'image/jpeg' ? `JPEG q${Math.round(result.quality * 100)}` : 'PNG',
+      ].filter(Boolean)
+      if (result.metSizeTarget === false && maxBytes) {
+        bits.push(`still above ${formatBytes(maxBytes)}`)
+      } else if (result.metSizeTarget === true && maxBytes) {
+        bits.push(`under ${formatBytes(maxBytes)}`)
+      }
+      setLastExportNote(bits.join(' · '))
     } catch (e) {
       console.error(e)
-      setError('Export failed. Try a smaller image or a different format.')
+      setError('Export failed. Try a smaller output size or JPEG instead of PNG.')
     } finally {
       setExporting(false)
     }
   }
 
   const draft = start && current
-    ? {
-        x: Math.min(start.x, current.x),
-        y: Math.min(start.y, current.y),
-        width: Math.abs(start.x - current.x),
-        height: Math.abs(start.y - current.y),
-      }
+    ? (() => {
+        let box: NormRect = {
+          x: Math.min(start.x, current.x),
+          y: Math.min(start.y, current.y),
+          width: Math.abs(start.x - current.x),
+          height: Math.abs(start.y - current.y),
+        }
+        if (tool === 'crop' && activeAspect && natural.width && natural.height) {
+          box = constrainCropToAspect(box, natural.width, natural.height, activeAspect)
+        }
+        return box
+      })()
     : null
+
+  const cropPx = cropPixelSize(crop, natural.width || 1, natural.height || 1)
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -267,13 +350,19 @@ export default function ScrubImagePage() {
         </h1>
         <p className="mt-3 max-w-2xl text-base text-slate-600">{route.lead}</p>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="space-y-4">
             {!fileName ? (
               <button
                 type="button"
                 onClick={() => inputRef.current?.click()}
                 disabled={loading}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault()
+                  const f = e.dataTransfer.files?.[0]
+                  if (f) void loadFile(f)
+                }}
                 className="flex w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-slate-300 bg-white px-6 py-16 text-center transition hover:border-slate-400 hover:bg-slate-50/60"
               >
                 <span className="grid size-14 place-items-center rounded-2xl bg-slate-900 text-emerald-400">
@@ -282,45 +371,110 @@ export default function ScrubImagePage() {
                 <span className="text-lg font-semibold text-slate-900">
                   Drop a photo or click to browse
                 </span>
-                <span className="text-sm text-slate-500">JPG, PNG, or WebP · stays in this tab</span>
+                <span className="text-sm text-slate-500">
+                  JPG, PNG, or WebP · resize, crop, strip EXIF · stays in this tab
+                </span>
               </button>
             ) : (
-              <div
-                ref={stageRef}
-                className="relative min-h-[360px] overflow-hidden rounded-2xl border border-slate-200 bg-slate-900/95 p-3"
-              >
-                <div className="relative mx-auto" style={{ width: cssWidth, height: cssHeight }}>
-                  <canvas
-                    ref={canvasRef}
-                    className="block touch-none rounded-sm bg-white"
-                    style={{ width: cssWidth, height: cssHeight }}
-                    onPointerDown={(e) => {
-                      ;(e.target as HTMLElement).setPointerCapture(e.pointerId)
-                      setStart(toPoint(e))
-                      setCurrent(toPoint(e))
-                    }}
-                    onPointerMove={(e) => {
-                      if (start) setCurrent(toPoint(e))
-                    }}
-                    onPointerUp={finishDraw}
-                    onPointerCancel={() => {
-                      setStart(null)
-                      setCurrent(null)
-                    }}
-                  />
-                  {draft && (
-                    <div
-                      className="pointer-events-none absolute border-2 border-dashed border-amber-300 bg-amber-300/20"
-                      style={{
-                        left: `${draft.x * 100}%`,
-                        top: `${draft.y * 100}%`,
-                        width: `${draft.width * 100}%`,
-                        height: `${draft.height * 100}%`,
+              <>
+                <div className="flex flex-wrap gap-2">
+                  <ModeBtn active={tool === 'blur'} onClick={() => setTool('blur')} label="Blur tool">
+                    <ImageIcon className="size-4" /> Blur
+                  </ModeBtn>
+                  <ModeBtn active={tool === 'crop'} onClick={() => setTool('crop')} label="Crop tool">
+                    <Crop className="size-4" /> Crop
+                  </ModeBtn>
+                  <span className="self-center text-xs text-slate-500">
+                    {tool === 'blur' ? 'Drag to pixelate private details' : 'Drag to set the export crop'}
+                  </span>
+                </div>
+                <div
+                  ref={stageRef}
+                  className="relative min-h-[360px] overflow-hidden rounded-2xl border border-slate-200 bg-slate-900/95 p-3"
+                >
+                  <div className="relative mx-auto" style={{ width: cssWidth, height: cssHeight }}>
+                    <canvas
+                      ref={canvasRef}
+                      className="block touch-none rounded-sm bg-white"
+                      style={{ width: cssWidth, height: cssHeight }}
+                      onPointerDown={(e) => {
+                        ;(e.target as HTMLElement).setPointerCapture(e.pointerId)
+                        setStart(toPoint(e))
+                        setCurrent(toPoint(e))
+                      }}
+                      onPointerMove={(e) => {
+                        if (start) setCurrent(toPoint(e))
+                      }}
+                      onPointerUp={finishDraw}
+                      onPointerCancel={() => {
+                        setStart(null)
+                        setCurrent(null)
                       }}
                     />
-                  )}
+                    {/* Dim outside crop */}
+                    <div className="pointer-events-none absolute inset-0">
+                      <div
+                        className="absolute bg-slate-950/55"
+                        style={{ left: 0, top: 0, width: '100%', height: `${crop.y * 100}%` }}
+                      />
+                      <div
+                        className="absolute bg-slate-950/55"
+                        style={{
+                          left: 0,
+                          top: `${(crop.y + crop.height) * 100}%`,
+                          width: '100%',
+                          height: `${(1 - crop.y - crop.height) * 100}%`,
+                        }}
+                      />
+                      <div
+                        className="absolute bg-slate-950/55"
+                        style={{
+                          left: 0,
+                          top: `${crop.y * 100}%`,
+                          width: `${crop.x * 100}%`,
+                          height: `${crop.height * 100}%`,
+                        }}
+                      />
+                      <div
+                        className="absolute bg-slate-950/55"
+                        style={{
+                          left: `${(crop.x + crop.width) * 100}%`,
+                          top: `${crop.y * 100}%`,
+                          width: `${(1 - crop.x - crop.width) * 100}%`,
+                          height: `${crop.height * 100}%`,
+                        }}
+                      />
+                      <div
+                        className="absolute border-2 border-emerald-400"
+                        style={{
+                          left: `${crop.x * 100}%`,
+                          top: `${crop.y * 100}%`,
+                          width: `${crop.width * 100}%`,
+                          height: `${crop.height * 100}%`,
+                        }}
+                      />
+                    </div>
+                    {draft && (
+                      <div
+                        className={`pointer-events-none absolute border-2 border-dashed ${
+                          tool === 'crop' ? 'border-emerald-300 bg-emerald-300/15' : 'border-amber-300 bg-amber-300/20'
+                        }`}
+                        style={{
+                          left: `${draft.x * 100}%`,
+                          top: `${draft.y * 100}%`,
+                          width: `${draft.width * 100}%`,
+                          height: `${draft.height * 100}%`,
+                        }}
+                      />
+                    )}
+                  </div>
                 </div>
-              </div>
+                <p className="text-xs text-slate-500">
+                  Source {natural.width}×{natural.height}px · Crop {cropPx.width}×{cropPx.height}px → Export{' '}
+                  {outSize.width}×{outSize.height}px
+                  {dpi ? ` @ ${dpi} DPI` : ''}
+                </p>
+              </>
             )}
             <input
               ref={inputRef}
@@ -332,7 +486,6 @@ export default function ScrubImagePage() {
                 e.target.value = ''
                 if (f) void loadFile(f)
               }}
-              onDrop={(e) => e.preventDefault()}
             />
             {error && (
               <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
@@ -350,7 +503,7 @@ export default function ScrubImagePage() {
                 <div>
                   <h2 className="font-semibold text-slate-900">Metadata found</h2>
                   <p className="text-sm text-slate-500">
-                    Export re-encodes the image so GPS, camera serials, and timestamps are gone.
+                    Export re-encodes so GPS, camera serials, and timestamps are gone.
                   </p>
                 </div>
               </div>
@@ -371,9 +524,6 @@ export default function ScrubImagePage() {
                   {exif.extras.map((row) => (
                     <MetaRow key={row.label} label={row.label} value={row.value} danger />
                   ))}
-                  {!exif.hasExif && (
-                    <p className="text-xs text-slate-500">No classic EXIF block found. Export still strips any residual tags.</p>
-                  )}
                 </dl>
               ) : (
                 <p className="mt-4 text-sm text-slate-500">Open a photo to inspect embedded tags.</p>
@@ -382,10 +532,124 @@ export default function ScrubImagePage() {
 
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <h2 className="flex items-center gap-2 font-semibold text-slate-900">
-                <ImageIcon className="size-4 text-slate-500" /> Blur studio
+                <Crop className="size-4 text-slate-500" /> Size &amp; crop
               </h2>
               <p className="mt-1 text-sm text-slate-500">
-                Drag boxes over faces, license plates, or shipping labels. Areas are pixelated on export.
+                Presets match common pixel sizes and DPI. Always confirm the official photo guide before
+                submitting government forms.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {PHOTO_PRESETS.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => applyPreset(p.id)}
+                    className={`rounded-full border px-2.5 py-1 text-xs font-medium transition ${
+                      presetId === p.id
+                        ? 'border-emerald-600 bg-emerald-600 text-white'
+                        : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+              {preset.hint && <p className="mt-2 text-xs text-slate-500">{preset.hint}</p>}
+
+              {(isCustom || presetId === 'original') && (
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  <label className="text-xs text-slate-600">
+                    Width
+                    <input
+                      type="number"
+                      min={1}
+                      value={isCustom ? customW : String(outSize.width)}
+                      disabled={!isCustom}
+                      onChange={(e) => {
+                        const w = e.target.value
+                        setCustomW(w)
+                        if (aspectLocked && lockAspect > 0) {
+                          const nw = Number(w)
+                          if (Number.isFinite(nw) && nw > 0) {
+                            setCustomH(String(Math.round(nw / lockAspect)))
+                          }
+                        }
+                      }}
+                      className="mt-1 w-full rounded-lg border border-slate-200 px-2 py-1.5 text-sm disabled:bg-slate-50"
+                    />
+                  </label>
+                  <label className="text-xs text-slate-600">
+                    Height
+                    <input
+                      type="number"
+                      min={1}
+                      value={isCustom ? customH : String(outSize.height)}
+                      disabled={!isCustom}
+                      onChange={(e) => {
+                        const h = e.target.value
+                        setCustomH(h)
+                        if (aspectLocked && lockAspect > 0) {
+                          const nh = Number(h)
+                          if (Number.isFinite(nh) && nh > 0) {
+                            setCustomW(String(Math.round(nh * lockAspect)))
+                          }
+                        }
+                      }}
+                      className="mt-1 w-full rounded-lg border border-slate-200 px-2 py-1.5 text-sm disabled:bg-slate-50"
+                    />
+                  </label>
+                  <label className="text-xs text-slate-600">
+                    DPI
+                    <input
+                      type="number"
+                      min={72}
+                      value={customDpi}
+                      disabled={!isCustom}
+                      onChange={(e) => setCustomDpi(e.target.value)}
+                      className="mt-1 w-full rounded-lg border border-slate-200 px-2 py-1.5 text-sm disabled:bg-slate-50"
+                    />
+                  </label>
+                </div>
+              )}
+
+              <div className="mt-3 flex flex-wrap gap-2">
+                <ToolBtn
+                  onClick={() => {
+                    if (aspectLocked) {
+                      setAspectLocked(false)
+                    } else {
+                      const a = outSize.width / Math.max(outSize.height, 1)
+                      setLockAspect(a)
+                      setAspectLocked(true)
+                      if (natural.width) setCrop(coverCropForAspect(natural.width, natural.height, a))
+                    }
+                  }}
+                  label="Toggle aspect lock"
+                >
+                  {aspectLocked ? <Lock className="size-4" /> : <Unlock className="size-4" />}
+                  {aspectLocked ? 'Aspect locked' : 'Lock aspect'}
+                </ToolBtn>
+                <ToolBtn
+                  onClick={() => {
+                    if (activeAspect && natural.width) {
+                      setCrop(coverCropForAspect(natural.width, natural.height, activeAspect))
+                    } else {
+                      setCrop(FULL_CROP)
+                    }
+                  }}
+                  label="Reset crop"
+                >
+                  <Crop className="size-4" /> Reset crop
+                </ToolBtn>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <h2 className="flex items-center gap-2 font-semibold text-slate-900">
+                <ImageIcon className="size-4 text-slate-500" /> Blur &amp; export
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Drag blur boxes over faces, plates, or labels. Export burns them into the cropped output.
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <ToolBtn onClick={() => setBoxes((b) => b.slice(0, -1))} disabled={!boxes.length} label="Undo">
@@ -399,6 +663,7 @@ export default function ScrubImagePage() {
                     setFileName(null)
                     setExif(null)
                     setBoxes([])
+                    setCrop(FULL_CROP)
                     sourceRef.current = null
                     inputRef.current?.click()
                   }}
@@ -407,6 +672,7 @@ export default function ScrubImagePage() {
                   <Trash2 className="size-4" /> Replace
                 </ToolBtn>
               </div>
+
               <fieldset className="mt-4">
                 <legend className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Export format
@@ -437,6 +703,44 @@ export default function ScrubImagePage() {
                   ))}
                 </div>
               </fieldset>
+
+              <fieldset className="mt-4">
+                <legend className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Soft file-size target {format === 'image/png' ? '(JPEG only)' : ''}
+                </legend>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {SIZE_TARGET_PRESETS.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      disabled={format === 'image/png'}
+                      onClick={() => {
+                        setSizeTargetId(p.id)
+                        setCustomMaxKb('')
+                      }}
+                      className={`rounded-full border px-2.5 py-1 text-xs font-medium disabled:opacity-40 ${
+                        sizeTargetId === p.id && !customMaxKb
+                          ? 'border-emerald-600 bg-emerald-600 text-white'
+                          : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+                <label className="mt-2 flex items-center gap-2 text-xs text-slate-600">
+                  Custom KB
+                  <input
+                    type="number"
+                    min={20}
+                    disabled={format === 'image/png'}
+                    value={customMaxKb}
+                    onChange={(e) => setCustomMaxKb(e.target.value)}
+                    className="w-24 rounded-lg border border-slate-200 px-2 py-1 text-sm disabled:bg-slate-50"
+                  />
+                </label>
+              </fieldset>
+
               <button
                 type="button"
                 disabled={!fileName || exporting}
@@ -449,6 +753,11 @@ export default function ScrubImagePage() {
               <p className="mt-2 text-center text-xs text-slate-500">
                 {boxes.length} blur region{boxes.length === 1 ? '' : 's'} · 0 bytes uploaded
               </p>
+              {lastExportNote && (
+                <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-center text-xs text-emerald-900">
+                  {lastExportNote}
+                </p>
+              )}
             </div>
           </aside>
         </div>
@@ -487,6 +796,34 @@ function ToolBtn({
       onClick={onClick}
       disabled={disabled}
       className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+    >
+      {children}
+    </button>
+  )
+}
+
+function ModeBtn({
+  active,
+  onClick,
+  label,
+  children,
+}: {
+  active: boolean
+  onClick: () => void
+  label: string
+  children: ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      aria-label={label}
+      onClick={onClick}
+      className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition ${
+        active
+          ? 'border-slate-900 bg-slate-900 text-white'
+          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+      }`}
     >
       {children}
     </button>

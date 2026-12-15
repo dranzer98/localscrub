@@ -23,12 +23,12 @@ export const TOOL_ROUTES: AppRoute[] = [
   {
     path: '/scrub-image',
     presetId: null,
-    title: 'Scrub Image EXIF & Blur Faces Offline | LocalScrub',
+    title: 'Scrub Image EXIF, Crop & Resize Offline | LocalScrub',
     description:
-      'Strip GPS, camera serials, and timestamps from smartphone photos, then blur faces, plates, or labels. 100% offline, zero uploads.',
-    h1: 'Wipe photo metadata and blur private details offline.',
+      'Strip GPS and camera EXIF, crop to passport or visa pixel sizes, lock aspect ratio, blur private details, and hit soft file-size targets. Zero uploads.',
+    h1: 'Wipe photo metadata, crop to size, and blur private details offline.',
     lead:
-      'Drop a JPG, PNG, or WebP to inspect GPS and camera tags, draw quick blur boxes over faces or shipping labels, and download a scrubbed image that never left this device.',
+      'Drop a JPG, PNG, or WebP to inspect GPS and camera tags, crop to common passport or square sizes with DPI, blur faces or labels, and download a scrubbed image that never left this device. Size presets match common rules; always confirm the official guide before filing.',
     settings: DEFAULT_SETTINGS,
   },
   {
