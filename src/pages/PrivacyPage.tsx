@@ -42,14 +42,11 @@ export default function PrivacyPage() {
           <p className="mt-1 text-xs text-neutral-500">localscrub.app · printed from the live site</p>
         </div>
 
-        <ol className="mt-10 space-y-8 print:mt-8 print:space-y-6">
+        <ol className="mt-10 list-none space-y-8 print:mt-8 print:space-y-6">
           {PRIVACY_SECTIONS.map((section, i) => (
             <li key={section.title} className="border-b border-slate-100 pb-8 last:border-0 print:border-neutral-300 print:pb-5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700 print:text-neutral-600">
-                {i + 1}
-              </p>
-              <h2 className="mt-1 text-xl font-semibold text-slate-900 print:text-lg print:text-black">
-                {section.title}
+              <h2 className="text-xl font-semibold text-slate-900 print:text-lg print:text-black">
+                <span className="text-emerald-700 print:text-neutral-600">{i + 1}.</span> {section.title}
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-slate-600 print:text-neutral-800">
                 {section.body}
