@@ -1,48 +1,88 @@
-export const USE_CASES = [
+/** Goal-first cards for the marketing home (job language, not tool language). */
+export const GOALS = [
   {
     to: '/apartment-application-packet',
-    title: 'Apartment and loan packets',
-    body: 'Merge bank statements with phone photos of IDs, redact account numbers, strip EXIF and PDF metadata, flatten pages, and compress for leasing portals.',
+    title: 'Prepare a lease or loan packet',
+    body: 'Combine bank PDFs with phone photos of IDs, black out account numbers, and shrink the file for the portal.',
+    cta: 'Start lease packet',
   },
   {
     to: '/resume-privacy-scrub',
-    title: 'Resume privacy scrub',
-    body: 'Remove creator and software fingerprints from a resume PDF while keeping text selectable for applicant-tracking systems.',
+    title: 'Clean a resume before applying',
+    body: 'Remove who created the file and which app wrote it, while keeping text selectable for job portals.',
+    cta: 'Scrub a resume',
   },
   {
     to: '/compress-pdf-under-2mb',
-    title: 'Strict portal size limits',
-    body: 'Compress and flatten a PDF under a custom upload cap (default 2 MB) with quality warnings before aggressive compression.',
+    title: 'Shrink a PDF under a size limit',
+    body: 'Hit a custom upload cap (default 2 MB) with a quality preview before anything too aggressive.',
+    cta: 'Set a size limit',
   },
   {
     to: '/scrub-pdf-metadata',
-    title: 'Strip hidden PDF metadata',
-    body: 'Clear Title, Author, Creator, Producer, and dates from a freshly rebuilt PDF without uploading the file to a server.',
+    title: 'Remove hidden PDF details',
+    body: 'Clear author, software, and dates from a rebuilt PDF. The file never leaves this browser.',
+    cta: 'Strip file info',
   },
   {
     to: '/scrub-image',
-    title: 'Image EXIF, crop, and blur studio',
-    body: 'Wipe GPS and camera tags, crop to passport or Marketplace sizes with DPI, soft file-size targets, and blur faces or labels before posting or filing.',
+    title: 'Strip location from a photo',
+    body: 'Wipe GPS and camera tags, crop to common form sizes, and blur faces or labels before you post or file.',
+    cta: 'Open image studio',
   },
   {
     to: '/compress-video',
-    title: 'Local video shrinker',
-    body: 'Compress MP4 and MOV files under Discord (10 MB) or email (25 MB) limits with ffmpeg.wasm loaded only on that route.',
+    title: 'Shrink a video for Discord or email',
+    body: 'Compress MP4 or MOV under common caps. Encoding runs here; the clip is never uploaded.',
+    cta: 'Open video tool',
   },
 ] as const
 
+/** Longer SEO / FAQ use-case blurbs (linked from FAQ and sitemap-style lists). */
+export const USE_CASES = GOALS.map(({ to, title, body }) => ({ to, title, body }))
+
 export const PDF_STEPS = [
   {
-    title: 'Add PDFs or images locally',
-    body: 'Drop PDFs and phone photos into your browser tab. Images become PDF pages with EXIF stripped. Files stay in memory; LocalScrub never uploads them.',
+    title: 'Add your files',
+    body: 'Drop PDFs and phone photos into this tab. Photos become PDF pages with location tags removed. Nothing is uploaded.',
   },
   {
-    title: 'Arrange and redact',
-    body: 'Auto-detect SSNs, cards, emails, and phones, or draw blackout boxes by hand. Redactions are burned into pixels so the original text is destroyed, not hidden under a layer.',
+    title: 'Black out private details',
+    body: 'Auto-detect SSNs, cards, emails, and phones, or draw boxes by hand. Blackouts are burned into the page so the text underneath is gone.',
   },
   {
-    title: 'Scrub and download',
-    body: 'Inspect Author, Creator, Producer, and dates, then download a scrubbed PDF or a ZIP of high-resolution page images for portals that reject PDFs.',
+    title: 'Download a clean copy',
+    body: 'Review who created the file, then download a scrubbed PDF or a ZIP of page images for portals that reject PDFs.',
+  },
+] as const
+
+export const IMAGE_TIP_STEPS = [
+  {
+    title: 'Open a photo',
+    body: 'Choose a JPG, PNG, or WebP from your device. It stays in this tab.',
+  },
+  {
+    title: 'Blur, crop, resize',
+    body: 'Blur private spots, crop to passport or square sizes, and optionally aim for a soft file-size target.',
+  },
+  {
+    title: 'Download',
+    body: 'Save a new image with GPS and camera tags removed. Safe to close the tab after.',
+  },
+] as const
+
+export const VIDEO_TIP_STEPS = [
+  {
+    title: 'Pick a clip',
+    body: 'Drop an MP4, MOV, or similar file. It never leaves your browser.',
+  },
+  {
+    title: 'Choose a size cap',
+    body: 'Discord, email, or a custom MB limit. The first visit downloads the encoder once.',
+  },
+  {
+    title: 'Compress and save',
+    body: 'Wait for local encoding, then download the smaller file.',
   },
 ] as const
 
@@ -53,19 +93,19 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'How do I redact a bank statement offline?',
-    a: 'Open the PDF studio, drop the statement, click the page, and drag black boxes over SSNs or account numbers. On export, choose Flatten All Pages so the blacked-out text cannot be selected or recovered from a text layer.',
+    a: 'Open the PDF studio, drop the statement, click the page, and drag black boxes over SSNs or account numbers. On export, choose Every page (maximum privacy) so the blacked-out text cannot be selected or recovered.',
   },
   {
     q: 'How do I remove PDF author metadata for free?',
-    a: 'Use Remove hidden metadata (on by default) when you export. LocalScrub rebuilds the document and clears Title, Author, Subject, Keywords, Creator, and dates. Producer is set to LocalScrub.',
+    a: 'Leave Remove who created this file on (default) when you export. LocalScrub rebuilds the document and clears title, author, software name, and dates. Producer is set to LocalScrub.',
   },
   {
     q: 'Can I flatten a PDF so text cannot be copied?',
-    a: 'Yes. Flatten All Pages (Maximum Privacy) rasterizes every page through a canvas pipeline, so selectable text and hidden layers do not survive in the download.',
+    a: 'Yes. Choose Every page (maximum privacy) under Make blackouts permanent. Each page becomes an image, so selectable text and hidden layers do not survive in the download.',
   },
   {
     q: 'How do I compress a PDF under 2 MB for a portal?',
-    a: 'Choose the Strict Portal Limit preset or turn on Enforce portal size limit and set your cap (default 2 MB). LocalScrub walks a quality ladder and warns you with a preview before aggressive compression.',
+    a: 'Choose the Under portal limit quick start, or turn on Stay under a portal upload limit and set your cap (default 2 MB). LocalScrub tries smaller quality settings and warns you with a preview before anything harsh.',
   },
   {
     q: 'Is redaction permanent?',

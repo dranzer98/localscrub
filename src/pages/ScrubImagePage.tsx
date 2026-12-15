@@ -21,8 +21,10 @@ import {
   type ReactNode,
 } from 'react'
 import { Link } from 'react-router-dom'
+import { FirstVisitTip } from '../components/FirstVisitTip'
 import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
+import { IMAGE_TIP_STEPS } from '../content/siteCopy'
 import { downloadBytes } from '../engine/imageExport'
 import { createId } from '../engine/pdfLoader'
 import { readExif, type ExifReport } from '../engine/exif'
@@ -350,7 +352,11 @@ export default function ScrubImagePage() {
         </h1>
         <p className="mt-3 max-w-2xl text-base text-slate-600">{route.lead}</p>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="mt-6">
+          <FirstVisitTip tipId="image" steps={IMAGE_TIP_STEPS} heading="Three steps to a scrubbed photo" />
+        </div>
+
+        <div className="mt-2 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="space-y-4">
             {!fileName ? (
               <button
@@ -372,7 +378,7 @@ export default function ScrubImagePage() {
                   Drop a photo or click to browse
                 </span>
                 <span className="text-sm text-slate-500">
-                  JPG, PNG, or WebP · resize, crop, strip EXIF · stays in this tab
+                  JPG, PNG, or WebP · crop, blur, remove location · stays in this tab
                 </span>
               </button>
             ) : (
@@ -503,7 +509,7 @@ export default function ScrubImagePage() {
                 <div>
                   <h2 className="font-semibold text-slate-900">Metadata found</h2>
                   <p className="text-sm text-slate-500">
-                    Export re-encodes so GPS, camera serials, and timestamps are gone.
+                    Download re-encodes the photo so GPS, camera serials, and timestamps are gone.
                   </p>
                 </div>
               </div>

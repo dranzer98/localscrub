@@ -14,11 +14,13 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { Link, useLocation } from 'react-router-dom'
 import { Dropzone } from './components/Dropzone'
 import { ExportPanel } from './components/ExportPanel'
+import { FirstVisitTip } from './components/FirstVisitTip'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { PageGrid } from './components/PageGrid'
 import { QualityGateDialog } from './components/QualityGateDialog'
 import { RedactionCanvas } from './components/RedactionCanvas'
+import { PDF_STEPS } from './content/siteCopy'
 import { nextRotation, rotateBoxClockwise } from './engine/geometry'
 import {
   downloadBytes,
@@ -464,6 +466,7 @@ export default function App() {
 
         {step === 'upload' && (
           <>
+            <FirstVisitTip tipId="pdf" steps={PDF_STEPS} heading="Three steps to a clean PDF" />
             <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12">
               <div>
                 <h1 className="max-w-2xl text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
@@ -494,18 +497,18 @@ export default function App() {
               <aside className="space-y-3 lg:pt-2">
                 <Feature
                   icon={<SquareDashedMousePointer className="size-4" />}
-                  title="Destructive redaction"
-                  body="Boxes are burned into the page pixels, not layered on top. The text underneath is gone, not hidden."
+                  title="Blackouts that stick"
+                  body="Boxes are burned into the page, not layered on top. The text underneath is gone, not just covered."
                 />
                 <Feature
                   icon={<EyeOff className="size-4" />}
-                  title="Metadata wiped"
-                  body="Author, software, timestamps, XMP streams, attachments and scripts are dropped from a freshly built PDF."
+                  title="Who-created-this removed"
+                  body="Author, software name, and dates are cleared from a freshly built PDF. Nothing is uploaded to do it."
                 />
                 <Feature
                   icon={<LayoutGrid className="size-4" />}
-                  title="Packet builder"
-                  body="Merge PDFs and phone photos, auto-detect PII, then export a scrubbed PDF or image ZIP for strict portals."
+                  title="Build a packet"
+                  body="Merge PDFs and phone photos, auto-find account numbers and SSNs, then download a scrubbed PDF or image ZIP."
                 />
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-sm text-emerald-900">
                   <p className="font-semibold">Questions?</p>

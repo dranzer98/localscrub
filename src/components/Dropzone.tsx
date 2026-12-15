@@ -45,9 +45,9 @@ export function Dropzone({
       {!compact && (
         <div>
           <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Start from a workflow preset
+            What are you preparing?
           </p>
-          <div className="flex flex-wrap gap-2" role="navigation" aria-label="Workflow presets">
+          <div className="flex flex-wrap gap-2" role="navigation" aria-label="Quick-start presets">
             {WORKFLOW_PRESETS.map((preset) => {
               const active = preset.id === activePresetId
               return (
@@ -70,7 +70,13 @@ export function Dropzone({
           </div>
           <p className="mt-2 min-h-5 text-sm text-slate-500">
             {WORKFLOW_PRESETS.find((p) => p.id === activePresetId)?.description ??
-              'Presets pre-configure flattening and compression. You can fine-tune everything before export.'}
+              'These set sensible defaults. You can change every option before you download.'}
+          </p>
+          <p className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-600">
+            Example:{' '}
+            <span className="font-medium text-slate-800">
+              bank PDF + ID photo → black out account numbers → download under 2 MB
+            </span>
           </p>
         </div>
       )}
@@ -142,7 +148,7 @@ export function Dropzone({
           </p>
           {!compact && (
             <p className="mt-1 text-sm text-slate-500">
-              Mix bank-statement PDFs with phone photos of IDs. Images are converted to PDF pages and EXIF is stripped. Nothing leaves this device.
+              Mix bank-statement PDFs with phone photos of IDs. Photos become PDF pages and location tags are removed. Nothing leaves this device.
             </p>
           )}
         </div>

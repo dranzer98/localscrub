@@ -2,7 +2,7 @@ import { ArrowRight, FileText, ImageIcon, ShieldCheck, Video } from 'lucide-reac
 import { Link } from 'react-router-dom'
 import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
-import { FAQS, USE_CASES } from '../content/siteCopy'
+import { FAQS, GOALS } from '../content/siteCopy'
 import { DocumentMeta } from '../seo/DocumentMeta'
 import { HOME_ROUTE } from '../routes'
 
@@ -10,21 +10,21 @@ const TOOLS = [
   {
     to: '/pdf',
     title: 'PDF studio',
-    body: 'Redact, merge statements with phone photos, detect PII, compress under portal limits, and export image ZIPs.',
+    body: 'Black out private text, merge statements with phone photos, shrink under portal limits, and export image ZIPs.',
     icon: FileText,
     cta: 'Open PDF studio',
   },
   {
     to: '/scrub-image',
     title: 'Image studio',
-    body: 'Strip GPS and camera EXIF, crop to passport or square sizes, blur private details, hit soft file-size targets.',
+    body: 'Remove location from photos, crop to common form sizes, blur faces or labels, and hit soft file-size targets.',
     icon: ImageIcon,
     cta: 'Open image studio',
   },
   {
     to: '/compress-video',
     title: 'Video compress',
-    body: 'Shrink MP4 and MOV clips under Discord or email caps. Encoding stays in this browser; the file is never uploaded.',
+    body: 'Shrink MP4 and MOV clips under Discord or email caps. Encoding stays in this browser.',
     icon: Video,
     cta: 'Open video tool',
   },
@@ -58,10 +58,10 @@ export default function HomePage() {
             <p className="mt-4 max-w-2xl text-lg text-slate-600">{HOME_ROUTE.lead}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
-                to="/pdf"
+                to="/apartment-application-packet"
                 className="inline-flex h-11 items-center gap-2 rounded-lg bg-slate-900 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
               >
-                Scrub a PDF <ArrowRight className="size-4" />
+                Start with a lease packet <ArrowRight className="size-4" />
               </Link>
               <Link
                 to="/scrub-image"
@@ -79,29 +79,25 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6" aria-labelledby="tools-heading">
-          <h2 id="tools-heading" className="text-2xl font-semibold tracking-tight text-slate-900">
-            Three local tools, one privacy promise
+        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6" aria-labelledby="goals-heading">
+          <h2 id="goals-heading" className="text-2xl font-semibold tracking-tight text-slate-900">
+            What do you need to do?
           </h2>
           <p className="mt-2 max-w-2xl text-slate-600">
-            Pick the surface you need. Files stay in tab memory; there is no account and no upload API.
+            Pick the job. LocalScrub opens the right tool with settings already aimed at that task.
           </p>
-          <ul className="mt-8 grid gap-5 md:grid-cols-3">
-            {TOOLS.map((tool) => (
-              <li
-                key={tool.to}
-                className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-              >
-                <span className="grid size-10 place-items-center rounded-xl bg-slate-900 text-emerald-400">
-                  <tool.icon className="size-5" />
-                </span>
-                <h3 className="mt-4 text-lg font-semibold text-slate-900">{tool.title}</h3>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{tool.body}</p>
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {GOALS.map((goal) => (
+              <li key={goal.to}>
                 <Link
-                  to={tool.to}
-                  className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
+                  to={goal.to}
+                  className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50/30"
                 >
-                  {tool.cta} <ArrowRight className="size-4" />
+                  <h3 className="text-lg font-semibold text-slate-900">{goal.title}</h3>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{goal.body}</p>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700">
+                    {goal.cta} <ArrowRight className="size-4" />
+                  </span>
                 </Link>
               </li>
             ))}
@@ -110,21 +106,31 @@ export default function HomePage() {
 
         <section
           className="border-y border-slate-200 bg-white"
-          aria-labelledby="usecases-heading"
+          aria-labelledby="tools-heading"
         >
           <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-            <h2 id="usecases-heading" className="text-2xl font-semibold tracking-tight text-slate-900">
-              Built for real paperwork and posts
+            <h2 id="tools-heading" className="text-2xl font-semibold tracking-tight text-slate-900">
+              Or jump straight to a tool
             </h2>
-            <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {USE_CASES.map((item) => (
-                <li key={item.to}>
+            <p className="mt-2 max-w-2xl text-slate-600">
+              Same privacy promise on every route: files stay in tab memory, with no account and no upload API.
+            </p>
+            <ul className="mt-8 grid gap-5 md:grid-cols-3">
+              {TOOLS.map((tool) => (
+                <li
+                  key={tool.to}
+                  className="flex flex-col rounded-2xl border border-slate-200 bg-slate-50/80 p-5"
+                >
+                  <span className="grid size-10 place-items-center rounded-xl bg-slate-900 text-emerald-400">
+                    <tool.icon className="size-5" />
+                  </span>
+                  <h3 className="mt-4 text-lg font-semibold text-slate-900">{tool.title}</h3>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{tool.body}</p>
                   <Link
-                    to={item.to}
-                    className="block h-full rounded-xl border border-slate-200 bg-slate-50/80 p-4 transition hover:border-emerald-300 hover:bg-emerald-50/40"
+                    to={tool.to}
+                    className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
                   >
-                    <h3 className="font-semibold text-slate-900">{item.title}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{item.body}</p>
+                    {tool.cta} <ArrowRight className="size-4" />
                   </Link>
                 </li>
               ))}

@@ -9,22 +9,22 @@ import type {
 export const COMPRESSION_PROFILES: Record<CompressionLevel, CompressionProfile> = {
   high: {
     level: 'high',
-    label: 'High Quality',
-    hint: 'Crisp text, largest files',
+    label: 'Clearest',
+    hint: 'Sharpest pages, largest download',
     quality: 0.92,
     scale: 2.0,
   },
   balanced: {
     level: 'balanced',
     label: 'Balanced',
-    hint: 'Sharp and reasonably small',
+    hint: 'Good clarity, smaller file',
     quality: 0.75,
     scale: 2.0,
   },
   small: {
     level: 'small',
-    label: 'Small File',
-    hint: 'Under 5MB for most packets',
+    label: 'Smallest',
+    hint: 'Fits most portals under ~5 MB',
     quality: 0.55,
     scale: 1.5,
   },
@@ -73,8 +73,8 @@ export const DEFAULT_SETTINGS: ExportSettings = {
 export const WORKFLOW_PRESETS: WorkflowPreset[] = [
   {
     id: 'loan-packet',
-    label: 'Apartment / Loan Packet',
-    description: 'Strip metadata, flatten every page, balanced compression',
+    label: 'Lease / loan packet',
+    description: 'Remove file author info, make blackouts permanent on every page, medium file size',
     settings: {
       flattenMode: 'all',
       compression: 'balanced',
@@ -84,8 +84,8 @@ export const WORKFLOW_PRESETS: WorkflowPreset[] = [
   },
   {
     id: 'resume',
-    label: 'Resume Privacy Scrub',
-    description: 'Strip metadata, keep text selectable for ATS, high quality',
+    label: 'Resume cleanup',
+    description: 'Remove file author info, keep text selectable for job sites, high quality',
     settings: {
       flattenMode: 'redacted-only',
       compression: 'high',
@@ -95,8 +95,8 @@ export const WORKFLOW_PRESETS: WorkflowPreset[] = [
   },
   {
     id: 'portal-limit',
-    label: 'Strict Portal Limit',
-    description: 'Aggressive compression with a custom size target (default 2 MB)',
+    label: 'Under portal limit',
+    description: 'Smaller file with a custom size target (default 2 MB)',
     settings: {
       flattenMode: 'all',
       compression: 'small',

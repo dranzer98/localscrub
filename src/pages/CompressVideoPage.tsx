@@ -1,8 +1,10 @@
 import { Download, Film, Loader2, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { FirstVisitTip } from '../components/FirstVisitTip'
 import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
+import { VIDEO_TIP_STEPS } from '../content/siteCopy'
 import { compressVideoFile } from '../engine/ffmpegLoader'
 import { downloadBytes } from '../engine/imageExport'
 import { formatBytes } from '../engine/settings'
@@ -86,7 +88,11 @@ export default function CompressVideoPage() {
         <h1 className="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">{route.h1}</h1>
         <p className="mt-3 text-base text-slate-600">{route.lead}</p>
 
-        <div className="mt-8 space-y-5">
+        <div className="mt-6">
+          <FirstVisitTip tipId="video" steps={VIDEO_TIP_STEPS} heading="Three steps to a smaller video" />
+        </div>
+
+        <div className="mt-2 space-y-5">
           <button
             type="button"
             onClick={() => inputRef.current?.click()}

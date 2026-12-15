@@ -90,8 +90,8 @@ export function ExportPanel({
               </h2>
               <p className="text-sm text-slate-500">
                 {settings.stripMetadata
-                  ? 'Document info below will be wiped from the export. Turn off “Remove hidden metadata” to keep it.'
-                  : 'Document info below will be kept on the export (copied from the first file in the packet).'}
+                  ? 'Details below will be wiped from the download. Turn off “Remove who created this file” to keep them.'
+                  : 'Details below will be kept on the download (copied from the first file in the packet).'}
               </p>
             </div>
           </div>
@@ -182,7 +182,7 @@ export function ExportPanel({
           <h2 className="font-semibold text-slate-900">Export settings</h2>
 
           <div className="mt-4">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Preset</p>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Quick start</p>
             <div className="flex flex-wrap gap-1.5">
               {WORKFLOW_PRESETS.map((preset) => {
                 const path = pathForPreset(preset.id)
@@ -207,7 +207,7 @@ export function ExportPanel({
 
           <fieldset className="mt-5">
             <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Flattening
+              Make blackouts permanent
             </legend>
             <div className="space-y-2">
               <FlattenOption
@@ -215,23 +215,23 @@ export function ExportPanel({
                 current={settings.flattenMode}
                 onSelect={(flattenMode) => update({ flattenMode })}
                 icon={<ShieldCheck className="size-4" />}
-                title="Flatten All Pages (Maximum Privacy)"
-                description="Every page becomes pixels. No selectable text, hidden layers or form data survive."
+                title="Every page (maximum privacy)"
+                description="Turn each page into an image. Blacked-out text cannot be copied or recovered. Best for bank statements."
               />
               <FlattenOption
                 mode="redacted-only"
                 current={settings.flattenMode}
                 onSelect={(flattenMode) => update({ flattenMode })}
                 icon={<Layers className="size-4" />}
-                title="Flatten Redacted Pages Only"
-                description="Pages without boxes are copied as-is, keeping text selectable for ATS and portals."
+                title="Only pages with black boxes"
+                description="Pages without boxes keep selectable text (good for resumes and job portals)."
               />
             </div>
             {settings.flattenMode === 'redacted-only' && (
               <p className="mt-2 flex gap-1.5 text-xs text-amber-700">
                 <AlertTriangle className="mt-px size-3.5 shrink-0" />
-                Unredacted pages keep their text, links and annotations
-                {settings.stripMetadata ? '. Document-level metadata is still wiped when that option is on.' : '.'}
+                Pages without boxes still have copyable text and links
+                {settings.stripMetadata ? '. Who created the file is still removed when that option is on.' : '.'}
               </p>
             )}
           </fieldset>
@@ -246,12 +246,12 @@ export function ExportPanel({
             <span>
               <span className="flex items-center gap-1.5 font-medium text-slate-800">
                 <EyeOff className="size-3.5 text-emerald-700" />
-                Remove hidden metadata
+                Remove who created this file
               </span>
               <span className="mt-0.5 block text-xs text-slate-500">
                 {settings.stripMetadata
-                  ? 'Recommended. Clears Title, Author, Creator, Producer, dates and related Info fields.'
-                  : 'Off. Keeps Title, Author, Creator, Producer and dates from the first file in the packet.'}
+                  ? 'Recommended. Clears author, software name, titles, and dates hidden in the PDF.'
+                  : 'Off. Keeps author, software name, titles, and dates from the first file in the packet.'}
               </span>
             </span>
           </label>
@@ -259,7 +259,7 @@ export function ExportPanel({
           <div className="mt-5">
             <div className="mb-2 flex items-baseline justify-between">
               <label htmlFor="compression" className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Compression
+                File size vs clarity
               </label>
               <span className="text-sm font-semibold text-slate-900">{profile.label}</span>
             </div>
@@ -300,9 +300,9 @@ export function ExportPanel({
                 }
               />
               <span>
-                <span className="font-medium text-slate-800">Enforce portal size limit</span>
+                <span className="font-medium text-slate-800">Stay under a portal upload limit</span>
                 <span className="block text-xs text-slate-500">
-                  Re-compresses at a lower resolution if the first pass exceeds your target.
+                  If the file is still too big, LocalScrub tries a smaller quality setting and asks before anything harsh.
                 </span>
               </span>
             </label>
@@ -332,8 +332,8 @@ export function ExportPanel({
 
           <dl className="mt-5 grid grid-cols-3 gap-2 text-center">
             <Stat label="Pages" value={pages.length} />
-            <Stat label="Boxes" value={boxCount} hint={`${redactedPages} page${redactedPages === 1 ? '' : 's'}`} />
-            <Stat label="Flattened" value={rasterCount} />
+            <Stat label="Blackouts" value={boxCount} hint={`${redactedPages} page${redactedPages === 1 ? '' : 's'}`} />
+            <Stat label="As images" value={rasterCount} />
           </dl>
 
           {error && (
@@ -491,9 +491,12 @@ function ResultSummary({
               {result.stripMetadata ? 'Scrubbed and downloaded' : 'Exported and downloaded'}
             </h2>
             <p className="text-sm text-slate-500">
-              {result.pageCount} page{result.pageCount > 1 ? 's' : ''} · {result.rasterizedPages} flattened ·{' '}
-              {result.copiedPages} copied · {(result.durationMs / 1000).toFixed(1)}s ·{' '}
+              {result.pageCount} page{result.pageCount > 1 ? 's' : ''} · {result.rasterizedPages} burned in as
+              images · {result.copiedPages} kept as text · {(result.durationMs / 1000).toFixed(1)}s ·{' '}
               {result.qualityStep.label}
+            </p>
+            <p className="mt-1 text-sm font-medium text-emerald-800">
+              Done on this device. Safe to close this tab.
             </p>
           </div>
         </div>
