@@ -4,9 +4,11 @@
 # Do not clear the deploy command — Cloudflare's form often returns
 # "Invalid request body" when that field is emptied.
 name = "localscrub"
+main = "worker.js"
 compatibility_date = "2026-12-15"
 
 [assets]
 directory = "./dist"
+binding = "ASSETS"
 not_found_handling = "single-page-application"
 html_handling = "auto-trailing-slash"

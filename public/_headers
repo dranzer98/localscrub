@@ -1,11 +1,14 @@
-# Cloudflare Pages headers. Applied after each build copies public/ into dist/.
+# Cloudflare Pages / Workers asset headers. Copied into dist/ on build.
 /
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cache-Control: public, max-age=0, must-revalidate
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
 
 /pdfjs/*
   Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
