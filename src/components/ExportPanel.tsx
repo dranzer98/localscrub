@@ -1,0 +1,458 @@
+import {
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  Download,
+  EyeOff,
+  FileSearch,
+  Layers,
+  Loader2,
+  ScanLine,
+  ShieldCheck,
+} from 'lucide-react'
+import type { ReactNode } from 'react'
+import { describeHiddenContent, pageNeedsRaster } from '../engine/pdfExporter'
+import {
+  COMPRESSION_ORDER,
+  COMPRESSION_PROFILES,
+  WORKFLOW_PRESETS,
+  formatBytes,
+} from '../engine/settings'
+import type {
+  ExportProgress,
+  ExportResult,
+  ExportSettings,
+  FlattenMode,
+  PageItem,
+  SourceFile,
+} from '../types/pdf'
+
+const TWO_MB = 2 * 1024 * 1024
+
+interface ExportPanelProps {
+  files: SourceFile[]
+  pages: PageItem[]
+  settings: ExportSettings
+  activePresetId: string | null
+  onSettingsChange: (settings: ExportSettings) => void
+  onPresetSelect: (presetId: string) => void
+  onExport: () => void
+  onDownloadAgain: () => void
+  exporting: boolean
+  progress: ExportProgress | null
+  result: ExportResult | null
+  error: string | null
+}
+
+export function ExportPanel({
+  files,
+  pages,
+  settings,
+  activePresetId,
+  onSettingsChange,
+  onPresetSelect,
+  onExport,
+  onDownloadAgain,
+  exporting,
+  progress,
+  result,
+  error,
+}: ExportPanelProps) {
+  const usedIds = new Set(pages.map((p) => p.fileId))
+  const usedFiles = files.filter((f) => usedIds.has(f.id))
+  const redactedPages = pages.filter((p) => p.redactions.length > 0).length
+  const boxCount = pages.reduce((n, p) => n + p.redactions.length, 0)
+  const rasterCount = pages.filter((p) => pageNeedsRaster(p, settings)).length
+  const hiddenItems = describeHiddenContent(usedFiles, settings)
+  const profile = COMPRESSION_PROFILES[settings.compression]
+  const sliderIndex = COMPRESSION_ORDER.indexOf(settings.compression)
+
+  const update = (patch: Partial<ExportSettings>) => onSettingsChange({ ...settings, ...patch })
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
+      <section aria-labelledby="metadata-heading" className="space-y-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex items-start gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-600">
+              <FileSearch className="size-5" />
+            </span>
+            <div>
+              <h2 id="metadata-heading" className="font-semibold text-slate-900">
+                Hidden metadata found in your files
+              </h2>
+              <p className="text-sm text-slate-500">
+                Everything below is embedded in the original PDFs and will not exist in the scrubbed copy.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-5 space-y-4">
+            {usedFiles.map((file) => (
+              <div key={file.id} className="rounded-xl border border-slate-200">
+                <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-2.5">
+                  <p className="min-w-0 truncate text-sm font-medium text-slate-800" title={file.name}>
+                    {file.name}
+                  </p>
+                  <span className="shrink-0 text-xs text-slate-500">
+                    {file.pageCount} page{file.pageCount > 1 ? 's' : ''} · {formatBytes(file.size)}
+                  </span>
+                </div>
+                {file.metadata.fields.length === 0 ? (
+                  <p className="px-4 py-3 text-sm text-slate-500">
+                    No document info fields detected. The export is still rebuilt from scratch.
+                  </p>
+                ) : (
+                  <dl className="divide-y divide-slate-100">
+                    {file.metadata.fields.map((field) => (
+                      <div
+                        key={field.key}
+                        className="grid grid-cols-[110px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 sm:grid-cols-[140px_minmax(0,1fr)_auto]"
+                      >
+                        <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                          {field.label}
+                        </dt>
+                        <dd
+                          className="truncate text-sm text-slate-400 line-through decoration-rose-500/70 decoration-2"
+                          title={field.value}
+                        >
+                          {field.value}
+                        </dd>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700 ring-1 ring-rose-200">
+                          <EyeOff className="size-3" />
+                          <span className="hidden sm:inline">Will be wiped</span>
+                          <span className="sm:hidden">Wiped</span>
+                        </span>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-4 rounded-xl bg-slate-50 px-4 py-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Also removed</p>
+            <ul className="mt-2 flex flex-wrap gap-1.5">
+              {hiddenItems.map((item) => (
+                <li
+                  key={item}
+                  className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs text-slate-600 line-through decoration-slate-400"
+                >
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {result && <ResultSummary result={result} onDownloadAgain={onDownloadAgain} target={settings.targetMaxBytes} />}
+      </section>
+
+      <aside aria-label="Export settings" className="space-y-4 lg:sticky lg:top-20 lg:self-start">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 className="font-semibold text-slate-900">Export settings</h2>
+
+          <div className="mt-4">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Preset</p>
+            <div className="flex flex-wrap gap-1.5">
+              {WORKFLOW_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => onPresetSelect(preset.id)}
+                  aria-pressed={preset.id === activePresetId}
+                  title={preset.description}
+                  className={`rounded-full border px-2.5 py-1 text-xs font-medium transition ${
+                    preset.id === activePresetId
+                      ? 'border-emerald-600 bg-emerald-600 text-white'
+                      : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <fieldset className="mt-5">
+            <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Flattening
+            </legend>
+            <div className="space-y-2">
+              <FlattenOption
+                mode="all"
+                current={settings.flattenMode}
+                onSelect={(flattenMode) => update({ flattenMode })}
+                icon={<ShieldCheck className="size-4" />}
+                title="Flatten All Pages (Maximum Privacy)"
+                description="Every page becomes pixels. No selectable text, hidden layers or form data survive."
+              />
+              <FlattenOption
+                mode="redacted-only"
+                current={settings.flattenMode}
+                onSelect={(flattenMode) => update({ flattenMode })}
+                icon={<Layers className="size-4" />}
+                title="Flatten Redacted Pages Only"
+                description="Pages without boxes are copied as-is, keeping text selectable for ATS and portals."
+              />
+            </div>
+            {settings.flattenMode === 'redacted-only' && (
+              <p className="mt-2 flex gap-1.5 text-xs text-amber-700">
+                <AlertTriangle className="mt-px size-3.5 shrink-0" />
+                Unredacted pages keep their text, links and annotations. Document-level metadata is still wiped.
+              </p>
+            )}
+          </fieldset>
+
+          <div className="mt-5">
+            <div className="mb-2 flex items-baseline justify-between">
+              <label htmlFor="compression" className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Compression
+              </label>
+              <span className="text-sm font-semibold text-slate-900">{profile.label}</span>
+            </div>
+            <input
+              id="compression"
+              type="range"
+              min={0}
+              max={2}
+              step={1}
+              value={sliderIndex}
+              onChange={(e) => update({ compression: COMPRESSION_ORDER[Number(e.target.value)] })}
+              className="w-full accent-emerald-600"
+              aria-valuetext={profile.label}
+            />
+            <div className="mt-1 flex justify-between text-[11px] text-slate-500">
+              {COMPRESSION_ORDER.map((level) => (
+                <span key={level}>{COMPRESSION_PROFILES[level].label}</span>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-slate-500">
+              {profile.hint} · {profile.scale.toFixed(1)}× render, JPEG {Math.round(profile.quality * 100)}%
+              {rasterCount === 0 && ' · applies only to flattened pages'}
+            </p>
+          </div>
+
+          <label className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-lg border border-slate-200 p-3 text-sm hover:bg-slate-50">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 accent-emerald-600"
+              checked={settings.targetMaxBytes !== null}
+              onChange={(e) => update({ targetMaxBytes: e.target.checked ? TWO_MB : null })}
+            />
+            <span>
+              <span className="font-medium text-slate-800">Keep under 2 MB</span>
+              <span className="block text-xs text-slate-500">
+                Automatically re-compresses at a lower resolution if the first pass is too large.
+              </span>
+            </span>
+          </label>
+
+          <dl className="mt-5 grid grid-cols-3 gap-2 text-center">
+            <Stat label="Pages" value={pages.length} />
+            <Stat label="Boxes" value={boxCount} hint={`${redactedPages} page${redactedPages === 1 ? '' : 's'}`} />
+            <Stat label="Flattened" value={rasterCount} />
+          </dl>
+
+          {error && (
+            <p role="alert" className="mt-4 flex gap-2 rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+              {error}
+            </p>
+          )}
+
+          <button
+            type="button"
+            onClick={onExport}
+            disabled={exporting || pages.length === 0}
+            className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {exporting ? (
+              <>
+                <Loader2 className="size-4 animate-spin" />
+                Scrubbing locally…
+              </>
+            ) : (
+              <>
+                <ScanLine className="size-4 text-emerald-400" />
+                Scrub &amp; Download
+              </>
+            )}
+          </button>
+
+          {exporting && progress && (
+            <div className="mt-3" aria-live="polite">
+              <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+                <div
+                  className="h-full rounded-full bg-emerald-500 transition-all"
+                  style={{ width: `${Math.round((progress.done / Math.max(1, progress.total)) * 100)}%` }}
+                />
+              </div>
+              <p className="mt-1.5 text-xs text-slate-500">{progress.label}</p>
+            </div>
+          )}
+
+          <p className="mt-3 text-center text-xs text-slate-500">
+            Runs entirely in this tab. Your PDF never touches a network.
+          </p>
+        </div>
+      </aside>
+    </div>
+  )
+}
+
+function FlattenOption({
+  mode,
+  current,
+  onSelect,
+  icon,
+  title,
+  description,
+}: {
+  mode: FlattenMode
+  current: FlattenMode
+  onSelect: (mode: FlattenMode) => void
+  icon: ReactNode
+  title: string
+  description: string
+}) {
+  const active = mode === current
+  return (
+    <label
+      className={`flex cursor-pointer gap-3 rounded-xl border p-3 transition ${
+        active ? 'border-emerald-500 bg-emerald-50/60 ring-1 ring-emerald-500' : 'border-slate-200 hover:bg-slate-50'
+      }`}
+    >
+      <input
+        type="radio"
+        name="flatten-mode"
+        value={mode}
+        checked={active}
+        onChange={() => onSelect(mode)}
+        className="sr-only"
+      />
+      <span
+        className={`mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg ${
+          active ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500'
+        }`}
+      >
+        {icon}
+      </span>
+      <span>
+        <span className="block text-sm font-semibold text-slate-900">{title}</span>
+        <span className="block text-xs text-slate-500">{description}</span>
+      </span>
+    </label>
+  )
+}
+
+function Stat({ label, value, hint }: { label: string; value: number; hint?: string }) {
+  return (
+    <div className="rounded-lg bg-slate-50 px-2 py-2">
+      <dd className="text-lg font-semibold text-slate-900">{value}</dd>
+      <dt className="text-[11px] font-medium uppercase tracking-wide text-slate-500">{label}</dt>
+      {hint && <p className="text-[10px] text-slate-400">{hint}</p>}
+    </div>
+  )
+}
+
+function ResultSummary({
+  result,
+  onDownloadAgain,
+  target,
+}: {
+  result: ExportResult
+  onDownloadAgain: () => void
+  target: number | null
+}) {
+  const delta = result.scrubbedSize - result.originalSize
+  const pct = result.originalSize ? Math.round((Math.abs(delta) / result.originalSize) * 100) : 0
+  const overTarget = target !== null && result.scrubbedSize > target
+
+  return (
+    <div
+      className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm ring-1 ring-emerald-100"
+      aria-live="polite"
+      data-testid="export-result"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-600">
+            <CheckCircle2 className="size-5" />
+          </span>
+          <div>
+            <h2 className="font-semibold text-slate-900">Scrubbed and downloaded</h2>
+            <p className="text-sm text-slate-500">
+              {result.pageCount} page{result.pageCount > 1 ? 's' : ''} · {result.rasterizedPages} flattened ·{' '}
+              {result.copiedPages} copied · {(result.durationMs / 1000).toFixed(1)}s
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onDownloadAgain}
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
+        >
+          <Download className="size-4" /> Download again
+        </button>
+      </div>
+
+      <div className="mt-5 grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-xl bg-slate-50 p-4">
+        <div>
+          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Before</p>
+          <p className="text-xl font-semibold text-slate-900" data-testid="size-before">
+            {formatBytes(result.originalSize)}
+          </p>
+        </div>
+        <ArrowRight className="size-5 text-slate-400" />
+        <div className="text-right">
+          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">After</p>
+          <p className="text-xl font-semibold text-emerald-700" data-testid="size-after">
+            {formatBytes(result.scrubbedSize)}
+          </p>
+          <p className="text-xs text-slate-500">
+            {delta <= 0 ? `${pct}% smaller` : `${pct}% larger (pages are now images)`}
+          </p>
+        </div>
+      </div>
+
+      {result.usedFallback && (
+        <p className="mt-3 text-xs text-slate-600">
+          The first pass exceeded 2 MB, so pages were re-rendered at a lower resolution.
+        </p>
+      )}
+      {overTarget && (
+        <p className="mt-3 flex gap-1.5 text-xs text-amber-700">
+          <AlertTriangle className="mt-px size-3.5 shrink-0" />
+          Still above 2 MB. Remove pages or split the packet to meet the portal limit.
+        </p>
+      )}
+
+      <div className="mt-4">
+        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          Metadata fields removed ({result.removedFields.length})
+        </p>
+        {result.removedFields.length ? (
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {result.removedFields.map((field) => (
+              <li
+                key={`${field.label}-${field.value}`}
+                className="rounded-md bg-rose-50 px-2 py-1 text-xs text-rose-700 ring-1 ring-rose-200"
+                title={field.value}
+              >
+                <span className="font-semibold">{field.label}:</span>{' '}
+                <span className="line-through">{field.value.length > 32 ? `${field.value.slice(0, 32)}…` : field.value}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-1 text-sm text-slate-500">The originals had no document info fields.</p>
+        )}
+        <p className="mt-3 text-xs text-slate-500">
+          Output info dictionary: Title, Author, Subject, Keywords and Creator are empty; Producer is “LocalScrub”.
+        </p>
+      </div>
+    </div>
+  )
+}
