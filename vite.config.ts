@@ -2,14 +2,15 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
-// Production-only CSP: the browser itself refuses any network request that
-// leaves this origin. Dev is excluded because Vite's HMR needs inline scripts
-// and a websocket.
+// Production CSP keeps PDF/image work origin-bound. The only external allowance
+// is jsDelivr for /compress-video: Cloudflare Workers rejects the ~31 MB
+// ffmpeg-core.wasm as a static asset (25 MiB cap), so that engine is fetched
+// on demand. User files still never upload. Dev is excluded for Vite HMR.
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self' 'wasm-unsafe-eval'",
+  "script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net",
   "worker-src 'self' blob:",
-  "connect-src 'self' blob: data:",
+  "connect-src 'self' blob: data: https://cdn.jsdelivr.net",
   "img-src 'self' blob: data:",
   "font-src 'self' blob: data:",
   "style-src 'self' 'unsafe-inline'",
@@ -33,11 +34,11 @@ function offlineCsp(): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), offlineCsp()],
-  // pdf.js, pdf-lib, and ffmpeg.wasm are large by nature and must ship locally to work offline.
+  // pdf.js and pdf-lib ship in the bundle. ffmpeg core WASM is loaded at runtime
+  // from jsDelivr (Workers asset size limit), so it is not emitted into dist/.
   build: { chunkSizeWarningLimit: 3500 },
-  assetsInclude: ['**/*.wasm'],
   optimizeDeps: {
-    exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/util', '@ffmpeg/core'],
+    exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/util'],
   },
   server: { host: '127.0.0.1', port: 4517, strictPort: true },
   preview: { host: '127.0.0.1', port: 4518, strictPort: true },

@@ -36,10 +36,10 @@ export const TOOL_ROUTES: AppRoute[] = [
     presetId: null,
     title: 'Compress Video Offline for Discord & Email | LocalScrub',
     description:
-      'Shrink MP4 and MOV files under Discord (10 MB) or email (25 MB) limits with ffmpeg.wasm in your browser. No uploads.',
+      'Shrink MP4 and MOV files under Discord (10 MB) or email (25 MB) limits with ffmpeg.wasm in your browser. Videos are never uploaded.',
     h1: 'Compress video locally under Discord and email limits.',
     lead:
-      'Lazy-load a WebAssembly FFmpeg engine only on this page, then shrink .mp4 or .mov clips to fit Discord, email, or a custom size cap. The file never leaves your browser.',
+      'On first use this page downloads a WebAssembly FFmpeg engine, then shrinks .mp4 or .mov clips to fit Discord, email, or a custom size cap. Your video never leaves the browser.',
     settings: DEFAULT_SETTINGS,
   },
 ]

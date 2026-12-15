@@ -3,8 +3,17 @@ import type { FFmpeg } from '@ffmpeg/ffmpeg'
 let ffmpegPromise: Promise<FFmpeg> | null = null
 
 /**
- * Lazily loads ffmpeg.wasm from this origin (no CDN). Safe to call multiple
- * times; returns the same instance after the first successful load.
+ * Pin the core build that matches @ffmpeg/ffmpeg 0.12.x.
+ * The WASM (~31 MB) cannot ship in Cloudflare Workers assets (25 MiB cap),
+ * so it is fetched from jsDelivr only when /compress-video runs. Your video
+ * file still never leaves the browser.
+ */
+const FFMPEG_CORE_BASE =
+  'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm'
+
+/**
+ * Lazily loads ffmpeg.wasm. Safe to call multiple times; returns the same
+ * instance after the first successful load.
  */
 export function loadFfmpeg(onLog?: (message: string) => void): Promise<FFmpeg> {
   if (!ffmpegPromise) {
@@ -13,18 +22,14 @@ export function loadFfmpeg(onLog?: (message: string) => void): Promise<FFmpeg> {
         import('@ffmpeg/ffmpeg'),
         import('@ffmpeg/util'),
       ])
-      const [coreURL, wasmURL] = await Promise.all([
-        import('@ffmpeg/core?url').then((m) => m.default),
-        import('@ffmpeg/core/wasm?url').then((m) => m.default),
-      ])
 
       const ffmpeg = new FFmpeg()
       if (onLog) {
         ffmpeg.on('log', ({ message }) => onLog(message))
       }
       await ffmpeg.load({
-        coreURL: await toBlobURL(coreURL, 'text/javascript'),
-        wasmURL: await toBlobURL(wasmURL, 'application/wasm'),
+        coreURL: await toBlobURL(`${FFMPEG_CORE_BASE}/ffmpeg-core.js`, 'text/javascript'),
+        wasmURL: await toBlobURL(`${FFMPEG_CORE_BASE}/ffmpeg-core.wasm`, 'application/wasm'),
       })
       return ffmpeg
     })().catch((error) => {
@@ -56,7 +61,11 @@ export async function compressVideoFile(options: {
   const ratio = Math.min(1, targetBytes / Math.max(file.size, 1))
   const crf = ratio > 0.7 ? 23 : ratio > 0.4 ? 28 : ratio > 0.2 ? 32 : 36
   const scale =
-    ratio > 0.5 ? 'trunc(iw/2)*2:trunc(ih/2)*2' : ratio > 0.25 ? 'trunc(iw*0.75/2)*2:trunc(ih*0.75/2)*2' : 'trunc(iw*0.5/2)*2:trunc(ih*0.5/2)*2'
+    ratio > 0.5
+      ? 'trunc(iw/2)*2:trunc(ih/2)*2'
+      : ratio > 0.25
+        ? 'trunc(iw*0.75/2)*2:trunc(ih*0.75/2)*2'
+        : 'trunc(iw*0.5/2)*2:trunc(ih*0.5/2)*2'
 
   ffmpeg.on('progress', ({ progress }) => {
     onProgress?.(Math.min(0.95, 0.1 + progress * 0.85), 'Encoding locally…')

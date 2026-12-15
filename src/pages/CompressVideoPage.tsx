@@ -48,7 +48,7 @@ export default function CompressVideoPage() {
     setLoadingCore(true)
     setError(null)
     setResult(null)
-    setProgress({ ratio: 0, label: 'Downloading local FFmpeg engine (first visit only)…' })
+    setProgress({ ratio: 0, label: 'Downloading FFmpeg engine (~31 MB, first visit)…' })
     try {
       const output = await compressVideoFile({
         file,
@@ -63,7 +63,7 @@ export default function CompressVideoPage() {
     } catch (e) {
       console.error(e)
       setError(
-        'Compression failed in this browser. Try a shorter clip, Chrome/Edge/Firefox, or a smaller resolution source.',
+        'Compression failed. Check your network (the encoder downloads once from jsDelivr), try a shorter clip, or use Chrome/Edge/Firefox.',
       )
     } finally {
       setRunning(false)
@@ -224,8 +224,8 @@ export default function CompressVideoPage() {
           </div>
 
           <p className="text-center text-xs text-slate-500">
-            The FFmpeg WebAssembly engine is lazy-loaded only on this route and served from localscrub.app.
-            Nothing is uploaded.
+            The encoder (~31 MB) downloads from jsDelivr the first time you compress on this page. Your video
+            stays in this tab and is never uploaded.
           </p>
         </div>
       </main>

@@ -4,8 +4,9 @@
 
 Drop in PDFs (and phone photos), black out sensitive details, reorder/rotate/delete pages, and export a freshly
 rebuilt PDF or image ZIP with hidden metadata wiped. Adjacent tools scrub photo EXIF/GPS and compress video with
-ffmpeg.wasm. Nothing is uploaded: there is no backend, no CDN, no analytics and no `fetch()` to any external server.
-Once the page has loaded you can go offline and it keeps working.
+ffmpeg.wasm. Your files are never uploaded: there is no backend and no analytics. PDF and image tools run fully
+from this origin (offline after load). The video tool downloads the FFmpeg engine from jsDelivr on first use
+because Cloudflare Workers rejects the ~31 MB WASM as a static asset (25 MiB limit).
 
 ## Features
 
@@ -14,7 +15,7 @@ Once the page has loaded you can go offline and it keeps working.
 - **Image-to-PDF**: drop JPG/PNG/WebP beside PDFs; EXIF/GPS is stripped as pages are built.
 - **PDF-to-image ZIP**: export scrubbed pages as high-res PNG or JPEG in a local ZIP (JSZip).
 - **`/scrub-image`**: EXIF inspector + blur/pixelate studio for Marketplace-style photo posts.
-- **`/compress-video`**: lazy-loaded ffmpeg.wasm shrinks MP4/MOV under Discord (10 MB) or email (25 MB) caps.
+- **`/compress-video`**: ffmpeg.wasm shrinks MP4/MOV under Discord (10 MB) or email (25 MB) caps (engine fetched once from jsDelivr; video stays local).
 - **Workflow presets**: *Apartment / Loan Packet*, *Resume Privacy Scrub*, *Strict Portal Limit* (custom size target, default 2 MB).
 - **Destructive redaction**: boxes are stored as normalized (0..1) coordinates and burned into the page
   bitmap with `ctx.fillRect('#000000')` on a 2.0× (or 1.5×) canvas. The original text under a box is gone,
