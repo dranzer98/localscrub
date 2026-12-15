@@ -65,3 +65,7 @@ src/
 ├── components/                  # Header, Dropzone, PageGrid, RedactionCanvas, ExportPanel
 └── App.tsx                      # 3-step workflow state manager
 ```
+
+## License
+
+[MIT](./LICENSE)

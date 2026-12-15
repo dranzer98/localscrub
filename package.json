@@ -3,6 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "description": "100% browser-based, zero-upload PDF privacy and workflow studio.",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "assets": "node scripts/copy-pdfjs-assets.mjs",
