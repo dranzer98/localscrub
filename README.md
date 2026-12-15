@@ -53,12 +53,15 @@ registered.
 
 1. Open [Cloudflare Pages](https://dash.cloudflare.com/509093cf65ed7204650865f320339d8d/pages) → **Create** → **Connect to Git**.
 2. Pick `dranzer98/localscrub`, production branch `main`.
-3. Build settings:
+3. Build settings (important):
    - **Framework preset:** Vite
    - **Build command:** `npm run build`
+   - **Deploy command:** leave empty (do **not** use `npx wrangler deploy`)
    - **Build output directory:** `dist`
    - **Root directory:** `/`
 4. Deploy. When the first deploy finishes, open **Custom domains** → **Set up a custom domain** → `localscrub.app` (and optionally `www.localscrub.app`). Because the domain is already on this Cloudflare account, DNS records are created for you.
+
+If a deploy fails with `Missing entry-point to Worker script`, the project still has a Workers-style deploy command. Clear it under **Settings → Builds & deployments**, keep output directory `dist`, and retry.
 
 ### Option B: GitHub Actions
 
