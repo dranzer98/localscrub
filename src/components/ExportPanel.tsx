@@ -3,6 +3,7 @@ import {
   ArrowRight,
   CheckCircle2,
   Download,
+  Eye,
   EyeOff,
   FileSearch,
   Layers,
@@ -82,7 +83,9 @@ export function ExportPanel({
                 Hidden metadata found in your files
               </h2>
               <p className="text-sm text-slate-500">
-                Everything below is embedded in the original PDFs and will not exist in the scrubbed copy.
+                {settings.stripMetadata
+                  ? 'Document info below will be wiped from the export. Turn off “Remove hidden metadata” to keep it.'
+                  : 'Document info below will be kept on the export (copied from the first file in the packet).'}
               </p>
             </div>
           </div>
@@ -113,16 +116,28 @@ export function ExportPanel({
                           {field.label}
                         </dt>
                         <dd
-                          className="truncate text-sm text-slate-400 line-through decoration-rose-500/70 decoration-2"
+                          className={`truncate text-sm ${
+                            settings.stripMetadata
+                              ? 'text-slate-400 line-through decoration-rose-500/70 decoration-2'
+                              : 'text-slate-700'
+                          }`}
                           title={field.value}
                         >
                           {field.value}
                         </dd>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700 ring-1 ring-rose-200">
-                          <EyeOff className="size-3" />
-                          <span className="hidden sm:inline">Will be wiped</span>
-                          <span className="sm:hidden">Wiped</span>
-                        </span>
+                        {settings.stripMetadata ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700 ring-1 ring-rose-200">
+                            <EyeOff className="size-3" />
+                            <span className="hidden sm:inline">Will be wiped</span>
+                            <span className="sm:hidden">Wiped</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                            <Eye className="size-3" />
+                            <span className="hidden sm:inline">Will be kept</span>
+                            <span className="sm:hidden">Kept</span>
+                          </span>
+                        )}
                       </div>
                     ))}
                   </dl>
@@ -132,7 +147,9 @@ export function ExportPanel({
           </div>
 
           <div className="mt-4 rounded-xl bg-slate-50 px-4 py-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Also removed</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              {settings.stripMetadata ? 'Also removed' : 'Still removed when rebuilding'}
+            </p>
             <ul className="mt-2 flex flex-wrap gap-1.5">
               {hiddenItems.map((item) => (
                 <li
@@ -143,6 +160,11 @@ export function ExportPanel({
                 </li>
               ))}
             </ul>
+            {!settings.stripMetadata && (
+              <p className="mt-2 text-xs text-slate-500">
+                XMP streams and attachments cannot be preserved because the PDF catalog is rebuilt from scratch.
+              </p>
+            )}
           </div>
         </div>
 
@@ -200,10 +222,31 @@ export function ExportPanel({
             {settings.flattenMode === 'redacted-only' && (
               <p className="mt-2 flex gap-1.5 text-xs text-amber-700">
                 <AlertTriangle className="mt-px size-3.5 shrink-0" />
-                Unredacted pages keep their text, links and annotations. Document-level metadata is still wiped.
+                Unredacted pages keep their text, links and annotations
+                {settings.stripMetadata ? '. Document-level metadata is still wiped when that option is on.' : '.'}
               </p>
             )}
           </fieldset>
+
+          <label className="mt-5 flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 p-3 text-sm hover:bg-slate-50 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50/40">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 accent-emerald-600"
+              checked={settings.stripMetadata}
+              onChange={(e) => update({ stripMetadata: e.target.checked })}
+            />
+            <span>
+              <span className="flex items-center gap-1.5 font-medium text-slate-800">
+                <EyeOff className="size-3.5 text-emerald-700" />
+                Remove hidden metadata
+              </span>
+              <span className="mt-0.5 block text-xs text-slate-500">
+                {settings.stripMetadata
+                  ? 'Recommended. Clears Title, Author, Creator, Producer, dates and related Info fields.'
+                  : 'Off. Keeps Title, Author, Creator, Producer and dates from the first file in the packet.'}
+              </span>
+            </span>
+          </label>
 
           <div className="mt-5">
             <div className="mb-2 flex items-baseline justify-between">
@@ -382,7 +425,9 @@ function ResultSummary({
             <CheckCircle2 className="size-5" />
           </span>
           <div>
-            <h2 className="font-semibold text-slate-900">Scrubbed and downloaded</h2>
+            <h2 className="font-semibold text-slate-900">
+              {result.stripMetadata ? 'Scrubbed and downloaded' : 'Exported and downloaded'}
+            </h2>
             <p className="text-sm text-slate-500">
               {result.pageCount} page{result.pageCount > 1 ? 's' : ''} · {result.rasterizedPages} flattened ·{' '}
               {result.copiedPages} copied · {(result.durationMs / 1000).toFixed(1)}s
@@ -434,28 +479,60 @@ function ResultSummary({
       )}
 
       <div className="mt-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-          Metadata fields removed ({result.removedFields.length})
-        </p>
-        {result.removedFields.length ? (
-          <ul className="mt-2 flex flex-wrap gap-1.5">
-            {result.removedFields.map((field) => (
-              <li
-                key={`${field.label}-${field.value}`}
-                className="rounded-md bg-rose-50 px-2 py-1 text-xs text-rose-700 ring-1 ring-rose-200"
-                title={field.value}
-              >
-                <span className="font-semibold">{field.label}:</span>{' '}
-                <span className="line-through">{field.value.length > 32 ? `${field.value.slice(0, 32)}…` : field.value}</span>
-              </li>
-            ))}
-          </ul>
+        {result.stripMetadata ? (
+          <>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Metadata fields removed ({result.removedFields.length})
+            </p>
+            {result.removedFields.length ? (
+              <ul className="mt-2 flex flex-wrap gap-1.5">
+                {result.removedFields.map((field) => (
+                  <li
+                    key={`${field.label}-${field.value}`}
+                    className="rounded-md bg-rose-50 px-2 py-1 text-xs text-rose-700 ring-1 ring-rose-200"
+                    title={field.value}
+                  >
+                    <span className="font-semibold">{field.label}:</span>{' '}
+                    <span className="line-through">
+                      {field.value.length > 32 ? `${field.value.slice(0, 32)}…` : field.value}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-1 text-sm text-slate-500">The originals had no document info fields.</p>
+            )}
+            <p className="mt-3 text-xs text-slate-500">
+              Output info dictionary: Title, Author, Subject, Keywords and Creator are empty; Producer is
+              “LocalScrub”.
+            </p>
+          </>
         ) : (
-          <p className="mt-1 text-sm text-slate-500">The originals had no document info fields.</p>
+          <>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Metadata fields kept ({result.keptFields.length})
+            </p>
+            {result.keptFields.length ? (
+              <ul className="mt-2 flex flex-wrap gap-1.5">
+                {result.keptFields.map((field) => (
+                  <li
+                    key={`${field.label}-${field.value}`}
+                    className="rounded-md bg-emerald-50 px-2 py-1 text-xs text-emerald-800 ring-1 ring-emerald-200"
+                    title={field.value}
+                  >
+                    <span className="font-semibold">{field.label}:</span>{' '}
+                    {field.value.length > 32 ? `${field.value.slice(0, 32)}…` : field.value}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-1 text-sm text-slate-500">The originals had no document info fields to keep.</p>
+            )}
+            <p className="mt-3 text-xs text-slate-500">
+              Document Info was copied from the first file. XMP streams and attachments were still dropped.
+            </p>
+          </>
         )}
-        <p className="mt-3 text-xs text-slate-500">
-          Output info dictionary: Title, Author, Subject, Keywords and Creator are empty; Producer is “LocalScrub”.
-        </p>
       </div>
     </div>
   )

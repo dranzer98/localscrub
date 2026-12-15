@@ -281,7 +281,13 @@ export default function App() {
     try {
       const output = await exportPdf({ pages, files, settings, onProgress: setProgress })
       const usedIds = new Set(pages.map((p) => p.fileId))
-      downloadPdf(output.bytes, scrubbedFileName(files.filter((f) => usedIds.has(f.id))))
+      downloadPdf(
+        output.bytes,
+        scrubbedFileName(
+          files.filter((f) => usedIds.has(f.id)),
+          settings.stripMetadata,
+        ),
+      )
       setResult(output)
     } catch (error) {
       console.error(error)
@@ -295,7 +301,13 @@ export default function App() {
   const downloadAgain = useCallback(() => {
     if (!result) return
     const usedIds = new Set(pages.map((p) => p.fileId))
-    downloadPdf(result.bytes, scrubbedFileName(files.filter((f) => usedIds.has(f.id))))
+    downloadPdf(
+      result.bytes,
+      scrubbedFileName(
+        files.filter((f) => usedIds.has(f.id)),
+        result.stripMetadata,
+      ),
+    )
   }, [result, pages, files])
 
   // ---------- render ----------

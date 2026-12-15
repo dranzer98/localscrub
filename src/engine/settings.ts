@@ -37,6 +37,7 @@ export const FALLBACK_PROFILE = { quality: 0.45, scale: 1.1 }
 export const DEFAULT_SETTINGS: ExportSettings = {
   flattenMode: 'all',
   compression: 'balanced',
+  stripMetadata: true,
   targetMaxBytes: null,
 }
 
@@ -44,20 +45,35 @@ export const WORKFLOW_PRESETS: WorkflowPreset[] = [
   {
     id: 'loan-packet',
     label: 'Apartment / Loan Packet',
-    description: 'Flatten every page, balanced compression',
-    settings: { flattenMode: 'all', compression: 'balanced', targetMaxBytes: null },
+    description: 'Strip metadata, flatten every page, balanced compression',
+    settings: {
+      flattenMode: 'all',
+      compression: 'balanced',
+      stripMetadata: true,
+      targetMaxBytes: null,
+    },
   },
   {
     id: 'resume',
     label: 'Resume Privacy Scrub',
     description: 'Strip metadata, keep text selectable for ATS, high quality',
-    settings: { flattenMode: 'redacted-only', compression: 'high', targetMaxBytes: null },
+    settings: {
+      flattenMode: 'redacted-only',
+      compression: 'high',
+      stripMetadata: true,
+      targetMaxBytes: null,
+    },
   },
   {
     id: 'portal-2mb',
     label: 'Strict Portal Limit (< 2MB)',
-    description: 'Aggressive compression with an automatic 2MB target',
-    settings: { flattenMode: 'all', compression: 'small', targetMaxBytes: 2 * 1024 * 1024 },
+    description: 'Strip metadata with aggressive compression and a 2MB target',
+    settings: {
+      flattenMode: 'all',
+      compression: 'small',
+      stripMetadata: true,
+      targetMaxBytes: 2 * 1024 * 1024,
+    },
   },
 ]
 

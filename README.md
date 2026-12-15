@@ -16,10 +16,11 @@ keeps working.
   not covered.
 - **Page organizer**: merge multiple files, drag or arrow-key reorder, rotate 90°, delete.
 - **Metadata inspector**: shows Author, Creator, Producer, dates, custom keys, XMP, attachments, form
-  fields and JavaScript found in the originals, struck through to show they will be wiped.
-- **Clean rebuild**: a brand-new `pdf-lib` document with empty Title/Author/Subject/Keywords/Creator and
-  Producer set to `LocalScrub`. Choose **Flatten All Pages (Maximum Privacy)** or **Flatten Redacted Pages
-  Only** (unredacted pages copied via `copyPages`, keeping selectable text for ATS systems).
+  fields and JavaScript found in the originals. **Remove hidden metadata** is on by default; turn it off
+  to keep document Info fields from the first file in the packet.
+- **Clean rebuild**: a brand-new `pdf-lib` document. With metadata removal on, Title/Author/Subject/Keywords/Creator
+  are emptied and Producer is set to `LocalScrub`. Choose **Flatten All Pages (Maximum Privacy)** or
+  **Flatten Redacted Pages Only** (unredacted pages copied via `copyPages`, keeping selectable text for ATS systems).
 - **Compression**: High Quality (JPEG 0.92), Balanced (0.75), Small File (0.55 at 1.5×), plus an optional
   automatic 2 MB target with a lower-resolution retry.
 - **Before vs. After summary**: original vs. scrubbed size and the list of removed metadata.

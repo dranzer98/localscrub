@@ -65,6 +65,8 @@ export type CompressionLevel = 'high' | 'balanced' | 'small'
 export interface ExportSettings {
   flattenMode: FlattenMode
   compression: CompressionLevel
+  /** When true (default), document Info fields are wiped from the rebuilt PDF. */
+  stripMetadata: boolean
   /** When set, the exporter retries at a lower resolution if the result is larger. */
   targetMaxBytes: number | null
 }
@@ -91,7 +93,9 @@ export interface ExportResult {
   pageCount: number
   rasterizedPages: number
   copiedPages: number
+  stripMetadata: boolean
   removedFields: MetadataField[]
+  keptFields: MetadataField[]
   removedHidden: string[]
   usedFallback: boolean
   durationMs: number
