@@ -149,7 +149,7 @@ export function ExportPanel({
         {result && <ResultSummary result={result} onDownloadAgain={onDownloadAgain} target={settings.targetMaxBytes} />}
       </section>
 
-      <aside aria-label="Export settings" className="space-y-4 lg:sticky lg:top-20 lg:self-start">
+      <aside aria-label="Export settings" className="order-first space-y-4 lg:order-none lg:sticky lg:top-20 lg:self-start">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="font-semibold text-slate-900">Export settings</h2>
 
@@ -412,7 +412,11 @@ function ResultSummary({
             {formatBytes(result.scrubbedSize)}
           </p>
           <p className="text-xs text-slate-500">
-            {delta <= 0 ? `${pct}% smaller` : `${pct}% larger (pages are now images)`}
+            {delta <= 0
+              ? `${pct}% smaller`
+              : pct >= 100
+                ? `${(result.scrubbedSize / result.originalSize).toFixed(1)}× larger — text pages are now images`
+                : `${pct}% larger — pages are now images`}
           </p>
         </div>
       </div>
