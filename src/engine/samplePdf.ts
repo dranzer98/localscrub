@@ -25,11 +25,13 @@ export async function createSamplePdf(): Promise<File> {
   const lines = [
     'Account holder: Jordan Avery',
     'SSN: 123-45-6789',
-    'Account number: 4417 1234 5678 9113',
+    'Card on file: 4111 1111 1111 1111',
+    'Email: jordan.avery@example.com',
+    'Phone: (415) 555-0134',
+    'Account number: 441712345678',
     'Routing: 021000021',
     'Statement period: Oct 1 to Oct 31, 2026',
     'Ending balance: $12,480.22',
-    'Employer direct deposit: Northwind Traders',
     'Home address: 1847 Maple Court, Apt 4B',
   ]
   lines.forEach((text, i) => {

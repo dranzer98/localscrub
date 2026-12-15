@@ -6,22 +6,32 @@ import {
   FilePlus2,
   LayoutGrid,
   RotateCcw,
+  ScanSearch,
   SquareDashedMousePointer,
   X,
 } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Dropzone } from './components/Dropzone'
 import { ExportPanel } from './components/ExportPanel'
+import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { PageGrid } from './components/PageGrid'
 import { QualityGateDialog } from './components/QualityGateDialog'
 import { RedactionCanvas } from './components/RedactionCanvas'
 import { SeoContent } from './components/SeoContent'
 import { nextRotation, rotateBoxClockwise } from './engine/geometry'
-import { createSamplePdf } from './engine/samplePdf'
-import { destroyPdf, isPdfFile, loadPdf, PdfLoadError, renderThumbnail } from './engine/pdfLoader'
+import {
+  downloadBytes,
+  exportPagesAsImageZip,
+  imageZipFileName,
+  type ImageExportFormat,
+} from './engine/imageExport'
+import { imageFileToPdf, isImageFile, isSupportedImport } from './engine/imageImport'
+import { createId, destroyPdf, isPdfFile, loadPdf, PdfLoadError, renderThumbnail } from './engine/pdfLoader'
 import { downloadPdf, exportPdf, scrubbedFileName } from './engine/pdfExporter'
+import { countPii, scanPagesForPii, summarizePii } from './engine/piiScanner'
+import { createSamplePdf } from './engine/samplePdf'
 import { WORKFLOW_PRESETS, formatBytes } from './engine/settings'
 import { matchRoute } from './routes'
 import { DocumentMeta } from './seo/DocumentMeta'
@@ -40,7 +50,7 @@ import { ExportCancelledError } from './types/pdf'
 type Step = 'upload' | 'organize' | 'export'
 
 const STEPS: { id: Step; label: string; short: string }[] = [
-  { id: 'upload', label: 'Add PDFs', short: 'Add' },
+  { id: 'upload', label: 'Add files', short: 'Add' },
   { id: 'organize', label: 'Arrange & Redact', short: 'Redact' },
   { id: 'export', label: 'Scrub & Export', short: 'Export' },
 ]
@@ -71,6 +81,9 @@ export default function App() {
   const [exportError, setExportError] = useState<string | null>(null)
   const [qualityGate, setQualityGate] = useState<QualityGateRequest | null>(null)
   const qualityGateResolver = useRef<((decision: QualityGateDecision) => void) | null>(null)
+  const [exportingImages, setExportingImages] = useState(false)
+  const [piiScanningAll, setPiiScanningAll] = useState(false)
+  const [piiBanner, setPiiBanner] = useState<string | null>(null)
 
   // Sync export settings when the SEO/preset route changes (React "store previous prop" pattern).
   if (location.pathname !== routePath) {
@@ -165,22 +178,26 @@ export default function App() {
   // ---------- file lifecycle ----------
 
   const handleFiles = useCallback(async (incoming: File[]) => {
-    const pdfs = incoming.filter(isPdfFile)
     const errors: string[] = incoming
-      .filter((f) => !isPdfFile(f))
-      .map((f) => `"${f.name}" is not a PDF and was skipped.`)
+      .filter((f) => !isSupportedImport(f))
+      .map((f) => `"${f.name}" is not a PDF or supported image and was skipped.`)
 
     setLoading(true)
     setLoadErrors([])
     let added = 0
-    for (const file of pdfs) {
+    for (const raw of incoming.filter(isSupportedImport)) {
       try {
+        const file = isImageFile(raw) && !isPdfFile(raw) ? await imageFileToPdf(raw) : raw
         const { source, pages: newPages } = await loadPdf(file)
         setFiles((prev) => [...prev, source])
         setPages((prev) => [...prev, ...newPages])
         added++
       } catch (error) {
-        errors.push(error instanceof PdfLoadError ? error.message : `"${file.name}" could not be opened.`)
+        errors.push(
+          error instanceof PdfLoadError
+            ? error.message
+            : `"${raw.name}" could not be opened.`,
+        )
       }
     }
     setLoading(false)
@@ -269,10 +286,42 @@ export default function App() {
   )
 
   const addBox = useCallback((pageId: string, box: RedactionBox) => editBoxes(pageId, (b) => [...b, box]), [editBoxes])
+  const addBoxes = useCallback(
+    (pageId: string, boxes: RedactionBox[]) => editBoxes(pageId, (b) => [...b, ...boxes]),
+    [editBoxes],
+  )
   const removeBox = useCallback(
     (pageId: string, boxId: string) => editBoxes(pageId, (b) => b.filter((x) => x.id !== boxId)),
     [editBoxes],
   )
+
+  const detectPiiAll = useCallback(async () => {
+    if (pages.length === 0 || piiScanningAll) return
+    setPiiScanningAll(true)
+    setPiiBanner(null)
+    try {
+      const map = await scanPagesForPii(pages, files)
+      const total = countPii(map)
+      if (total === 0) {
+        setPiiBanner('No SSN, credit card, email, or phone patterns found in the text layer.')
+        return
+      }
+      updatePages((prev) =>
+        prev.map((page) => {
+          const hits = map.get(page.id)
+          if (!hits?.length) return page
+          const boxes = hits.map((hit) => ({ ...hit.box, id: createId('box') }))
+          return { ...page, redactions: [...page.redactions, ...boxes] }
+        }),
+      )
+      setPiiBanner(`Redacted ${total} detected item${total === 1 ? '' : 's'} (${summarizePii(map)}). Review pages before export.`)
+    } catch (error) {
+      console.error(error)
+      setPiiBanner('PII scan failed. Open a page and try Detect PII there instead.')
+    } finally {
+      setPiiScanningAll(false)
+    }
+  }, [pages, files, piiScanningAll, updatePages])
   const undoBox = useCallback((pageId: string) => editBoxes(pageId, (b) => b.slice(0, -1)), [editBoxes])
   const clearBoxes = useCallback((pageId: string) => editBoxes(pageId, () => []), [editBoxes])
   const closeEditor = useCallback(() => setEditorIndex(null), [])
@@ -364,6 +413,29 @@ export default function App() {
     )
   }, [result, pages, files])
 
+  const runImageZip = useCallback(
+    async (format: ImageExportFormat) => {
+      setExportingImages(true)
+      setExportError(null)
+      try {
+        const bytes = await exportPagesAsImageZip({
+          pages,
+          files,
+          format,
+          onProgress: setProgress,
+        })
+        downloadBytes(bytes, imageZipFileName(pages.length, format), 'application/zip')
+      } catch (error) {
+        console.error(error)
+        setExportError('Image ZIP export failed. Try fewer pages or PNG instead of JPEG.')
+      } finally {
+        setExportingImages(false)
+        setProgress(null)
+      }
+    },
+    [pages, files],
+  )
+
   // ---------- render ----------
 
   const totalBoxes = pages.reduce((n, p) => n + p.redactions.length, 0)
@@ -434,13 +506,20 @@ export default function App() {
                 <Feature
                   icon={<LayoutGrid className="size-4" />}
                   title="Packet builder"
-                  body="Merge several PDFs, reorder, rotate or delete pages, then compress to fit upload limits."
+                  body="Merge PDFs and phone photos, auto-detect PII, then export a scrubbed PDF or image ZIP for strict portals."
                 />
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-sm text-emerald-900">
-                  <p className="font-semibold">Verify it yourself</p>
+                  <p className="font-semibold">More local tools</p>
                   <p className="mt-1 text-emerald-800/90">
-                    Once this page loads you can switch off Wi-Fi and LocalScrub keeps working, because there is no
-                    server to talk to.
+                    Need Marketplace photo scrubbing or Discord-sized video? Try{' '}
+                    <Link to="/scrub-image" className="font-semibold underline-offset-2 hover:underline">
+                      Image EXIF &amp; Blur
+                    </Link>{' '}
+                    and{' '}
+                    <Link to="/compress-video" className="font-semibold underline-offset-2 hover:underline">
+                      Video Compress
+                    </Link>
+                    , still with zero uploads.
                   </p>
                 </div>
               </aside>
@@ -462,7 +541,7 @@ export default function App() {
                 <input
                   ref={addInputRef}
                   type="file"
-                  accept="application/pdf,.pdf"
+                  accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
                   multiple
                   className="sr-only"
                   tabIndex={-1}
@@ -473,7 +552,10 @@ export default function App() {
                   }}
                 />
                 <SecondaryButton onClick={() => addInputRef.current?.click()} disabled={loading}>
-                  <FilePlus2 className="size-4" /> {loading ? 'Adding…' : 'Add PDFs'}
+                  <FilePlus2 className="size-4" /> {loading ? 'Adding…' : 'Add files'}
+                </SecondaryButton>
+                <SecondaryButton onClick={() => void detectPiiAll()} disabled={piiScanningAll || pages.length === 0}>
+                  <ScanSearch className="size-4" /> {piiScanningAll ? 'Scanning…' : 'Redact detected PII'}
                 </SecondaryButton>
                 <SecondaryButton onClick={startOver}>
                   <RotateCcw className="size-4" /> Start over
@@ -488,6 +570,23 @@ export default function App() {
                 </button>
               </div>
             </div>
+
+            {piiBanner && (
+              <div
+                role="status"
+                className="mb-5 flex items-start justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+              >
+                <p>{piiBanner}</p>
+                <button
+                  type="button"
+                  onClick={() => setPiiBanner(null)}
+                  aria-label="Dismiss"
+                  className="text-amber-500 hover:text-amber-800"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+            )}
 
             <div className="mb-5 flex flex-wrap items-center gap-2">
               {files.map((file, i) => (
@@ -554,7 +653,9 @@ export default function App() {
                 onSettingsChange={changeSettings}
                 onExport={runExport}
                 onDownloadAgain={downloadAgain}
+                onExportImages={(format) => void runImageZip(format)}
                 exporting={exporting}
+                exportingImages={exportingImages}
                 progress={progress}
                 result={result}
                 error={exportError}
@@ -564,33 +665,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>LocalScrub · localscrub.app</p>
-          <div className="flex items-center gap-4">
-            <a
-              href="https://github.com/dranzer98/localscrub/blob/main/LICENSE"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-slate-500 transition hover:text-slate-900"
-              title="MIT License"
-            >
-              <LawMark className="size-3.5" />
-              MIT License
-            </a>
-            <a
-              href="https://github.com/dranzer98/localscrub"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-slate-500 transition hover:text-slate-900"
-              aria-label="LocalScrub source code on GitHub"
-              title="Source on GitHub"
-            >
-              <GitHubMark className="size-4" />
-            </a>
-          </div>
-        </div>
-      </footer>
+      <Footer />
 
       {editorIndex !== null && pages[editorIndex] && (
         <RedactionCanvas
@@ -599,6 +674,7 @@ export default function App() {
           files={files}
           onIndexChange={setEditorIndex}
           onAddBox={addBox}
+          onAddBoxes={addBoxes}
           onRemoveBox={removeBox}
           onUndo={undoBox}
           onClear={clearBoxes}
@@ -671,31 +747,6 @@ function Stepper({
         })}
       </ol>
     </nav>
-  )
-}
-
-function GitHubMark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 16 16" aria-hidden="true" className={className} fill="currentColor">
-      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
-    </svg>
-  )
-}
-
-/** Exact Primer `law-16` octicon used next to MIT License on GitHub. */
-function LawMark({ className }: { className?: string }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 16 16"
-      width="16"
-      height="16"
-      aria-hidden="true"
-      className={className}
-      fill="currentColor"
-    >
-      <path d="M8.75.75V2h.985c.304 0 .603.08.867.231l1.29.736c.038.022.08.033.124.033h2.234a.75.75 0 0 1 0 1.5h-.427l2.111 4.692a.75.75 0 0 1-.154.838l-.53-.53.529.531-.001.002-.002.002-.006.006-.006.005-.01.01-.045.04c-.21.176-.441.327-.686.45C14.556 10.78 13.88 11 13 11a4.498 4.498 0 0 1-2.023-.454 3.544 3.544 0 0 1-.686-.45l-.045-.04-.016-.015-.006-.006-.004-.004v-.001a.75.75 0 0 1-.154-.838L12.178 4.5h-.162c-.305 0-.604-.079-.868-.231l-1.29-.736a.245.245 0 0 0-.124-.033H8.75V13h2.5a.75.75 0 0 1 0 1.5h-6.5a.75.75 0 0 1 0-1.5h2.5V3.5h-.984a.245.245 0 0 0-.124.033l-1.289.737c-.265.15-.564.23-.869.23h-.162l2.112 4.692a.75.75 0 0 1-.154.838l-.53-.53.529.531-.001.002-.002.002-.006.006-.016.015-.045.04c-.21.176-.441.327-.686.45C4.556 10.78 3.88 11 3 11a4.498 4.498 0 0 1-2.023-.454 3.544 3.544 0 0 1-.686-.45l-.045-.04-.016-.015-.006-.006-.004-.004v-.001a.75.75 0 0 1-.154-.838L2.178 4.5H1.75a.75.75 0 0 1 0-1.5h2.234a.249.249 0 0 0 .125-.033l1.288-.737c.265-.15.564-.23.869-.23h.984V.75a.75.75 0 0 1 1.5 0Zm2.945 8.477c.285.135.718.273 1.305.273s1.02-.138 1.305-.273L13 6.327Zm-10 0c.285.135.718.273 1.305.273s1.02-.138 1.305-.273L3 6.327Z" />
-    </svg>
   )
 }
 

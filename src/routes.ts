@@ -19,6 +19,31 @@ const byId = (id: string) => {
   return preset
 }
 
+export const TOOL_ROUTES: AppRoute[] = [
+  {
+    path: '/scrub-image',
+    presetId: null,
+    title: 'Scrub Image EXIF & Blur Faces Offline | LocalScrub',
+    description:
+      'Strip GPS, camera serials, and timestamps from smartphone photos, then blur faces, plates, or labels. 100% offline, zero uploads.',
+    h1: 'Wipe photo metadata and blur private details offline.',
+    lead:
+      'Drop a JPG, PNG, or WebP to inspect GPS and camera tags, draw quick blur boxes over faces or shipping labels, and download a scrubbed image that never left this device.',
+    settings: DEFAULT_SETTINGS,
+  },
+  {
+    path: '/compress-video',
+    presetId: null,
+    title: 'Compress Video Offline for Discord & Email | LocalScrub',
+    description:
+      'Shrink MP4 and MOV files under Discord (10 MB) or email (25 MB) limits with ffmpeg.wasm in your browser. No uploads.',
+    h1: 'Compress video locally under Discord and email limits.',
+    lead:
+      'Lazy-load a WebAssembly FFmpeg engine only on this page, then shrink .mp4 or .mov clips to fit Discord, email, or a custom size cap. The file never leaves your browser.',
+    settings: DEFAULT_SETTINGS,
+  },
+]
+
 export const APP_ROUTES: AppRoute[] = [
   {
     path: '/',
@@ -91,6 +116,11 @@ export const APP_ROUTES: AppRoute[] = [
 export function matchRoute(pathname: string): AppRoute {
   const normalized = pathname.replace(/\/+$/, '') || '/'
   return APP_ROUTES.find((r) => r.path === normalized) ?? APP_ROUTES[0]
+}
+
+export function matchToolRoute(pathname: string): AppRoute {
+  const normalized = pathname.replace(/\/+$/, '') || '/'
+  return TOOL_ROUTES.find((r) => r.path === normalized) ?? TOOL_ROUTES[0]
 }
 
 export function canonicalUrl(path: string): string {

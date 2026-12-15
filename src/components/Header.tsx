@@ -1,5 +1,11 @@
 import { ShieldCheck, WifiOff } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
+
+const TOOLS = [
+  { to: '/', label: 'PDF', end: true },
+  { to: '/scrub-image', label: 'Images' },
+  { to: '/compress-video', label: 'Video' },
+] as const
 
 export function Header() {
   return (
@@ -13,9 +19,26 @@ export function Header() {
             <span className="block text-lg font-semibold leading-tight tracking-tight text-slate-900">
               LocalScrub
             </span>
-            <span className="hidden text-xs text-slate-500 sm:block">Zero-upload PDF privacy studio</span>
+            <span className="hidden text-xs text-slate-500 sm:block">Zero-upload privacy tools</span>
           </span>
         </Link>
+
+        <nav aria-label="Tools" className="hidden items-center gap-1 sm:flex">
+          {TOOLS.map((tool) => (
+            <NavLink
+              key={tool.to}
+              to={tool.to}
+              end={'end' in tool ? tool.end : false}
+              className={({ isActive }) =>
+                `rounded-lg px-2.5 py-1.5 text-sm font-medium transition ${
+                  isActive ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`
+              }
+            >
+              {tool.label}
+            </NavLink>
+          ))}
+        </nav>
 
         <span
           className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800"
@@ -30,6 +53,25 @@ export function Header() {
           <WifiOff className="hidden size-3.5 sm:block" />
         </span>
       </div>
+      <nav
+        aria-label="Tools"
+        className="flex gap-1 border-t border-slate-100 px-4 py-1.5 sm:hidden"
+      >
+        {TOOLS.map((tool) => (
+          <NavLink
+            key={tool.to}
+            to={tool.to}
+            end={'end' in tool ? tool.end : false}
+            className={({ isActive }) =>
+              `flex-1 rounded-md py-1.5 text-center text-xs font-semibold ${
+                isActive ? 'bg-slate-900 text-white' : 'text-slate-600'
+              }`
+            }
+          >
+            {tool.label}
+          </NavLink>
+        ))}
+      </nav>
     </header>
   )
 }

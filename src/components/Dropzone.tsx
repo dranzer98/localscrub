@@ -82,7 +82,7 @@ export function Dropzone({
       <div
         role="button"
         tabIndex={0}
-        aria-label="Add PDF files"
+        aria-label="Add PDF or image files"
         aria-busy={busy}
         onClick={() => !busy && inputRef.current?.click()}
         onKeyDown={(e) => {
@@ -113,7 +113,7 @@ export function Dropzone({
         <input
           ref={inputRef}
           type="file"
-          accept="application/pdf,.pdf"
+          accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
           multiple
           className="sr-only"
           tabIndex={-1}
@@ -139,14 +139,14 @@ export function Dropzone({
             {busy
               ? sampleLoading
                 ? 'Building sample PDF…'
-                : 'Reading PDFs locally…'
+                : 'Reading files locally…'
               : dragging
                 ? 'Drop to open in your browser'
-                : 'Drop PDFs here or click to browse'}
+                : 'Drop PDFs or images here'}
           </p>
           {!compact && (
             <p className="mt-1 text-sm text-slate-500">
-              Combine multiple files into one packet. They never leave this device.
+              Mix bank-statement PDFs with phone photos of IDs. Images are converted to PDF pages and EXIF is stripped. Nothing leaves this device.
             </p>
           )}
         </div>

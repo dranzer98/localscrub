@@ -33,8 +33,12 @@ function offlineCsp(): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), offlineCsp()],
-  // pdf.js and pdf-lib are large by nature and must ship in the bundle to work offline.
-  build: { chunkSizeWarningLimit: 2500 },
+  // pdf.js, pdf-lib, and ffmpeg.wasm are large by nature and must ship locally to work offline.
+  build: { chunkSizeWarningLimit: 3500 },
+  assetsInclude: ['**/*.wasm'],
+  optimizeDeps: {
+    exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/util', '@ffmpeg/core'],
+  },
   server: { host: '127.0.0.1', port: 4517, strictPort: true },
   preview: { host: '127.0.0.1', port: 4518, strictPort: true },
 })

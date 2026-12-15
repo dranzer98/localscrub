@@ -1,15 +1,20 @@
 # LocalScrub
 
-**[localscrub.app](https://localscrub.app)**: a 100% browser-based, zero-upload PDF privacy and workflow studio.
+**[localscrub.app](https://localscrub.app)**: a 100% browser-based, zero-upload privacy toolkit for PDFs, images, and video.
 
-Drop in one or more PDFs, black out sensitive details, reorder/rotate/delete pages, and export a freshly
-rebuilt PDF with every piece of hidden metadata wiped. Nothing is uploaded: there is no backend, no CDN,
-no analytics and no `fetch()` to any external server. Once the page has loaded you can go offline and it
-keeps working.
+Drop in PDFs (and phone photos), black out sensitive details, reorder/rotate/delete pages, and export a freshly
+rebuilt PDF or image ZIP with hidden metadata wiped. Adjacent tools scrub photo EXIF/GPS and compress video with
+ffmpeg.wasm. Nothing is uploaded: there is no backend, no CDN, no analytics and no `fetch()` to any external server.
+Once the page has loaded you can go offline and it keeps working.
 
 ## Features
 
-- **Three-step workflow**: Add PDFs → Arrange & Redact → Scrub & Export.
+- **Three-step PDF workflow**: Add files → Arrange & Redact → Scrub & Export.
+- **PII auto-detect**: regex scan of the PDF text layer for SSNs, Luhn-valid cards, emails, and phones, with one-click redact.
+- **Image-to-PDF**: drop JPG/PNG/WebP beside PDFs; EXIF/GPS is stripped as pages are built.
+- **PDF-to-image ZIP**: export scrubbed pages as high-res PNG or JPEG in a local ZIP (JSZip).
+- **`/scrub-image`**: EXIF inspector + blur/pixelate studio for Marketplace-style photo posts.
+- **`/compress-video`**: lazy-loaded ffmpeg.wasm shrinks MP4/MOV under Discord (10 MB) or email (25 MB) caps.
 - **Workflow presets**: *Apartment / Loan Packet*, *Resume Privacy Scrub*, *Strict Portal Limit* (custom size target, default 2 MB).
 - **Destructive redaction**: boxes are stored as normalized (0..1) coordinates and burned into the page
   bitmap with `ctx.fillRect('#000000')` on a 2.0× (or 1.5×) canvas. The original text under a box is gone,
@@ -28,7 +33,7 @@ keeps working.
 
 ## Stack
 
-React 19 · TypeScript · Vite · Tailwind CSS v4 · `pdfjs-dist` · `pdf-lib` · `lucide-react`
+React 19 · TypeScript · Vite · Tailwind CSS v4 · `pdfjs-dist` · `pdf-lib` · `jszip` · `@ffmpeg/ffmpeg` · `lucide-react`
 
 ## Running locally
 

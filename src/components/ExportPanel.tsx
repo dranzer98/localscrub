@@ -5,6 +5,7 @@ import {
   Download,
   Eye,
   EyeOff,
+  FileImage,
   FileSearch,
   Layers,
   Loader2,
@@ -41,7 +42,9 @@ interface ExportPanelProps {
   onSettingsChange: (settings: ExportSettings) => void
   onExport: () => void
   onDownloadAgain: () => void
+  onExportImages: (format: 'png' | 'jpeg') => void
   exporting: boolean
+  exportingImages: boolean
   progress: ExportProgress | null
   result: ExportResult | null
   error: string | null
@@ -55,7 +58,9 @@ export function ExportPanel({
   onSettingsChange,
   onExport,
   onDownloadAgain,
+  onExportImages,
   exporting,
+  exportingImages,
   progress,
   result,
   error,
@@ -341,7 +346,7 @@ export function ExportPanel({
           <button
             type="button"
             onClick={onExport}
-            disabled={exporting || pages.length === 0}
+            disabled={exporting || exportingImages || pages.length === 0}
             className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {exporting ? (
@@ -352,12 +357,36 @@ export function ExportPanel({
             ) : (
               <>
                 <ScanLine className="size-4 text-emerald-400" />
-                Scrub &amp; Download
+                Scrub &amp; Download PDF
               </>
             )}
           </button>
 
-          {exporting && progress && (
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => onExportImages('png')}
+              disabled={exporting || exportingImages || pages.length === 0}
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+            >
+              {exportingImages ? <Loader2 className="size-3.5 animate-spin" /> : <FileImage className="size-3.5" />}
+              PNG ZIP
+            </button>
+            <button
+              type="button"
+              onClick={() => onExportImages('jpeg')}
+              disabled={exporting || exportingImages || pages.length === 0}
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+            >
+              {exportingImages ? <Loader2 className="size-3.5 animate-spin" /> : <FileImage className="size-3.5" />}
+              JPEG ZIP
+            </button>
+          </div>
+          <p className="mt-2 text-center text-[11px] text-slate-500">
+            Image ZIP exports burn in redactions as high-res pages for portals that reject PDFs.
+          </p>
+
+          {(exporting || exportingImages) && progress && (
             <div className="mt-3" aria-live="polite">
               <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
                 <div
@@ -370,7 +399,7 @@ export function ExportPanel({
           )}
 
           <p className="mt-3 text-center text-xs text-slate-500">
-            Runs entirely in this tab. Your PDF never touches a network.
+            Runs entirely in this tab. Your files never touch a network.
           </p>
         </div>
       </aside>

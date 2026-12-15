@@ -4,6 +4,8 @@ import {
   Eraser,
   Loader2,
   MousePointerSquareDashed,
+  ScanSearch,
+  ShieldAlert,
   Undo2,
   X,
 } from 'lucide-react'
@@ -18,6 +20,7 @@ import {
 } from 'react'
 import { clamp01, displaySize } from '../engine/geometry'
 import { createId } from '../engine/pdfLoader'
+import { scanPageForPii, type PiiMatch } from '../engine/piiScanner'
 import { releaseCanvas, renderPreview } from '../engine/redactionRenderer'
 import type { PageItem, RedactionBox, SourceFile } from '../types/pdf'
 
@@ -27,6 +30,7 @@ interface RedactionCanvasProps {
   files: SourceFile[]
   onIndexChange: (index: number) => void
   onAddBox: (pageId: string, box: RedactionBox) => void
+  onAddBoxes: (pageId: string, boxes: RedactionBox[]) => void
   onRemoveBox: (pageId: string, boxId: string) => void
   onUndo: (pageId: string) => void
   onClear: (pageId: string) => void
@@ -47,6 +51,7 @@ export function RedactionCanvas({
   files,
   onIndexChange,
   onAddBox,
+  onAddBoxes,
   onRemoveBox,
   onUndo,
   onClear,
@@ -65,6 +70,10 @@ export function RedactionCanvas({
   const [renderError, setRenderError] = useState<string | null>(null)
   const [start, setStart] = useState<Point | null>(null)
   const [current, setCurrent] = useState<Point | null>(null)
+  const [piiHits, setPiiHits] = useState<PiiMatch[]>([])
+  const [piiScanning, setPiiScanning] = useState(false)
+  const [piiMessage, setPiiMessage] = useState<string | null>(null)
+  const piiPageRef = useRef<string | null>(null)
 
   const size = page ? displaySize(page) : { width: 1, height: 1 }
   const aspect = size.width / size.height
@@ -175,6 +184,46 @@ export function RedactionCanvas({
     return () => window.removeEventListener('keydown', onKey)
   }, [page, index, goTo, onUndo, onClose])
 
+  // Clear stale PII highlights when the user changes pages.
+  useEffect(() => {
+    if (!page || piiPageRef.current === page.id) return
+    setPiiHits([])
+    setPiiMessage(null)
+    piiPageRef.current = page.id
+  }, [page])
+
+  const runPiiScan = useCallback(async () => {
+    if (!page || !file || piiScanning) return
+    setPiiScanning(true)
+    setPiiMessage(null)
+    try {
+      const hits = await scanPageForPii(file, page)
+      setPiiHits(hits)
+      piiPageRef.current = page.id
+      setPiiMessage(
+        hits.length
+          ? `Found ${hits.length} possible match${hits.length === 1 ? '' : 'es'}. Review the amber boxes, then redact.`
+          : 'No SSN, card, email, or phone patterns found on this page.',
+      )
+    } catch (error) {
+      console.error(error)
+      setPiiMessage('PII scan failed for this page.')
+      setPiiHits([])
+    } finally {
+      setPiiScanning(false)
+    }
+  }, [page, file, piiScanning])
+
+  const redactAllPii = useCallback(() => {
+    if (!page || piiHits.length === 0) return
+    onAddBoxes(
+      page.id,
+      piiHits.map((hit) => ({ ...hit.box, id: createId('box') })),
+    )
+    setPiiHits([])
+    setPiiMessage(`Added ${piiHits.length} redaction box${piiHits.length === 1 ? '' : 'es'}.`)
+  }, [page, piiHits, onAddBoxes])
+
   const toPoint = (event: PointerEvent<HTMLDivElement>): Point => {
     const rect = overlayRef.current!.getBoundingClientRect()
     return {
@@ -227,7 +276,25 @@ export function RedactionCanvas({
             {file?.name} · original page {page.sourceIndex + 1}
           </p>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
+          <ToolbarButton
+            onClick={() => void runPiiScan()}
+            disabled={piiScanning || rendering}
+            label="Scan this page for SSN, cards, emails, and phones"
+          >
+            {piiScanning ? <Loader2 className="size-4 animate-spin" /> : <ScanSearch className="size-4" />}
+            <span className="hidden sm:inline">{piiScanning ? 'Scanning…' : 'Detect PII'}</span>
+          </ToolbarButton>
+          {piiHits.length > 0 && (
+            <button
+              type="button"
+              onClick={redactAllPii}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-amber-400 px-3 text-sm font-semibold text-slate-950 transition hover:bg-amber-300"
+            >
+              <ShieldAlert className="size-4" />
+              Redact all ({piiHits.length})
+            </button>
+          )}
           <ToolbarButton
             onClick={() => onUndo(page.id)}
             disabled={page.redactions.length === 0}
@@ -253,6 +320,11 @@ export function RedactionCanvas({
           </button>
         </div>
       </div>
+      {piiMessage && (
+        <p className="border-b border-white/10 bg-white/5 px-3 py-2 text-xs text-amber-100 sm:px-5" role="status">
+          {piiMessage}
+        </p>
+      )}
 
       <div ref={stageRef} className="relative min-h-0 flex-1 m-3 sm:m-6">
         <div
@@ -276,6 +348,18 @@ export function RedactionCanvas({
             }}
             data-testid="redaction-overlay"
           >
+            {piiHits.map((hit) => (
+              <div
+                key={hit.id}
+                className="pointer-events-none absolute bg-amber-400/35 ring-2 ring-amber-300"
+                style={boxStyle(hit.box)}
+                title={`${hit.label}: ${hit.text}`}
+              >
+                <span className="absolute -top-5 left-0 rounded bg-amber-300 px-1 text-[10px] font-bold uppercase tracking-wide text-slate-900">
+                  {hit.label}
+                </span>
+              </div>
+            ))}
             {page.redactions.map((box, i) => (
               <div
                 key={box.id}

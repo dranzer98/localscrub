@@ -21,20 +21,30 @@ const USE_CASES = [
     title: 'Strip hidden PDF metadata',
     body: 'Clear Title, Author, Creator, Producer, and dates from a freshly rebuilt PDF without uploading the file to a server.',
   },
+  {
+    to: '/scrub-image',
+    title: 'Image EXIF and blur studio',
+    body: 'Wipe GPS, camera serials, and timestamps from smartphone photos, then blur faces, plates, or labels before posting online.',
+  },
+  {
+    to: '/compress-video',
+    title: 'Local video shrinker',
+    body: 'Compress MP4 and MOV files under Discord (10 MB) or email (25 MB) limits with ffmpeg.wasm loaded only on that route.',
+  },
 ]
 
 const STEPS = [
   {
-    title: 'Add PDFs locally',
-    body: 'Drop one or more PDFs into your browser tab. Files stay in memory on your device; LocalScrub never uploads them.',
+    title: 'Add PDFs or images locally',
+    body: 'Drop PDFs and phone photos into your browser tab. Images become PDF pages with EXIF stripped. Files stay in memory; LocalScrub never uploads them.',
   },
   {
     title: 'Arrange and redact',
-    body: 'Reorder, rotate, or delete pages. Click a page to draw blackout boxes. Redactions are burned into pixels so the original text is destroyed, not hidden under a layer.',
+    body: 'Auto-detect SSNs, cards, emails, and phones, or draw blackout boxes by hand. Redactions are burned into pixels so the original text is destroyed, not hidden under a layer.',
   },
   {
     title: 'Scrub and download',
-    body: 'Inspect Author, Creator, Producer, and dates, choose flatten and compression settings, then download a freshly rebuilt PDF.',
+    body: 'Inspect Author, Creator, Producer, and dates, then download a scrubbed PDF or a ZIP of high-resolution page images for portals that reject PDFs.',
   },
 ]
 
@@ -66,6 +76,14 @@ const FAQS: { q: string; a: string }[] = [
   {
     q: 'Does this work on mobile?',
     a: 'Yes. The workflow is responsive. For large packets, a desktop browser usually finishes export faster because rasterizing pages is CPU-heavy.',
+  },
+  {
+    q: 'Can LocalScrub detect PII automatically?',
+    a: 'Yes. Use Detect PII on a page or Redact detected PII on the arrange step. LocalScrub scans the PDF text layer with patterns for SSNs, Luhn-valid card numbers, emails, and phone numbers, then adds redaction boxes you can review.',
+  },
+  {
+    q: 'Can I export pages as images?',
+    a: 'Yes. On the export step, choose PNG ZIP or JPEG ZIP. Scrubbed pages are rendered at high resolution and bundled locally with JSZip for portals that reject PDF uploads.',
   },
 ]
 

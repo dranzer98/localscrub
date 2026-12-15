@@ -16,6 +16,10 @@
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
+    "@ffmpeg/core": "^0.12.6",
+    "@ffmpeg/ffmpeg": "^0.12.15",
+    "@ffmpeg/util": "^0.12.2",
+    "jszip": "^3.10.2",
     "lucide-react": "^1.92.0",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
