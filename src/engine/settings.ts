@@ -2,6 +2,7 @@ import type {
   CompressionLevel,
   CompressionProfile,
   ExportSettings,
+  QualityStep,
   WorkflowPreset,
 } from '../types/pdf'
 
@@ -31,11 +32,36 @@ export const COMPRESSION_PROFILES: Record<CompressionLevel, CompressionProfile> 
 
 export const COMPRESSION_ORDER: CompressionLevel[] = ['high', 'balanced', 'small']
 
-/** Last-resort profile used when a size target is still exceeded. */
-export const FALLBACK_PROFILE = { quality: 0.45, scale: 1.1 }
+/**
+ * Quality ladder used when chasing a portal size limit. Starts at the user's
+ * chosen compression level and walks downward. Steps at or below
+ * QUALITY_WARNING_THRESHOLD require an explicit user confirmation + preview.
+ */
+export const QUALITY_LADDER: QualityStep[] = [
+  { quality: 0.92, scale: 2.0, label: 'High Quality' },
+  { quality: 0.75, scale: 2.0, label: 'Balanced' },
+  { quality: 0.55, scale: 1.5, label: 'Small File' },
+  { quality: 0.45, scale: 1.2, label: 'Aggressive' },
+  { quality: 0.35, scale: 1.0, label: 'Maximum compression' },
+]
+
+/**
+ * Steps strictly below this JPEG quality (i.e. more aggressive than "Small File")
+ * require a confirmation + preview before the export continues.
+ */
+export const QUALITY_WARNING_THRESHOLD = 0.55
 
 /** Default portal upload cap used by the Strict Portal Limit preset. */
 export const DEFAULT_PORTAL_LIMIT_BYTES = 2 * 1024 * 1024
+
+export function ladderFromCompression(level: CompressionLevel): QualityStep[] {
+  // high → index 0, balanced → 1, small → 2; lower ladder rungs follow.
+  return QUALITY_LADDER.slice(COMPRESSION_ORDER.indexOf(level))
+}
+
+export function isWarningQuality(step: QualityStep): boolean {
+  return step.quality < QUALITY_WARNING_THRESHOLD - 0.001
+}
 
 export const DEFAULT_SETTINGS: ExportSettings = {
   flattenMode: 'all',

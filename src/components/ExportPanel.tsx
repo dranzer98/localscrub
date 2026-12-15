@@ -461,7 +461,8 @@ function ResultSummary({
             </h2>
             <p className="text-sm text-slate-500">
               {result.pageCount} page{result.pageCount > 1 ? 's' : ''} · {result.rasterizedPages} flattened ·{' '}
-              {result.copiedPages} copied · {(result.durationMs / 1000).toFixed(1)}s
+              {result.copiedPages} copied · {(result.durationMs / 1000).toFixed(1)}s ·{' '}
+              {result.qualityStep.label}
             </p>
           </div>
         </div>
@@ -499,13 +500,16 @@ function ResultSummary({
 
       {result.usedFallback && target !== null && (
         <p className="mt-3 text-xs text-slate-600">
-          The first pass exceeded {formatBytes(target)}, so pages were re-rendered at a lower resolution.
+          Re-compressed to {result.qualityStep.label} (JPEG {Math.round(result.qualityStep.quality * 100)}%,{' '}
+          {result.qualityStep.scale.toFixed(1)}×) to chase the {formatBytes(target)} limit
+          {result.qualityWarningAccepted ? ' after you confirmed the quality warning' : ''}.
         </p>
       )}
       {overTarget && target !== null && (
         <p className="mt-3 flex gap-1.5 text-xs text-amber-700">
           <AlertTriangle className="mt-px size-3.5 shrink-0" />
-          Still above {formatBytes(target)}. Remove pages or split the packet to meet the portal limit.
+          Still above {formatBytes(target)} even at {result.qualityStep.label}. Remove pages or raise the
+          portal limit.
         </p>
       )}
 

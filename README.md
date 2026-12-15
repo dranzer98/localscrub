@@ -22,7 +22,8 @@ keeps working.
   are emptied and Producer is set to `LocalScrub`. Choose **Flatten All Pages (Maximum Privacy)** or
   **Flatten Redacted Pages Only** (unredacted pages copied via `copyPages`, keeping selectable text for ATS systems).
 - **Compression**: High Quality (JPEG 0.92), Balanced (0.75), Small File (0.55 at 1.5×), plus an optional
-  automatic 2 MB target with a lower-resolution retry.
+  portal size target. When chasing a size limit, LocalScrub walks a quality ladder and asks before
+  entering aggressive compression, with a page preview so you can cancel or proceed.
 - **Before vs. After summary**: original vs. scrubbed size and the list of removed metadata.
 
 ## Stack

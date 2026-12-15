@@ -14,6 +14,7 @@ import { Dropzone } from './components/Dropzone'
 import { ExportPanel } from './components/ExportPanel'
 import { Header } from './components/Header'
 import { PageGrid } from './components/PageGrid'
+import { QualityGateDialog } from './components/QualityGateDialog'
 import { RedactionCanvas } from './components/RedactionCanvas'
 import { nextRotation, rotateBoxClockwise } from './engine/geometry'
 import { destroyPdf, isPdfFile, loadPdf, PdfLoadError, renderThumbnail } from './engine/pdfLoader'
@@ -24,9 +25,12 @@ import type {
   ExportResult,
   ExportSettings,
   PageItem,
+  QualityGateDecision,
+  QualityGateRequest,
   RedactionBox,
   SourceFile,
 } from './types/pdf'
+import { ExportCancelledError } from './types/pdf'
 
 type Step = 'upload' | 'organize' | 'export'
 
@@ -55,6 +59,8 @@ export default function App() {
   const [progress, setProgress] = useState<ExportProgress | null>(null)
   const [result, setResult] = useState<ExportResult | null>(null)
   const [exportError, setExportError] = useState<string | null>(null)
+  const [qualityGate, setQualityGate] = useState<QualityGateRequest | null>(null)
+  const qualityGateResolver = useRef<((decision: QualityGateDecision) => void) | null>(null)
 
   const thumbRef = useRef(new Map<string, ThumbEntry>())
   const inflight = useRef(new Set<string>())
@@ -273,12 +279,31 @@ export default function App() {
     [activePresetId],
   )
 
+  const askQualityGate = useCallback((request: QualityGateRequest) => {
+    return new Promise<QualityGateDecision>((resolve) => {
+      qualityGateResolver.current = resolve
+      setQualityGate(request)
+    })
+  }, [])
+
+  const settleQualityGate = useCallback((decision: QualityGateDecision) => {
+    setQualityGate(null)
+    qualityGateResolver.current?.(decision)
+    qualityGateResolver.current = null
+  }, [])
+
   const runExport = useCallback(async () => {
     setExporting(true)
     setExportError(null)
     setResult(null)
     try {
-      const output = await exportPdf({ pages, files, settings, onProgress: setProgress })
+      const output = await exportPdf({
+        pages,
+        files,
+        settings,
+        onProgress: setProgress,
+        onQualityGate: askQualityGate,
+      })
       const usedIds = new Set(pages.map((p) => p.fileId))
       downloadPdf(
         output.bytes,
@@ -289,13 +314,19 @@ export default function App() {
       )
       setResult(output)
     } catch (error) {
-      console.error(error)
-      setExportError('Export failed. Try a smaller packet or a lower compression setting.')
+      if (error instanceof ExportCancelledError) {
+        setExportError(null)
+      } else {
+        console.error(error)
+        setExportError('Export failed. Try a smaller packet or a lower compression setting.')
+      }
     } finally {
       setExporting(false)
       setProgress(null)
+      setQualityGate(null)
+      qualityGateResolver.current = null
     }
-  }, [pages, files, settings])
+  }, [pages, files, settings, askQualityGate])
 
   const downloadAgain = useCallback(() => {
     if (!result) return
@@ -546,6 +577,14 @@ export default function App() {
           onUndo={undoBox}
           onClear={clearBoxes}
           onClose={closeEditor}
+        />
+      )}
+
+      {qualityGate && (
+        <QualityGateDialog
+          request={qualityGate}
+          onProceed={() => settleQualityGate('proceed')}
+          onCancel={() => settleQualityGate('cancel')}
         />
       )}
     </div>

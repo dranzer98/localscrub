@@ -79,6 +79,23 @@ export interface CompressionProfile {
   scale: number
 }
 
+/** One step on the size-target quality ladder. */
+export interface QualityStep {
+  quality: number
+  scale: number
+  label: string
+}
+
+export interface QualityGateRequest {
+  step: QualityStep
+  previousSize: number
+  targetBytes: number
+  previewDataUrl: string
+  previewPageNumber: number
+}
+
+export type QualityGateDecision = 'proceed' | 'cancel'
+
 export interface WorkflowPreset {
   id: string
   label: string
@@ -97,8 +114,23 @@ export interface ExportResult {
   removedFields: MetadataField[]
   keptFields: MetadataField[]
   removedHidden: string[]
+  /** True when a lower-quality pass was used to chase a size target. */
   usedFallback: boolean
+  /** Profile that produced the final bytes. */
+  qualityStep: QualityStep
+  /** User confirmed continuing into the warning-quality zone. */
+  qualityWarningAccepted: boolean
+  /** null when no size target was set. */
+  metSizeTarget: boolean | null
   durationMs: number
+}
+
+/** Thrown when the user cancels at the quality-warning gate. */
+export class ExportCancelledError extends Error {
+  constructor() {
+    super('Export cancelled')
+    this.name = 'ExportCancelledError'
+  }
 }
 
 export interface ExportProgress {
