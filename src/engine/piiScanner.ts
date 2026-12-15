@@ -80,14 +80,23 @@ function itemGeometry(
   viewportWidth: number,
   viewportHeight: number,
 ): { x: number; y: number; width: number; height: number } | null {
+  if (!item.str) return null
+
+  // item.width is already in PDF user-space units (same as transform[4/5]).
+  // Util.applyTransform mutates the point in place.
+  const start: [number, number] = [item.transform[4], item.transform[5]]
+  const end: [number, number] = [item.transform[4] + item.width, item.transform[5]]
+  Util.applyTransform(start, viewportTransform)
+  Util.applyTransform(end, viewportTransform)
+
   const tx = Util.transform(viewportTransform, item.transform)
   const fontHeight = Math.hypot(tx[2], tx[3])
-  const width = item.width * Math.hypot(tx[0], tx[1])
-  if (!(fontHeight > 0) || !(width > 0) || !item.str) return null
+  const width = Math.hypot(end[0] - start[0], end[1] - start[1])
+  if (!(fontHeight > 0) || !(width > 0)) return null
 
-  // tx[4], tx[5] are the baseline origin in viewport (top-left) space.
-  const left = tx[4]
-  const top = tx[5] - fontHeight
+  const left = Math.min(start[0], end[0])
+  // Viewport Y grows downward; glyphs sit above the baseline.
+  const top = Math.min(start[1], end[1]) - fontHeight
   return {
     x: clamp01(left / viewportWidth),
     y: clamp01(top / viewportHeight),
@@ -96,12 +105,32 @@ function itemGeometry(
   }
 }
 
-function padBox(box: RedactionBox, padX: number, padY: number): RedactionBox {
-  const x = clamp01(box.x - padX)
+function padBox(box: RedactionBox, padLeft: number, padRight: number, padY: number): RedactionBox {
+  const x = clamp01(box.x - padLeft)
   const y = clamp01(box.y - padY)
-  const right = clamp01(box.x + box.width + padX)
+  const right = clamp01(box.x + box.width + padRight)
   const bottom = clamp01(box.y + box.height + padY)
   return { id: box.id, x, y, width: Math.max(0, right - x), height: Math.max(0, bottom - y) }
+}
+
+/** Proportional-font-aware slice ratios inside a text item (avoids mono-width index math). */
+function measureSliceRatios(full: string, start: number, end: number, fontPx: number): {
+  startRatio: number
+  endRatio: number
+} {
+  if (!full.length) return { startRatio: 0, endRatio: 1 }
+  const canvas = document.createElement('canvas')
+  const ctx = canvas.getContext('2d')
+  if (!ctx) {
+    return { startRatio: start / full.length, endRatio: end / full.length }
+  }
+  ctx.font = `${Math.max(8, fontPx)}px Helvetica, Arial, sans-serif`
+  const total = ctx.measureText(full).width || 1
+  const before = ctx.measureText(full.slice(0, start)).width
+  const through = ctx.measureText(full.slice(0, end)).width
+  canvas.width = 0
+  canvas.height = 0
+  return { startRatio: before / total, endRatio: through / total }
 }
 
 /**
@@ -119,7 +148,7 @@ export async function scanPageForPii(file: SourceFile, pageItem: PageItem): Prom
   for (const raw of content.items) {
     if (!('str' in raw) || !raw.str) continue
     const item = raw as TextItem
-    const geom = itemGeometry(item, viewport.transform, viewport.width, viewport.height)
+    const geom = itemGeometry(item, viewport.transform as number[], viewport.width, viewport.height)
     if (!geom) continue
 
     for (const { kind, re } of PATTERNS) {
@@ -131,8 +160,8 @@ export async function scanPageForPii(file: SourceFile, pageItem: PageItem): Prom
 
         const start = m.index
         const end = start + text.length
-        const startRatio = start / item.str.length
-        const endRatio = end / item.str.length
+        const fontPx = geom.height * viewport.height
+        const { startRatio, endRatio } = measureSliceRatios(item.str, start, end, fontPx)
         const box: RedactionBox = {
           id: createId('pii'),
           x: geom.x + geom.width * startRatio,
@@ -150,7 +179,8 @@ export async function scanPageForPii(file: SourceFile, pageItem: PageItem): Prom
           kind,
           label: KIND_LABEL[kind],
           text,
-          box: padBox(box, 0.004, 0.003),
+          // Bias left padding: proportional measure can still undershoot slightly.
+          box: padBox(box, 0.01, 0.006, 0.004),
         })
       }
     }
