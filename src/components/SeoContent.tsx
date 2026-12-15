@@ -4,7 +4,7 @@ const USE_CASES = [
   {
     to: '/apartment-application-packet',
     title: 'Apartment and loan packets',
-    body: 'Redact bank statement account numbers, flatten pages so text cannot be copied, strip PDF author metadata, and compress for leasing portals.',
+    body: 'Merge bank statements with phone photos of IDs, redact account numbers, strip EXIF and PDF metadata, flatten pages, and compress for leasing portals.',
   },
   {
     to: '/resume-privacy-scrub',
@@ -85,6 +85,10 @@ const FAQS: { q: string; a: string }[] = [
     q: 'Can I export pages as images?',
     a: 'Yes. On the export step, choose PNG ZIP or JPEG ZIP. Scrubbed pages are rendered at high resolution and bundled locally with JSZip for portals that reject PDF uploads.',
   },
+  {
+    q: 'Can I convert JPG or PNG photos to PDF offline?',
+    a: 'Yes. Drop JPG, PNG, or WebP files alongside PDFs. LocalScrub re-encodes each image (which strips GPS and camera EXIF), wraps it as a PDF page, and lets you merge it into the same packet before redacting and exporting.',
+  },
 ]
 
 /** Below-the-fold marketing and FAQ copy for humans and search crawlers. */
@@ -93,12 +97,13 @@ export function SeoContent() {
     <section className="mt-16 border-t border-slate-200 pt-14" aria-label="About LocalScrub">
       <div className="mx-auto max-w-3xl">
         <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
-          Free offline PDF redaction and metadata scrubbing
+          Free offline PDF redaction, compression, and image-to-PDF
         </h2>
         <p className="mt-3 text-base leading-relaxed text-slate-600">
           LocalScrub is a zero-upload PDF privacy studio for people who need to redact bank statements,
-          strip author metadata, flatten pages so text cannot be copied, and compress packets for strict
-          portals, without trusting a SaaS uploader. The tools run entirely in this tab.
+          turn smartphone photos into PDF pages with EXIF stripped, flatten pages so text cannot be copied,
+          compress packets under portal size limits, or export scrubbed pages as a PNG/JPEG ZIP, without
+          trusting a SaaS uploader. The tools run entirely in this tab.
         </p>
       </div>
 

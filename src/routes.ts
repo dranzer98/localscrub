@@ -48,12 +48,12 @@ export const APP_ROUTES: AppRoute[] = [
   {
     path: '/',
     presetId: null,
-    title: 'LocalScrub: Zero-upload PDF privacy studio',
+    title: 'LocalScrub: Zero-upload PDF redaction, compress & image-to-PDF',
     description:
-      'Redact PDFs, strip author metadata, flatten pages, and compress packets entirely in your browser. Free, offline, and zero uploads.',
-    h1: 'Redact, reorder and scrub PDFs without uploading them anywhere.',
+      'Redact PDFs, convert JPG/PNG photos to PDF with EXIF stripped, compress under portal limits, and export page images as a ZIP. Free, offline, zero uploads.',
+    h1: 'Redact, compress, and build PDF packets without uploading them anywhere.',
     lead:
-      'Black out account numbers, strip author and software fingerprints, and compress packets for strict portals. Everything runs in this browser tab. Close it and nothing remains.',
+      'Black out account numbers, drop phone photos of IDs next to bank statements (GPS/EXIF wiped), compress for strict portals, or export scrubbed pages as PNG/JPEG. Everything stays in this browser tab.',
     settings: DEFAULT_SETTINGS,
   },
   {
@@ -70,12 +70,12 @@ export const APP_ROUTES: AppRoute[] = [
   {
     path: '/apartment-application-packet',
     presetId: 'loan-packet',
-    title: 'Apartment Application PDF Scrubber — Redact & Compress Offline | LocalScrub',
+    title: 'Apartment Application PDF Scrubber — Redact, Compress, Image-to-PDF | LocalScrub',
     description:
-      'Prepare bank statements and pay stubs for an apartment or loan packet. Redact sensitive lines, strip PDF author metadata, flatten pages, and compress offline.',
+      'Merge bank statements with phone photos of IDs into one packet. Redact PII, strip EXIF and PDF metadata, flatten pages, and compress offline for leasing portals.',
     h1: 'Apartment application PDF scrubber.',
     lead:
-      'Built for leasing portals and loan packets: flatten every page, strip hidden metadata, and use balanced compression so your documents stay readable without leaking private details.',
+      'Built for leasing portals and loan packets: drop PDF statements plus JPG/PNG ID photos (EXIF stripped), redact sensitive lines, flatten pages, and compress so the packet fits upload limits without leaking private details.',
     settings: byId('loan-packet').settings,
   },
   {
@@ -105,10 +105,10 @@ export const APP_ROUTES: AppRoute[] = [
     presetId: 'portal-limit',
     title: 'Compress PDF Under 2 MB for Portals — Offline | LocalScrub',
     description:
-      'Compress and flatten a PDF to fit strict portal upload limits (default 2 MB). Custom size target, quality warnings, and zero uploads.',
+      'Compress and flatten a PDF to fit strict portal upload limits (default 2 MB). Mix in JPG/PNG pages, custom size target, quality warnings, zero uploads.',
     h1: 'Compress a PDF under a portal size limit.',
     lead:
-      'Chase a custom upload cap (default 2 MB) with aggressive compression. LocalScrub warns you before quality drops too far and shows a preview so you can decide whether to proceed.',
+      'Chase a custom upload cap (default 2 MB) with aggressive compression. Add phone photos as PDF pages if needed, then LocalScrub warns you before quality drops too far and shows a preview so you can decide whether to proceed.',
     settings: byId('portal-limit').settings,
   },
 ]
