@@ -4,9 +4,11 @@
 
 Drop in PDFs (and phone photos), black out sensitive details, reorder/rotate/delete pages, and export a freshly
 rebuilt PDF or image ZIP with hidden metadata wiped. Adjacent tools scrub photo EXIF/GPS and compress video with
-ffmpeg.wasm. Your files are never uploaded: there is no backend and no analytics. PDF and image tools run fully
-from this origin (offline after load). The video tool downloads the FFmpeg engine from jsDelivr on first use
-because Cloudflare Workers rejects the ~31 MB WASM as a static asset (25 MiB limit).
+ffmpeg.wasm. Your files are never uploaded: there is no backend and no analytics.
+
+PDF and image tools run from this origin and keep working offline after the page has loaded. The video tool
+downloads the FFmpeg engine from jsDelivr on first use (the WASM is too large to ship in the static build);
+your video still never leaves the browser.
 
 ## Features
 
@@ -52,52 +54,14 @@ npm run lint
 fonts, CMaps, ICC profiles and WASM image decoders into `public/pdfjs/` so they are served from the app's
 own origin. The pdf.js worker is bundled through Vite's `?url` import.
 
-## Deploy to localscrub.app (Cloudflare)
-
-This is a static Vite app (`dist/`). It deploys as a Cloudflare Worker with static assets
-(`wrangler.toml` → `[assets]`), then you attach the domain you already registered.
-
-### Option A: Cloudflare dashboard (Git connected)
-
-1. Open the project in [Workers & Pages](https://dash.cloudflare.com/509093cf65ed7204650865f320339d8d/workers-and-pages).
-2. Keep these build settings (do **not** empty the deploy field; the dashboard often returns
-   **Invalid request body** if you try):
-   - **Build command:** `npm run build`
-   - **Deploy command:** `npx wrangler deploy`
-3. Retry the deployment. After it succeeds, open **Custom domains** → add `localscrub.app`
-   (and optionally `www.localscrub.app`). Because the domain is already on this account, DNS
-   is usually configured for you.
-
-### Canonical host (www → apex)
-
-Pick one primary host so search engines do not split ranking. Recommended: redirect
-`www.localscrub.app` → `https://localscrub.app`.
-
-In Cloudflare: **Rules → Redirect Rules → Create rule**
-
-- If hostname equals `www.localscrub.app`
-- Then Dynamic redirect to `concat("https://localscrub.app", http.request.uri.path)`
-  (or Static `https://localscrub.app/` for a simple apex-only redirect)
-- Status code: `301`
-
-Also submit `https://localscrub.app/sitemap.xml` in [Google Search Console](https://search.google.com/search-console).
-
-### Option B: Deploy from your laptop
-
-```bash
-npm i -D wrangler
-npx wrangler login
-npm run deploy
-```
-
 ## Privacy guarantees
 
-- Production builds ship a strict `Content-Security-Policy` (`default-src 'self'`, `connect-src 'self' blob: data:`),
-  so the browser itself blocks any request to another origin.
+- Production builds ship a Content-Security-Policy that keeps PDF/image work on this origin (`default-src 'self'`).
+  The video route is allowed to fetch the FFmpeg engine from `cdn.jsdelivr.net` only; user files are never uploaded.
 - `PDFDocumentProxy` instances are destroyed when files are removed or the session is reset, and every
   `URL.createObjectURL()` blob URL (thumbnails and downloads) is revoked as soon as it is no longer needed.
 
-## SEO landing routes
+## Routes
 
 | Path | Intent |
 | --- | --- |
@@ -107,9 +71,8 @@ npm run deploy
 | `/resume-privacy-scrub` | Resume / ATS-friendly scrub |
 | `/scrub-pdf-metadata` | Metadata removal |
 | `/compress-pdf-under-2mb` | Portal size limit |
-
-Each route sets a unique title, meta description, canonical URL, and H1. `public/sitemap.xml`
-and `public/robots.txt` list them for crawlers.
+| `/scrub-image` | Image EXIF + blur studio |
+| `/compress-video` | Local video compress |
 
 ## Project layout
 
@@ -117,16 +80,21 @@ and `public/robots.txt` list them for crawlers.
 src/
 ├── types/pdf.ts                 # PageItem, RedactionBox (normalized), ExportSettings, …
 ├── routes.ts                    # SEO routes and preset deep links
+├── pages/                       # /scrub-image and /compress-video
 ├── seo/DocumentMeta.tsx         # title / Open Graph / canonical updates
 ├── engine/
 │   ├── pdfLoader.ts             # pdf.js loading, thumbnails, metadata extraction
+│   ├── piiScanner.ts            # text-layer PII detection
+│   ├── imageImport.ts           # image → PDF with EXIF stripped
+│   ├── imageExport.ts           # scrubbed pages → ZIP
 │   ├── redactionRenderer.ts     # high-DPI canvas rendering + pixel-burned redactions
 │   ├── pdfExporter.ts           # pdf-lib rebuild, metadata wipe, download helper
+│   ├── ffmpegLoader.ts          # lazy ffmpeg.wasm for /compress-video
 │   ├── samplePdf.ts             # in-browser demo bank statement
 │   ├── geometry.ts              # rotation math for normalized boxes
 │   └── settings.ts              # compression profiles and workflow presets
-├── components/                  # Header, Dropzone, PageGrid, RedactionCanvas, ExportPanel, SeoContent
-└── App.tsx                      # 3-step workflow state manager
+├── components/                  # Header, Dropzone, PageGrid, RedactionCanvas, ExportPanel, …
+└── App.tsx                      # 3-step PDF workflow state manager
 ```
 
 ## License
