@@ -49,6 +49,8 @@ export function Header() {
     { to: '/qr-code', label: t.nav.qr },
   ] as const
 
+  const faqActive = path === '/faq'
+
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/85 backdrop-blur supports-[backdrop-filter]:bg-white/70">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-6">
@@ -84,9 +86,33 @@ export function Header() {
               </LocaleLink>
             )
           })}
+          <LocaleLink
+            to="/faq"
+            aria-current={faqActive ? 'page' : undefined}
+            className={`rounded-lg px-2 py-1.5 text-xs font-medium transition lg:px-2.5 lg:text-sm ${
+              faqActive
+                ? 'bg-slate-900 text-white'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+            }`}
+          >
+            {t.nav.faq}
+          </LocaleLink>
         </nav>
 
         <div className="flex items-center gap-2">
+          {!desktop && (
+            <LocaleLink
+              to="/faq"
+              aria-current={faqActive ? 'page' : undefined}
+              className={`inline-flex items-center rounded-lg px-2 py-1.5 text-xs font-semibold transition ${
+                faqActive
+                  ? 'bg-slate-900 text-white'
+                  : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              {t.nav.faq}
+            </LocaleLink>
+          )}
           <span
             className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800"
             title={t.badge.title}
