@@ -265,7 +265,7 @@ const es = {
       lead: 'Cómo LocalScrub mantiene los archivos en tu dispositivo, cómo funcionan el tachado y la compresión, y qué pueden hacer las herramientas de imagen y vídeo.',
     },
     privacy: {
-      title: 'Cómo LocalScrub protege tu privacidad — cero subidas explicado',
+      title: 'Cómo LocalScrub protege tu privacidad: cero subidas explicado',
       description:
         'Una guía breve e imprimible: LocalScrub nunca sube tus PDFs, fotos ni vídeos. El procesamiento se queda en la pestaña del navegador.',
       h1: 'Cómo LocalScrub protege tu privacidad',

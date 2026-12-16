@@ -126,8 +126,8 @@ const fr = {
     stillOnDevice: 'Toujours sur votre appareil',
     stepOf: 'étape {current} sur {total}',
     safeClose: 'Terminé sur cet appareil. Vous pouvez fermer cet onglet en toute sécurité.',
-    willUploadYes: 'Passera-t-il à l’envoi ? Oui pour un plafond de {limit} — le fichier fait {size}.',
-    willUploadNo: 'Passera-t-il à l’envoi ? Probablement non — {size} dépasse {limit}.',
+    willUploadYes: 'Passera-t-il à l’envoi ? Oui pour un plafond de {limit}; le fichier fait {size}.',
+    willUploadNo: 'Passera-t-il à l’envoi ? Probablement non; {size} dépasse {limit}.',
     pngZip: 'ZIP PNG',
     jpegZip: 'ZIP JPEG',
     imageZipHint:
@@ -265,7 +265,7 @@ const fr = {
       lead: 'Comment LocalScrub garde les fichiers sur votre appareil, comment fonctionnent masquage et compression, et ce que peuvent faire les outils image et vidéo.',
     },
     privacy: {
-      title: 'Comment LocalScrub reste privé — zéro envoi expliqué',
+      title: 'Comment LocalScrub reste privé: zéro envoi expliqué',
       description:
         'Un guide court et imprimable : LocalScrub n’envoie jamais vos PDF, photos ou vidéos. Le traitement reste dans l’onglet du navigateur.',
       h1: 'Comment LocalScrub reste privé',

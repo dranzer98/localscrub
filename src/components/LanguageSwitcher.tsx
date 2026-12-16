@@ -9,7 +9,7 @@ import {
 import { useI18n } from '../i18n/I18nContext'
 import { buildLocalizedPath } from '../i18n/languages'
 
-/** Compact header picker: EN ▾ — switches language without leaving the studio. */
+/** Compact header picker: EN ▾; switches language without leaving the studio. */
 export function LanguageSwitcher() {
   const { lang, path, t } = useI18n()
   const navigate = useNavigate()

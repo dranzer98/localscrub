@@ -25,7 +25,7 @@ export const PRIVACY_SECTIONS = [
   },
 ] as const
 
-/** Everyday comparison — not a legal claim about every product feature. */
+/** Everyday comparison, not a legal claim about every product feature. */
 export const COMPARISON_COLUMNS = [
   'LocalScrub',
   'Adobe Acrobat online tools',
@@ -50,20 +50,20 @@ export const COMPARISON_ROWS = [
   {
     label: 'Can you read the code?',
     values: [
-      'Yes — open source (MIT)',
-      'No — closed product',
-      'No — closed product',
-      'No — closed product',
+      'Yes: open source (MIT)',
+      'No: closed product',
+      'No: closed product',
+      'No: closed product',
     ],
   },
   {
     label: 'Bytes sent from your PDF?',
-    values: ['0 — never uploaded', 'The file is sent to process', 'The file is sent to process', 'The file is sent to process'],
+    values: ['0: never uploaded', 'The file is sent to process', 'The file is sent to process', 'The file is sent to process'],
   },
   {
     label: 'Extra browser lock-down?',
     values: [
-      'Yes — strict page rules (CSP) keep work on-device',
+      'Yes: strict page rules (CSP) keep work on-device',
       'Their own web app rules',
       'Their own web app rules',
       'Their own web app rules',

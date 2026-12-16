@@ -1,6 +1,6 @@
 /**
  * In-memory handoff between routes for Ctrl+V paste on the homepage.
- * Cleared when consumed or when the tab unloads — never persisted.
+ * Cleared when consumed or when the tab unloads; never persisted.
  */
 
 export type ImageHandoff = { kind: 'image'; file: File }

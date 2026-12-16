@@ -14,7 +14,7 @@ const dest = path.join(root, 'public', 'tesseract')
 const workerSrc = path.join(root, 'node_modules', 'tesseract.js', 'dist', 'worker.min.js')
 const coreDir = path.join(root, 'node_modules', 'tesseract.js-core')
 
-// OEM 1 (LSTM-only) — skip legacy cores to keep the static asset footprint smaller.
+// OEM 1 (LSTM-only): skip legacy cores to keep the static asset footprint smaller.
 const CORE_FILES = [
   'tesseract-core-lstm.wasm.js',
   'tesseract-core-simd-lstm.wasm.js',

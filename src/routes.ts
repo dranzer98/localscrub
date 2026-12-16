@@ -25,10 +25,10 @@ export const HOME_ROUTE: AppRoute = {
   presetId: null,
   title: 'Stop leaking private data before you hit send | LocalScrub',
   description:
-    'Pre-share privacy firewall: paste screenshots, scrub PDFs, sanitize logs for AI, and strip GPS from photos—entirely in your browser with zero uploads.',
+    'Pre-share privacy firewall: paste screenshots, scrub PDFs, sanitize logs for AI, and strip GPS from photos, entirely in your browser with zero uploads.',
   h1: 'Stop Leaking Private Data Before You Hit Send.',
   lead:
-    'Paste a screenshot, scrub a PDF, sanitize logs for AI, or strip GPS from photos—LocalScrub finds and destroys hidden metadata and personal data inside your browser before you share it.',
+    'Paste a screenshot, scrub a PDF, sanitize logs for AI, or strip GPS from photos. LocalScrub finds and destroys hidden metadata and personal data inside your browser before you share it.',
   settings: DEFAULT_SETTINGS,
 }
 
@@ -47,7 +47,7 @@ export const FAQ_ROUTE: AppRoute = {
 export const PRIVACY_ROUTE: AppRoute = {
   path: '/privacy',
   presetId: null,
-  title: 'How LocalScrub stays private — zero uploads explained',
+  title: 'How LocalScrub stays private: zero uploads explained',
   description:
     'A short printable guide: LocalScrub never uploads your PDFs, photos, or videos. Processing stays in your browser tab.',
   h1: 'How LocalScrub stays private',
@@ -65,7 +65,7 @@ export const TOOL_ROUTES: AppRoute[] = [
       'Paste a screenshot with Ctrl+V, auto-scan for secrets and PII, blur them locally, strip GPS, and copy a clean image back to your clipboard. Zero uploads.',
     h1: 'Paste a screenshot, blur secrets, and copy a clean image back.',
     lead:
-      'Take a screenshot, press Ctrl+V here, optionally auto-scan for emails, phones, SSNs, cards, and API keys, blur what matters, wipe GPS/camera tags, then download or copy the clean PNG/JPEG straight into Slack, Discord, or X—without uploading anything.',
+      'Take a screenshot, press Ctrl+V here, optionally auto-scan for emails, phones, SSNs, cards, and API keys, blur what matters, wipe GPS/camera tags, then download or copy the clean PNG/JPEG straight into Slack, Discord, or X, without uploading anything.',
     settings: DEFAULT_SETTINGS,
   },
   {
@@ -76,7 +76,7 @@ export const TOOL_ROUTES: AppRoute[] = [
       'Mask emails, phones, IPs, SSNs, cards, and API keys in logs, CSVs, or prompts before pasting into ChatGPT or Claude. Re-hydrate AI replies locally. Zero uploads.',
     h1: 'Sanitize text for AI, then restore real values locally.',
     lead:
-      'Paste logs, JSON, CSV, or an AI prompt. LocalScrub replaces emails, phones, IPs, SSNs, cards, URLs, and API keys with reversible tokens like [EMAIL_1]. Copy the sanitized text into ChatGPT or Claude, then paste the reply here to restore the originals—mapping stays in this tab only.',
+      'Paste logs, JSON, CSV, or an AI prompt. LocalScrub replaces emails, phones, IPs, SSNs, cards, URLs, and API keys with reversible tokens like [EMAIL_1]. Copy the sanitized text into ChatGPT or Claude, then paste the reply here to restore the originals; mapping stays in this tab only.',
     settings: DEFAULT_SETTINGS,
   },
   {
@@ -87,7 +87,7 @@ export const TOOL_ROUTES: AppRoute[] = [
       'Remove utm_*, fbclid, gclid, igshid, and other trackers from URLs. Clean Amazon, YouTube, Reddit, TikTok, and X share links. Paste a whole paragraph to scrub every link. Zero uploads.',
     h1: 'Strip tracking tags and clean share links offline.',
     lead:
-      'Paste one URL or a whole message. LocalScrub removes campaign and click IDs (utm_*, fbclid, gclid, igshid, si, and more) and collapses messy Amazon/YouTube/Reddit/TikTok/X share URLs to clean canonical links—entirely in this tab.',
+      'Paste one URL or a whole message. LocalScrub removes campaign and click IDs (utm_*, fbclid, gclid, igshid, si, and more) and collapses messy Amazon/YouTube/Reddit/TikTok/X share URLs to clean canonical links, entirely in this tab.',
     settings: DEFAULT_SETTINGS,
   },
   {
@@ -98,7 +98,7 @@ export const TOOL_ROUTES: AppRoute[] = [
       'Generate direct static QR codes for URLs, text, or Wi-Fi networks in your browser. No tracking redirects, never expires, never phones home. Download PNG or SVG.',
     h1: 'Make a static QR code that never phones home.',
     lead:
-      'Create a direct QR for a URL, note, or Wi-Fi network (SSID + password). The code is generated in this tab only—no tracking redirects, no expiry service, and no account. Download PNG or SVG.',
+      'Create a direct QR for a URL, note, or Wi-Fi network (SSID + password). The code is generated in this tab only: no tracking redirects, no expiry service, and no account. Download PNG or SVG.',
     settings: DEFAULT_SETTINGS,
   },
   {
@@ -109,7 +109,7 @@ export const TOOL_ROUTES: AppRoute[] = [
       'Strip ID3/metadata from m4a, mp3, wav, or ogg, trim silence, normalize volume, and export compact MP3 for email or Discord. Runs locally with ffmpeg.wasm. Zero uploads.',
     h1: 'Scrub voice notes: strip tags, trim silence, export MP3.',
     lead:
-      'Drop an .m4a, .mp3, .wav, or .ogg. LocalScrub clears hidden metadata, optionally trims leading/trailing silence, normalizes loudness, and downloads a compact MP3—using the same local ffmpeg.wasm engine as the video tool. Your audio never uploads.',
+      'Drop an .m4a, .mp3, .wav, or .ogg. LocalScrub clears hidden metadata, optionally trims leading/trailing silence, normalizes loudness, and downloads a compact MP3, using the same local ffmpeg.wasm engine as the video tool. Your audio never uploads.',
     settings: DEFAULT_SETTINGS,
   },
   {

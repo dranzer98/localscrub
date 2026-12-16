@@ -19,7 +19,7 @@ export default {
 
     if (isHashedOrStaticAsset) {
       const type = response.headers.get('content-type') || ''
-      // SPA mode serves index.html for unknown paths — reject that for assets.
+      // SPA mode serves index.html for unknown paths; reject that for assets.
       if (response.ok && type.includes('text/html')) {
         return new Response('Not found', {
           status: 404,

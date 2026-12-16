@@ -43,7 +43,7 @@ const overlay = {
       {
         "to": "/pdf",
         "title": "Canal de privacidad PDF",
-        "body": "Tachado destructivo, metadatos, foto a PDF y compresión para portales—sin subir.",
+        "body": "Tachado destructivo, metadatos, foto a PDF y compresión para portales, sin subir.",
         "cta": "Abrir estudio PDF"
       },
       {
@@ -115,17 +115,17 @@ const overlay = {
     "crumb": "Texto e IA",
     "reset": "Reiniciar sesión",
     "openFile": "Abrir .txt / .log / .csv",
-    "step1": "Paso 1 — Sanear antes de enviar",
+    "step1": "Paso 1: Sanear antes de enviar",
     "copySanitized": "Copiar texto saneado",
-    "step2": "Paso 2 — Restaurar la respuesta de la IA",
+    "step2": "Paso 2: Restaurar la respuesta de la IA",
     "copyRestored": "Copiar texto restaurado"
   },
   "routes": {
     "home": {
       "title": "Deja de filtrar datos privados antes de pulsar enviar | LocalScrub",
-      "description": "Cortafuegos de privacidad: pega capturas, limpia PDFs, sanea logs para la IA y quita GPS de fotos—todo en el navegador, sin subidas.",
+      "description": "Cortafuegos de privacidad: pega capturas, limpia PDFs, sanea logs para la IA y quita GPS de fotos, todo en el navegador, sin subidas.",
       "h1": "Deja de filtrar datos privados antes de pulsar enviar.",
-      "lead": "Pega una captura, limpia un PDF, sanea logs para la IA o quita el GPS de fotos—LocalScrub encuentra y elimina metadatos y datos personales en tu navegador antes de compartirlos."
+      "lead": "Pega una captura, limpia un PDF, sanea logs para la IA o quita el GPS de fotos. LocalScrub encuentra y elimina metadatos y datos personales en tu navegador antes de compartirlos."
     },
     "scrubText": {
       "title": "Sanea logs y prompts de IA sin conexión | LocalScrub",
@@ -137,19 +137,19 @@ const overlay = {
       "title": "Protector de capturas del portapapeles sin conexión | LocalScrub",
       "description": "Pega una captura con Ctrl+V, escanea secretos y PII, difumínalos en local, quita el GPS y copia una imagen limpia. Sin subidas.",
       "h1": "Pega una captura, difumina secretos y copia una imagen limpia.",
-      "lead": "Haz una captura, pulsa Ctrl+V, escanea correos, teléfonos y claves API, difumina lo necesario, limpia GPS y copia la imagen limpia a Slack, Discord o X—sin subir nada."
+      "lead": "Haz una captura, pulsa Ctrl+V, escanea correos, teléfonos y claves API, difumina lo necesario, limpia GPS y copia la imagen limpia a Slack, Discord o X, sin subir nada."
     },
     "scrubLink": {
       "title": "Quita etiquetas de rastreo de enlaces sin conexión | LocalScrub",
       "description": "Elimina utm_*, fbclid, gclid, igshid y limpia enlaces de Amazon, YouTube, Reddit, TikTok y X. Pega un párrafo entero. Sin subidas.",
       "h1": "Quita etiquetas de rastreo y limpia enlaces compartidos sin conexión.",
-      "lead": "Pega una URL o un mensaje completo. LocalScrub elimina IDs de campaña y de clic y reduce enlaces compartidos a canónicos limpios—solo en esta pestaña."
+      "lead": "Pega una URL o un mensaje completo. LocalScrub elimina IDs de campaña y de clic y reduce enlaces compartidos a canónicos limpios, solo en esta pestaña."
     },
     "qrCode": {
       "title": "Generador de QR estáticos sin conexión | LocalScrub",
       "description": "Genera QR directos de URL, texto o Wi‑Fi en el navegador. Sin redirecciones de seguimiento ni caducidad. PNG o SVG.",
       "h1": "Crea un QR estático que nunca llama a casa.",
-      "lead": "Crea un QR directo para URL, nota o Wi‑Fi. Se genera solo en esta pestaña—sin acortadores ni analytics. Descarga PNG o SVG."
+      "lead": "Crea un QR directo para URL, nota o Wi‑Fi. Se genera solo en esta pestaña: sin acortadores ni analytics. Descarga PNG o SVG."
     },
     "scrubAudio": {
       "title": "Limpia notas de voz sin conexión | LocalScrub",

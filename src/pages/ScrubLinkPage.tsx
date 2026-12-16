@@ -141,7 +141,7 @@ export default function ScrubLinkPage() {
                   className="rounded-xl border border-amber-100 bg-white px-3 py-2 text-sm text-slate-800"
                 >
                   <span className="font-mono font-semibold text-amber-900">{tag.name}</span>
-                  <span className="text-slate-500"> — {tag.reason}</span>
+                  <span className="text-slate-500">: {tag.reason}</span>
                   {tag.value && (
                     <span className="mt-0.5 block truncate font-mono text-xs text-slate-400" title={tag.value}>
                       {tag.value}
