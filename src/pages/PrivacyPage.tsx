@@ -1,4 +1,3 @@
-import { ComparisonTable } from '../components/ComparisonTable'
 import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
 import { PRIVACY_SECTIONS } from '../content/privacyCopy'
@@ -62,10 +61,6 @@ export default function PrivacyPage() {
             </li>
           ))}
         </ol>
-
-        <div className="print:break-inside-avoid">
-          <ComparisonTable />
-        </div>
 
         <p className="mt-10 text-sm text-slate-500 print:hidden">
           {t.privacyPage.moreFaq}{' '}
