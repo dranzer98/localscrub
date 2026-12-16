@@ -4,6 +4,10 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import './index.css'
 import App from './App.tsx'
 
+// Drop <noscript> from the live DOM once JS runs so crawlers/screen readers
+// do not treat that fallback copy as a second footer under the app.
+document.querySelectorAll('noscript').forEach((node) => node.remove())
+
 const HomePage = lazy(() => import('./pages/HomePage.tsx'))
 const FaqPage = lazy(() => import('./pages/FaqPage.tsx'))
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage.tsx'))
