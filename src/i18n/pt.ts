@@ -19,7 +19,7 @@ const pt = {
     long: '0 bytes enviados, 100% pronto offline',
     title: 'Cada arquivo é processado nesta aba do navegador. Nada é enviado a um servidor.',
   },
-  tagline: 'Ferramentas de privacidade sem upload',
+  tagline: 'Ferramentas de privacidade offline gratuitas',
   footer: {
     privacy: 'Como a privacidade funciona',
     faq: 'Perguntas frequentes',
@@ -251,11 +251,12 @@ const pt = {
   ],
   routes: {
     home: {
-      title: 'Redija extratos bancários e limpe fotos no seu navegador | LocalScrub',
+      title: 'LocalScrub | Ferramentas grátis de privacidade PDF, imagem, vídeo e texto offline',
       description:
-        'Tape PDFs, remova GPS das fotos, recorte para tamanhos de passaporte e reduza vídeo localmente. Ferramentas grátis no navegador com zero uploads.',
-      h1: 'Ferramentas de privacidade que nunca enviam seus arquivos.',
-      lead: 'O LocalScrub redige PDFs, remove GPS das fotos e comprime vídeo inteiramente no seu navegador. Feche a aba e nada permanece em um servidor, porque nada foi enviado.',
+        "Redija PDFs, desfoque capturas, remova a localização de fotos, limpe links de rastreio e reduza vídeos no seu dispositivo. Sem cadastro, sem marcas d'água e zero arquivos enviados.",
+      h1: 'Ferramentas de arquivos privadas que nunca saem do seu navegador.',
+      lead:
+        "Redija PDFs, desfoque capturas, remova a localização de fotos, limpe links de rastreio e reduza vídeos no seu dispositivo. Sem cadastro, sem marcas d'água e zero arquivos enviados.",
     },
     faq: {
       title: 'Como redigir um PDF offline? Perguntas do LocalScrub',

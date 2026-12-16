@@ -10,9 +10,9 @@ const overlay = {
     "audio": "Audio",
     "qr": "QR"
   },
-  "tagline": "Pare-feu de confidentialité avant envoi",
+  "tagline": "Outils de confidentialité hors ligne gratuits",
   "home": {
-    "firewallLabel": "Pare-feu de confidentialité avant partage",
+    "firewallLabel": "Outils de fichiers privés dans votre navigateur",
     "scrubPhoto": "Protéger une capture",
     "scrubText": "Assainir le texte pour l’IA",
     "pasteHint": "Astuce : Ctrl+V une capture ici pour ouvrir le garde, ou collez du texte à assainir avant l’IA.",
@@ -122,10 +122,10 @@ const overlay = {
   },
   "routes": {
     "home": {
-      "title": "Arrêtez de fuiter des données privées avant d’envoyer | LocalScrub",
-      "description": "Pare-feu de confidentialité : collez des captures, nettoyez des PDF, assainissez des logs pour l’IA et retirez le GPS des photos, dans le navigateur, sans envoi.",
-      "h1": "Arrêtez de fuiter des données privées avant d’envoyer.",
-      "lead": "Collez une capture, nettoyez un PDF, assainissez des logs pour l’IA ou retirez le GPS des photos. LocalScrub trouve et détruit métadonnées et données personnelles dans votre navigateur avant le partage."
+      "title": "LocalScrub | Outils gratuits hors ligne de confidentialité PDF, image, vidéo et texte",
+      "description": "Biffez des PDF, floutez des captures, retirez la localisation des photos, nettoyez les liens de suivi et réduisez des vidéos sur votre appareil. Sans inscription, sans filigrane, et aucun fichier envoyé.",
+      "h1": "Des outils de fichiers privés qui ne quittent jamais votre navigateur.",
+      "lead": "Biffez des PDF, floutez des captures, retirez la localisation des photos, nettoyez les liens de suivi et réduisez des vidéos sur votre appareil. Sans inscription, sans filigrane, et aucun fichier envoyé."
     },
     "scrubText": {
       "title": "Assainissez logs et prompts IA hors ligne | LocalScrub",

@@ -13,7 +13,7 @@ import ptOverlay from './overlays/pt'
 import frOverlay from './overlays/fr'
 import deOverlay from './overlays/de'
 
-/** Catalog + pre-share overlays; English fills any gaps. */
+/** Catalog + locale overlays; English fills any gaps. */
 export const TRANSLATIONS: Record<Lang, Messages> = {
   en,
   es: deepMerge(deepMerge(en, es), esOverlay),

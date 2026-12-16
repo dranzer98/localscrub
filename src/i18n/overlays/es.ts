@@ -10,9 +10,9 @@ const overlay = {
     "audio": "Audio",
     "qr": "QR"
   },
-  "tagline": "Cortafuegos de privacidad antes de compartir",
+  "tagline": "Herramientas de privacidad gratis sin conexión",
   "home": {
-    "firewallLabel": "Cortafuegos de privacidad previo al envío",
+    "firewallLabel": "Herramientas de archivos privadas en tu navegador",
     "scrubPhoto": "Proteger una captura",
     "scrubText": "Sanear texto para la IA",
     "pasteHint": "Consejo: Ctrl+V una captura aquí para abrir el protector, o pega texto para sanearlo antes de la IA.",
@@ -122,10 +122,10 @@ const overlay = {
   },
   "routes": {
     "home": {
-      "title": "Deja de filtrar datos privados antes de pulsar enviar | LocalScrub",
-      "description": "Cortafuegos de privacidad: pega capturas, limpia PDFs, sanea logs para la IA y quita GPS de fotos, todo en el navegador, sin subidas.",
-      "h1": "Deja de filtrar datos privados antes de pulsar enviar.",
-      "lead": "Pega una captura, limpia un PDF, sanea logs para la IA o quita el GPS de fotos. LocalScrub encuentra y elimina metadatos y datos personales en tu navegador antes de compartirlos."
+      "title": "LocalScrub | Herramientas gratis de privacidad PDF, imagen, vídeo y texto sin conexión",
+      "description": "Tacha PDFs, difumina capturas, quita la ubicación de fotos, limpia enlaces de rastreo y reduce vídeos en tu dispositivo. Sin registros, sin marcas de agua y cero archivos subidos.",
+      "h1": "Herramientas de archivos privadas que nunca salen de tu navegador.",
+      "lead": "Tacha PDFs, difumina capturas, quita la ubicación de fotos, limpia enlaces de rastreo y reduce vídeos en tu dispositivo. Sin registros, sin marcas de agua y cero archivos subidos."
     },
     "scrubText": {
       "title": "Sanea logs y prompts de IA sin conexión | LocalScrub",

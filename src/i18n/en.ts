@@ -21,14 +21,14 @@ const en: Messages = {
     long: '0 Bytes Uploaded, 100% Offline Ready',
     title: 'Every file is processed in this browser tab. Nothing is sent to a server.',
   },
-  tagline: 'Pre-share privacy firewall',
+  tagline: 'Free offline privacy tools',
   footer: {
     privacy: 'How privacy works',
     faq: 'FAQ',
     languages: 'Languages',
   },
   home: {
-    firewallLabel: 'Pre-Share Privacy Firewall',
+    firewallLabel: 'Private file tools in your browser',
     scrubPdf: 'Scrub a PDF',
     scrubPhoto: 'Guard a screenshot',
     scrubText: 'Sanitize text for AI',
@@ -39,7 +39,7 @@ const en: Messages = {
     pasteTextCta: 'Sanitize this text',
     pasteDismiss: 'Dismiss',
     goalsHeading: 'What do you need to do?',
-    goalsLead: 'Pick the job. LocalScrub opens the right pre-share tool with settings already aimed at that task.',
+    goalsLead: 'Pick the job. LocalScrub opens the right tool with settings already aimed at that task.',
     toolsHeading: 'Every everyday format, scrubbed before you share',
     toolsLead:
       'Same privacy promise on every route: files, links, and prompts stay in tab memory, with no account and no upload API.',
@@ -452,12 +452,12 @@ const en: Messages = {
   ],
   routes: {
     home: {
-      title: 'Stop leaking private data before you hit send | LocalScrub',
+      title: 'LocalScrub | Free Offline PDF, Image, Video & Text Privacy Tools',
       description:
-        'Pre-share privacy firewall: paste screenshots, scrub PDFs, sanitize logs for AI, and strip GPS from photos, entirely in your browser with zero uploads.',
-      h1: 'Stop Leaking Private Data Before You Hit Send.',
+        'Redact PDFs, blur screenshots, strip photo locations, clean tracking links, and shrink videos right on your device. No sign-ups, no watermarks, and zero files uploaded.',
+      h1: 'Private File Tools That Never Leave Your Browser.',
       lead:
-        'Paste a screenshot, scrub a PDF, sanitize logs for AI, or strip GPS from photos. LocalScrub finds and destroys hidden metadata and personal data inside your browser before you share it.',
+        'Redact PDFs, blur screenshots, strip photo locations, clean tracking links, and shrink videos right on your device. No sign-ups, no watermarks, and zero files uploaded.',
     },
     faq: {
       title: 'How do I redact a PDF offline? LocalScrub FAQ',

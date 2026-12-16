@@ -19,7 +19,7 @@ const es = {
     long: '0 bytes subidos, 100 % listo sin conexión',
     title: 'Cada archivo se procesa en esta pestaña del navegador. Nada se envía a un servidor.',
   },
-  tagline: 'Herramientas de privacidad sin subidas',
+  tagline: 'Herramientas de privacidad gratis sin conexión',
   footer: {
     privacy: 'Cómo funciona la privacidad',
     faq: 'Preguntas frecuentes',
@@ -251,11 +251,12 @@ const es = {
   ],
   routes: {
     home: {
-      title: 'Tacha extractos bancarios y limpia fotos en tu navegador | LocalScrub',
+      title: 'LocalScrub | Herramientas gratis de privacidad PDF, imagen, vídeo y texto sin conexión',
       description:
-        'Tacha PDFs, quita el GPS de las fotos, recorta a tamaños de pasaporte y reduce vídeo en local. Herramientas gratuitas en el navegador sin subidas.',
-      h1: 'Herramientas de privacidad que nunca suben tus archivos.',
-      lead: 'LocalScrub tacha PDFs, quita el GPS de las fotos y comprime vídeo enteramente en tu navegador. Cierra la pestaña y no queda nada en un servidor, porque no se envió nada.',
+        'Tacha PDFs, difumina capturas, quita la ubicación de fotos, limpia enlaces de rastreo y reduce vídeos en tu dispositivo. Sin registros, sin marcas de agua y cero archivos subidos.',
+      h1: 'Herramientas de archivos privadas que nunca salen de tu navegador.',
+      lead:
+        'Tacha PDFs, difumina capturas, quita la ubicación de fotos, limpia enlaces de rastreo y reduce vídeos en tu dispositivo. Sin registros, sin marcas de agua y cero archivos subidos.',
     },
     faq: {
       title: '¿Cómo tacho un PDF sin conexión? Preguntas de LocalScrub',
