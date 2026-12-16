@@ -10,9 +10,9 @@ const overlay = {
     "audio": "Audio",
     "qr": "QR"
   },
-  "tagline": "Datenschutz-Firewall vor dem Teilen",
+  "tagline": "Kostenlose Offline-Datenschutz-Tools",
   "home": {
-    "firewallLabel": "Pre-Share-Datenschutz-Firewall",
+    "firewallLabel": "Private Datei-Tools im Browser",
     "scrubPhoto": "Screenshot absichern",
     "scrubText": "Text für KI bereinigen",
     "pasteHint": "Tipp: Hier Ctrl+V für einen Screenshot, oder Text einfügen und vor der KI bereinigen.",
@@ -122,10 +122,10 @@ const overlay = {
   },
   "routes": {
     "home": {
-      "title": "Hören Sie auf, private Daten zu leaken, bevor Sie senden | LocalScrub",
-      "description": "Pre-Share-Datenschutz-Firewall: Screenshots einfügen, PDFs bereinigen, Logs für KI sanitieren, GPS aus Fotos entfernen, im Browser, ohne Upload.",
-      "h1": "Hören Sie auf, private Daten zu leaken, bevor Sie senden.",
-      "lead": "Fügen Sie einen Screenshot ein, bereinigen Sie ein PDF, sanitieren Sie Logs für KI oder entfernen Sie GPS aus Fotos. LocalScrub findet und zerstört Metadaten und personenbezogene Daten in Ihrem Browser vor dem Teilen."
+      "title": "LocalScrub | Kostenlose Offline-Datenschutz-Tools für PDF, Bild, Video und Text",
+      "description": "Schwärzen Sie PDFs, machen Sie Screenshots unscharf, entfernen Sie Foto-Standorte, bereinigen Sie Tracking-Links und verkleinern Sie Videos direkt auf Ihrem Gerät. Keine Anmeldung, keine Wasserzeichen und null Uploads.",
+      "h1": "Private Datei-Tools, die Ihren Browser nie verlassen.",
+      "lead": "Schwärzen Sie PDFs, machen Sie Screenshots unscharf, entfernen Sie Foto-Standorte, bereinigen Sie Tracking-Links und verkleinern Sie Videos direkt auf Ihrem Gerät. Keine Anmeldung, keine Wasserzeichen und null Uploads."
     },
     "scrubText": {
       "title": "Logs und KI-Prompts offline bereinigen | LocalScrub",

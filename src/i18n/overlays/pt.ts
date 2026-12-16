@@ -10,9 +10,9 @@ const overlay = {
     "audio": "Áudio",
     "qr": "QR"
   },
-  "tagline": "Firewall de privacidade antes de partilhar",
+  "tagline": "Ferramentas de privacidade offline gratuitas",
   "home": {
-    "firewallLabel": "Firewall de privacidade pré-partilha",
+    "firewallLabel": "Ferramentas de arquivos privadas no navegador",
     "scrubPhoto": "Proteger uma captura",
     "scrubText": "Sanitizar texto para IA",
     "pasteHint": "Dica: Ctrl+V uma captura aqui para abrir o protetor, ou cole texto para sanitizar antes da IA.",
@@ -122,10 +122,10 @@ const overlay = {
   },
   "routes": {
     "home": {
-      "title": "Pare de vazar dados privados antes de enviar | LocalScrub",
-      "description": "Firewall de privacidade: cole capturas, limpe PDFs, sanitize logs para IA e remova GPS de fotos, no navegador, sem uploads.",
-      "h1": "Pare de vazar dados privados antes de enviar.",
-      "lead": "Cole uma captura, limpe um PDF, sanitize logs para IA ou remova GPS de fotos. O LocalScrub encontra e destrói metadados e dados pessoais no seu navegador antes de partilhar."
+      "title": "LocalScrub | Ferramentas grátis de privacidade PDF, imagem, vídeo e texto offline",
+      "description": "Redija PDFs, desfoque capturas, remova a localização de fotos, limpe links de rastreio e reduza vídeos no seu dispositivo. Sem cadastro, sem marcas d'água e zero arquivos enviados.",
+      "h1": "Ferramentas de arquivos privadas que nunca saem do seu navegador.",
+      "lead": "Redija PDFs, desfoque capturas, remova a localização de fotos, limpe links de rastreio e reduza vídeos no seu dispositivo. Sem cadastro, sem marcas d'água e zero arquivos enviados."
     },
     "scrubText": {
       "title": "Sanitize logs e prompts de IA offline | LocalScrub",

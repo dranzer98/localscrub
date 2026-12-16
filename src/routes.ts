@@ -23,12 +23,12 @@ const byId = (id: string) => {
 export const HOME_ROUTE: AppRoute = {
   path: '/',
   presetId: null,
-  title: 'Stop leaking private data before you hit send | LocalScrub',
+  title: 'LocalScrub | Free Offline PDF, Image, Video & Text Privacy Tools',
   description:
-    'Pre-share privacy firewall: paste screenshots, scrub PDFs, sanitize logs for AI, and strip GPS from photos, entirely in your browser with zero uploads.',
-  h1: 'Stop Leaking Private Data Before You Hit Send.',
+    'Redact PDFs, blur screenshots, strip photo locations, clean tracking links, and shrink videos right on your device. No sign-ups, no watermarks, and zero files uploaded.',
+  h1: 'Private File Tools That Never Leave Your Browser.',
   lead:
-    'Paste a screenshot, scrub a PDF, sanitize logs for AI, or strip GPS from photos. LocalScrub finds and destroys hidden metadata and personal data inside your browser before you share it.',
+    'Redact PDFs, blur screenshots, strip photo locations, clean tracking links, and shrink videos right on your device. No sign-ups, no watermarks, and zero files uploaded.',
   settings: DEFAULT_SETTINGS,
 }
 

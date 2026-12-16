@@ -1,6 +1,6 @@
 # LocalScrub
 
-**[localscrub.app](https://localscrub.app)**: a **pre-share privacy firewall**: stop leaking private data before you hit send.
+**[localscrub.app](https://localscrub.app)**: free offline PDF, image, video, and text privacy tools that never leave your browser.
 
 Paste a screenshot, scrub a PDF, sanitize logs for AI, or strip GPS from photos. LocalScrub finds and destroys
 hidden metadata and personal data **inside your browser** before you share it. There is no backend and no analytics:
@@ -82,7 +82,7 @@ Copy lives in `src/i18n/`. `DocumentMeta` sets `html[lang]`, canonical URLs, and
 
 | Path | Intent |
 | --- | --- |
-| `/` | Pre-share privacy firewall home |
+| `/` | Private file tools home |
 | `/scrub-image` | Clipboard screenshot & photo leak guard |
 | `/scrub-text` | Reversible text / AI prompt sanitizer |
 | `/scrub-link` | Tracking-parameter & share-link stripper |

@@ -19,7 +19,7 @@ const de = {
     long: '0 Bytes hochgeladen, 100 % offline bereit',
     title: 'Jede Datei wird in diesem Browser-Tab verarbeitet. Nichts wird an einen Server gesendet.',
   },
-  tagline: 'Datenschutz-Tools ohne Upload',
+  tagline: 'Kostenlose Offline-Datenschutz-Tools',
   footer: {
     privacy: 'So funktioniert der Datenschutz',
     faq: 'FAQ',
@@ -251,11 +251,12 @@ const de = {
   ],
   routes: {
     home: {
-      title: 'Kontoauszüge schwärzen & Fotos im Browser bereinigen | LocalScrub',
+      title: 'LocalScrub | Kostenlose Offline-Datenschutz-Tools für PDF, Bild, Video und Text',
       description:
-        'PDF schwärzen, Foto-GPS entfernen, Passformate zuschneiden und Video lokal verkleinern. Kostenlose Browser-Tools ohne Upload.',
-      h1: 'Datenschutz-Tools, die Ihre Dateien nie hochladen.',
-      lead: 'LocalScrub schwärzt PDFs, entfernt Foto-GPS und komprimiert Video vollständig in Ihrem Browser. Schließen Sie den Tab – auf einem Server bleibt nichts, weil nichts gesendet wurde.',
+        'Schwärzen Sie PDFs, machen Sie Screenshots unscharf, entfernen Sie Foto-Standorte, bereinigen Sie Tracking-Links und verkleinern Sie Videos direkt auf Ihrem Gerät. Keine Anmeldung, keine Wasserzeichen und null Uploads.',
+      h1: 'Private Datei-Tools, die Ihren Browser nie verlassen.',
+      lead:
+        'Schwärzen Sie PDFs, machen Sie Screenshots unscharf, entfernen Sie Foto-Standorte, bereinigen Sie Tracking-Links und verkleinern Sie Videos direkt auf Ihrem Gerät. Keine Anmeldung, keine Wasserzeichen und null Uploads.',
     },
     faq: {
       title: 'Wie schwärze ich ein PDF offline? LocalScrub-FAQ',

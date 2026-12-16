@@ -19,7 +19,7 @@ const fr = {
     long: '0 octet envoyé, 100 % prêt hors ligne',
     title: 'Chaque fichier est traité dans cet onglet du navigateur. Rien n’est envoyé à un serveur.',
   },
-  tagline: 'Outils de confidentialité sans envoi',
+  tagline: 'Outils de confidentialité hors ligne gratuits',
   footer: {
     privacy: 'Comment fonctionne la confidentialité',
     faq: 'FAQ',
@@ -251,11 +251,12 @@ const fr = {
   ],
   routes: {
     home: {
-      title: 'Masquez des relevés bancaires et nettoyez des photos dans votre navigateur | LocalScrub',
+      title: 'LocalScrub | Outils gratuits hors ligne de confidentialité PDF, image, vidéo et texte',
       description:
-        'Masquez des PDF, retirez le GPS des photos, recadrez aux formats passeport et réduisez la vidéo en local. Outils gratuits dans le navigateur sans envoi.',
-      h1: 'Des outils de confidentialité qui n’envoient jamais vos fichiers.',
-      lead: 'LocalScrub masque des PDF, retire le GPS des photos et compresse la vidéo entièrement dans votre navigateur. Fermez l’onglet : rien ne reste sur un serveur, car rien n’a été envoyé.',
+        'Biffez des PDF, floutez des captures, retirez la localisation des photos, nettoyez les liens de suivi et réduisez des vidéos sur votre appareil. Sans inscription, sans filigrane, et aucun fichier envoyé.',
+      h1: 'Des outils de fichiers privés qui ne quittent jamais votre navigateur.',
+      lead:
+        'Biffez des PDF, floutez des captures, retirez la localisation des photos, nettoyez les liens de suivi et réduisez des vidéos sur votre appareil. Sans inscription, sans filigrane, et aucun fichier envoyé.',
     },
     faq: {
       title: 'Comment masquer un PDF hors ligne ? FAQ LocalScrub',

@@ -1,4 +1,4 @@
-/** Goal-first cards for the marketing home (job language, not tool language). */
+/** Goal-first cards for the marketing home (plain everyday job language). */
 export const GOALS = [
   {
     to: '/apartment-application-packet',
