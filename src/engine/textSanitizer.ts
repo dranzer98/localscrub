@@ -1,6 +1,6 @@
 /**
  * Deterministic, reversible PII / secret masking for logs, CSVs, and AI prompts.
- * Pure client-side — mapping tables live only in caller memory.
+ * Pure client-side; mapping tables live only in caller memory.
  */
 
 export type SecretKind =

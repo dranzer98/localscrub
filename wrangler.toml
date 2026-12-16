@@ -1,7 +1,7 @@
 # Static site on Cloudflare Workers (assets). Dashboard settings:
 #   Build command:  npm run build
 #   Deploy command: npx wrangler deploy
-# Do not clear the deploy command — Cloudflare's form often returns
+# Do not clear the deploy command: Cloudflare's form often returns
 # "Invalid request body" when that field is emptied.
 name = "localscrub"
 main = "worker.js"

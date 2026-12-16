@@ -126,8 +126,8 @@ const pt = {
     stillOnDevice: 'Ainda no seu dispositivo',
     stepOf: 'passo {current} de {total}',
     safeClose: 'Concluído neste dispositivo. Pode fechar esta aba com segurança.',
-    willUploadYes: 'Vai caber no upload? Sim para um teto de {limit} — o arquivo tem {size}.',
-    willUploadNo: 'Vai caber no upload? Provavelmente não — {size} está acima de {limit}.',
+    willUploadYes: 'Vai caber no upload? Sim para um teto de {limit}; o arquivo tem {size}.',
+    willUploadNo: 'Vai caber no upload? Provavelmente não; {size} está acima de {limit}.',
     pngZip: 'ZIP PNG',
     jpegZip: 'ZIP JPEG',
     imageZipHint:
@@ -265,7 +265,7 @@ const pt = {
       lead: 'Como o LocalScrub mantém os arquivos no seu dispositivo, como funcionam a redação e a compressão, e o que as ferramentas de imagem e vídeo podem fazer.',
     },
     privacy: {
-      title: 'Como o LocalScrub protege a privacidade — zero uploads explicado',
+      title: 'Como o LocalScrub protege a privacidade: zero uploads explicado',
       description:
         'Um guia curto e imprimível: o LocalScrub nunca envia seus PDFs, fotos ou vídeos. O processamento fica na aba do navegador.',
       h1: 'Como o LocalScrub protege a privacidade',

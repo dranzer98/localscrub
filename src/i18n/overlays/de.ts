@@ -43,7 +43,7 @@ const overlay = {
       {
         "to": "/pdf",
         "title": "PDF-Datenschutz-Pipeline",
-        "body": "Schwärzung, Metadaten-Wipe, Foto-zu-PDF—ohne Upload.",
+        "body": "Schwärzung, Metadaten-Wipe, Foto-zu-PDF, ohne Upload.",
         "cta": "PDF-Studio öffnen"
       },
       {
@@ -115,17 +115,17 @@ const overlay = {
     "crumb": "Text & KI",
     "reset": "Sitzung zurücksetzen",
     "openFile": ".txt / .log / .csv öffnen",
-    "step1": "Schritt 1 — Vor dem Senden bereinigen",
+    "step1": "Schritt 1: Vor dem Senden bereinigen",
     "copySanitized": "Bereinigten Text kopieren",
-    "step2": "Schritt 2 — KI-Antwort wiederherstellen",
+    "step2": "Schritt 2: KI-Antwort wiederherstellen",
     "copyRestored": "Wiederhergestellten Text kopieren"
   },
   "routes": {
     "home": {
       "title": "Hören Sie auf, private Daten zu leaken, bevor Sie senden | LocalScrub",
-      "description": "Pre-Share-Datenschutz-Firewall: Screenshots einfügen, PDFs bereinigen, Logs für KI sanitieren, GPS aus Fotos entfernen—im Browser, ohne Upload.",
+      "description": "Pre-Share-Datenschutz-Firewall: Screenshots einfügen, PDFs bereinigen, Logs für KI sanitieren, GPS aus Fotos entfernen, im Browser, ohne Upload.",
       "h1": "Hören Sie auf, private Daten zu leaken, bevor Sie senden.",
-      "lead": "Fügen Sie einen Screenshot ein, bereinigen Sie ein PDF, sanitieren Sie Logs für KI oder entfernen Sie GPS aus Fotos—LocalScrub findet und zerstört Metadaten und personenbezogene Daten in Ihrem Browser vor dem Teilen."
+      "lead": "Fügen Sie einen Screenshot ein, bereinigen Sie ein PDF, sanitieren Sie Logs für KI oder entfernen Sie GPS aus Fotos. LocalScrub findet und zerstört Metadaten und personenbezogene Daten in Ihrem Browser vor dem Teilen."
     },
     "scrubText": {
       "title": "Logs und KI-Prompts offline bereinigen | LocalScrub",
@@ -137,19 +137,19 @@ const overlay = {
       "title": "Zwischenablage-Screenshot-Leak-Guard offline | LocalScrub",
       "description": "Screenshot mit Ctrl+V einfügen, Geheimnisse und PII scannen, lokal unscharf machen, GPS entfernen und sauberes Bild kopieren. Keine Uploads.",
       "h1": "Screenshot einfügen, Geheimnisse unscharf machen, sauberes Bild kopieren.",
-      "lead": "Screenshot erstellen, Ctrl+V, E-Mails/Telefone/API-Schlüssel scannen, unscharf machen, GPS wischen, dann sauberes Bild in Slack, Discord oder X einfügen—ohne Upload."
+      "lead": "Screenshot erstellen, Ctrl+V, E-Mails/Telefone/API-Schlüssel scannen, unscharf machen, GPS wischen, dann sauberes Bild in Slack, Discord oder X einfügen, ohne Upload."
     },
     "scrubLink": {
       "title": "Tracking-Tags aus Links offline entfernen | LocalScrub",
       "description": "Entfernen Sie utm_*, fbclid, gclid, igshid. Bereinigen Sie Amazon/YouTube/Reddit/TikTok/X. Ganzen Absatz einfügen. Keine Uploads.",
       "h1": "Tracking-Tags entfernen und Share-Links offline bereinigen.",
-      "lead": "URL oder ganze Nachricht einfügen. LocalScrub entfernt Kampagnen-/Klick-IDs und verkürzt Share-URLs zu sauberen kanonischen Links—nur in diesem Tab."
+      "lead": "URL oder ganze Nachricht einfügen. LocalScrub entfernt Kampagnen-/Klick-IDs und verkürzt Share-URLs zu sauberen kanonischen Links, nur in diesem Tab."
     },
     "qrCode": {
       "title": "Offline-Generator für statische QR-Codes | LocalScrub",
       "description": "Direkte URL-/Text-/Wi‑Fi-QR im Browser. Keine Tracking-Redirects, kein Ablauf. PNG oder SVG.",
       "h1": "Statischen QR erzeugen, der nie nach Hause telefoniert.",
-      "lead": "Direkten QR für URL, Notiz oder Wi‑Fi. Nur in diesem Tab—kein Short-Link-Dienst. PNG oder SVG herunterladen."
+      "lead": "Direkten QR für URL, Notiz oder Wi‑Fi. Nur in diesem Tab: kein Short-Link-Dienst. PNG oder SVG herunterladen."
     },
     "scrubAudio": {
       "title": "Sprachnotizen offline bereinigen | LocalScrub",

@@ -43,7 +43,7 @@ const overlay = {
       {
         "to": "/pdf",
         "title": "Pipeline de privacidade PDF",
-        "body": "Redação, metadados, foto para PDF e compressão—sem upload.",
+        "body": "Redação, metadados, foto para PDF e compressão, sem upload.",
         "cta": "Abrir estúdio PDF"
       },
       {
@@ -115,17 +115,17 @@ const overlay = {
     "crumb": "Texto e IA",
     "reset": "Repor sessão",
     "openFile": "Abrir .txt / .log / .csv",
-    "step1": "Passo 1 — Sanitizar antes de enviar",
+    "step1": "Passo 1: Sanitizar antes de enviar",
     "copySanitized": "Copiar texto sanitizado",
-    "step2": "Passo 2 — Re-hidratar a resposta da IA",
+    "step2": "Passo 2: Re-hidratar a resposta da IA",
     "copyRestored": "Copiar texto restaurado"
   },
   "routes": {
     "home": {
       "title": "Pare de vazar dados privados antes de enviar | LocalScrub",
-      "description": "Firewall de privacidade: cole capturas, limpe PDFs, sanitize logs para IA e remova GPS de fotos—no navegador, sem uploads.",
+      "description": "Firewall de privacidade: cole capturas, limpe PDFs, sanitize logs para IA e remova GPS de fotos, no navegador, sem uploads.",
       "h1": "Pare de vazar dados privados antes de enviar.",
-      "lead": "Cole uma captura, limpe um PDF, sanitize logs para IA ou remova GPS de fotos—o LocalScrub encontra e destrói metadados e dados pessoais no seu navegador antes de partilhar."
+      "lead": "Cole uma captura, limpe um PDF, sanitize logs para IA ou remova GPS de fotos. O LocalScrub encontra e destrói metadados e dados pessoais no seu navegador antes de partilhar."
     },
     "scrubText": {
       "title": "Sanitize logs e prompts de IA offline | LocalScrub",
@@ -137,19 +137,19 @@ const overlay = {
       "title": "Guarda de capturas da área de transferência | LocalScrub",
       "description": "Cole uma captura com Ctrl+V, analise segredos e PII, desfoque localmente, remova GPS e copie uma imagem limpa. Sem uploads.",
       "h1": "Cole uma captura, desfoque segredos e copie uma imagem limpa.",
-      "lead": "Faça uma captura, prima Ctrl+V, analise e-mails, telefones e chaves API, desfoque o necessário, limpe GPS e copie a imagem limpa para Slack, Discord ou X—sem enviar nada."
+      "lead": "Faça uma captura, prima Ctrl+V, analise e-mails, telefones e chaves API, desfoque o necessário, limpe GPS e copie a imagem limpa para Slack, Discord ou X, sem enviar nada."
     },
     "scrubLink": {
       "title": "Remova tags de rastreio de links offline | LocalScrub",
       "description": "Remova utm_*, fbclid, gclid, igshid. Limpe links Amazon/YouTube/Reddit/TikTok/X. Cole um parágrafo inteiro. Sem uploads.",
       "h1": "Remova tags de rastreio e limpe links partilhados offline.",
-      "lead": "Cole um URL ou uma mensagem. O LocalScrub remove IDs de campanha/clique e reduz URLs de partilha a canónicos limpos—só neste separador."
+      "lead": "Cole um URL ou uma mensagem. O LocalScrub remove IDs de campanha/clique e reduz URLs de partilha a canónicos limpos, só neste separador."
     },
     "qrCode": {
       "title": "Gerador de QR estático offline | LocalScrub",
       "description": "Gere QR diretos de URL, texto ou Wi‑Fi no browser. Sem redirects de tracking nem expiração. PNG ou SVG.",
       "h1": "Faça um QR estático que nunca liga para casa.",
-      "lead": "Crie um QR direto para URL, nota ou Wi‑Fi. Gerado só neste separador—sem encurtadores. Descarregue PNG ou SVG."
+      "lead": "Crie um QR direto para URL, nota ou Wi‑Fi. Gerado só neste separador: sem encurtadores. Descarregue PNG ou SVG."
     },
     "scrubAudio": {
       "title": "Limpe notas de voz offline | LocalScrub",

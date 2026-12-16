@@ -126,8 +126,8 @@ const de = {
     stillOnDevice: 'Noch auf Ihrem Gerät',
     stepOf: 'Schritt {current} von {total}',
     safeClose: 'Auf diesem Gerät erledigt. Sie können diesen Tab sicher schließen.',
-    willUploadYes: 'Passt das zum Upload? Ja für ein Limit von {limit} — Datei ist {size}.',
-    willUploadNo: 'Passt das zum Upload? Wahrscheinlich nicht — {size} liegt über {limit}.',
+    willUploadYes: 'Passt das zum Upload? Ja für ein Limit von {limit}; Datei ist {size}.',
+    willUploadNo: 'Passt das zum Upload? Wahrscheinlich nicht; {size} liegt über {limit}.',
     pngZip: 'PNG-ZIP',
     jpegZip: 'JPEG-ZIP',
     imageZipHint:
@@ -265,7 +265,7 @@ const de = {
       lead: 'Wie LocalScrub Dateien auf Ihrem Gerät hält, wie Schwärzung und Kompression funktionieren und was die Bild- und Video-Tools können.',
     },
     privacy: {
-      title: 'Wie LocalScrub privat bleibt — null Uploads erklärt',
+      title: 'Wie LocalScrub privat bleibt: null Uploads erklärt',
       description:
         'Kurzer druckbarer Leitfaden: LocalScrub lädt Ihre PDFs, Fotos oder Videos nie hoch. Die Verarbeitung bleibt im Browser-Tab.',
       h1: 'Wie LocalScrub privat bleibt',

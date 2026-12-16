@@ -1,6 +1,6 @@
 /**
  * Zero-dependency tracking-parameter stripper and share-URL canonicalizer.
- * Pure URL parsing — no network requests.
+ * Pure URL parsing; no network requests.
  */
 
 export interface RemovedTag {

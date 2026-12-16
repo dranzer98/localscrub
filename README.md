@@ -1,6 +1,6 @@
 # LocalScrub
 
-**[localscrub.app](https://localscrub.app)**: a **pre-share privacy firewall** — stop leaking private data before you hit send.
+**[localscrub.app](https://localscrub.app)**: a **pre-share privacy firewall**: stop leaking private data before you hit send.
 
 Paste a screenshot, scrub a PDF, sanitize logs for AI, or strip GPS from photos. LocalScrub finds and destroys
 hidden metadata and personal data **inside your browser** before you share it. There is no backend and no analytics:
@@ -8,13 +8,13 @@ your files and prompts are never uploaded.
 
 ## Everyday formats
 
-1. **Screenshots & Images** (`/scrub-image`) — `Ctrl+V` clipboard paste, optional local OCR secret/PII scan, blur/pixelate, EXIF/GPS wipe, and **Copy clean image to clipboard**.
-2. **Text & AI Prompt Sanitizer** (`/scrub-text`) — reversible masking of emails, phones, IPs, SSNs, cards, URLs, and API keys (`sk-`, `ghp_`, `AKIA`, `Bearer `) plus custom names; re-hydrate AI replies locally.
-3. **Link Tracker Stripper** (`/scrub-link`) — strip `utm_*`, `fbclid`, `igshid`, and other trackers; clean Amazon/YouTube/Reddit/TikTok/X share URLs; scrub every link in a pasted paragraph.
-4. **PDF Privacy Pipeline** (`/pdf`) — destructive redaction, metadata wipe, photo-to-PDF, portal compression, image ZIP export.
-5. **Voice Note & Audio Cleaner** (`/scrub-audio`) — strip ID3/metadata, trim silence, normalize, export compact MP3 via the shared local `ffmpeg.wasm` loader.
-6. **Video Shrinker** (`/compress-video`) — local `ffmpeg.wasm` size compression for Discord/email caps.
-7. **Static QR Codes** (`/qr-code`) — direct URL/text/Wi-Fi QR with no tracking redirects; download PNG or SVG.
+1. **Screenshots & Images** (`/scrub-image`): `Ctrl+V` clipboard paste, optional local OCR secret/PII scan, blur/pixelate, EXIF/GPS wipe, and **Copy clean image to clipboard**.
+2. **Text & AI Prompt Sanitizer** (`/scrub-text`): reversible masking of emails, phones, IPs, SSNs, cards, URLs, and API keys (`sk-`, `ghp_`, `AKIA`, `Bearer `) plus custom names; re-hydrate AI replies locally.
+3. **Link Tracker Stripper** (`/scrub-link`): strip `utm_*`, `fbclid`, `igshid`, and other trackers; clean Amazon/YouTube/Reddit/TikTok/X share URLs; scrub every link in a pasted paragraph.
+4. **PDF Privacy Pipeline** (`/pdf`): destructive redaction, metadata wipe, photo-to-PDF, portal compression, image ZIP export.
+5. **Voice Note & Audio Cleaner** (`/scrub-audio`): strip ID3/metadata, trim silence, normalize, export compact MP3 via the shared local `ffmpeg.wasm` loader.
+6. **Video Shrinker** (`/compress-video`): local `ffmpeg.wasm` size compression for Discord/email caps.
+7. **Static QR Codes** (`/qr-code`): direct URL/text/Wi-Fi QR with no tracking redirects; download PNG or SVG.
 
 On the homepage, `Ctrl+V` with an image jumps straight into the screenshot guard; pasting plain text offers a one-click jump to `/scrub-text`.
 
@@ -61,7 +61,7 @@ locally under `/tesseract`.
 - Production builds ship a Content-Security-Policy that keeps work on this origin (`default-src 'self'`).
   The video route may fetch the FFmpeg engine from `cdn.jsdelivr.net` only; user files are never uploaded.
 - OCR worker, WASM, and English traineddata are served from `/tesseract` on this origin.
-- Text sanitizer maps and clipboard handoffs live in React/module memory only — never `localStorage`.
+- Text sanitizer maps and clipboard handoffs live in React/module memory only, never `localStorage`.
 
 ## Languages
 
@@ -128,4 +128,4 @@ src/
 
 ## License
 
-MIT — see [LICENSE](./LICENSE).
+MIT; see [LICENSE](./LICENSE).

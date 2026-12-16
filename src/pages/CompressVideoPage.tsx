@@ -243,7 +243,7 @@ export default function CompressVideoPage() {
                 >
                   {result.bytes.byteLength <= targetBytes
                     ? `Will this upload? Yes for a ${formatBytes(targetBytes)} cap.`
-                    : `Will this upload? Likely no — still over ${formatBytes(targetBytes)}.`}
+                    : `Will this upload? Likely no; still over ${formatBytes(targetBytes)}.`}
                 </p>
               </div>
             )}
