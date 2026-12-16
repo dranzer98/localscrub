@@ -1,7 +1,8 @@
-import { ShieldCheck, WifiOff } from 'lucide-react'
+import { WifiOff } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useI18n } from '../i18n/I18nContext'
 import { LocaleLink } from '../i18n/LocaleLink'
+import { BrandMark } from './BrandMark'
 import { LanguageSwitcher } from './LanguageSwitcher'
 
 function useIsDesktopNav() {
@@ -52,9 +53,7 @@ export function Header() {
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/85 backdrop-blur supports-[backdrop-filter]:bg-white/70">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-6">
         <LocaleLink to="/" className="flex min-w-0 items-center gap-2.5" aria-label={t.nav.homeAria}>
-          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-slate-900 text-emerald-400 shadow-sm">
-            <ShieldCheck className="size-5" strokeWidth={2.25} />
-          </span>
+          <BrandMark className="h-8 w-auto shrink-0 sm:h-9" />
           <span className="min-w-0">
             <span className="block text-lg font-semibold leading-tight tracking-tight text-slate-900">
               LocalScrub
