@@ -107,6 +107,7 @@ const overlay = {
   "image": {
     "crumb": "Imágenes",
     "openPhoto": "Suelta una foto o imagen, o pulsa Ctrl+V",
+    "dropHint": "JPG, PNG o WebP · difuminar, recortar, tamaños de pasaporte, quitar EXIF · se queda en esta pestaña",
     "pasteHint": "O pega con Ctrl+V desde el portapapeles",
     "copyClipboard": "Copiar imagen limpia al portapapeles",
     "autoScan": "Escanear imagen en busca de secretos y PII"
@@ -119,8 +120,8 @@ const overlay = {
         "body": "Elige un JPG, PNG o WebP, o pulsa Ctrl+V tras copiar una captura. Nada se sube."
       },
       {
-        "title": "Escaneo automático o arrastra para difuminar",
-        "body": "Ejecuta un OCR local para correos, teléfonos y claves API, o dibuja cajas a mano. También puedes recortar y quitar el GPS."
+        "title": "Difumina, recorta y define el tamaño",
+        "body": "OCR o cajas de difuminado, recorte con proporción fija, presets de pasaporte/visado o tamaño personalizado con DPI, y quita GPS/EXIF al exportar."
       },
       {
         "title": "Copia limpia o descarga",
@@ -152,9 +153,9 @@ const overlay = {
     },
     "scrubImage": {
       "title": "Herramientas de privacidad de imágenes sin conexión | LocalScrub",
-      "description": "Difumina secretos en fotos y capturas, quita el GPS y copia una imagen limpia. Pega con Ctrl+V. Sin subidas.",
-      "h1": "Difumina secretos en fotos y capturas, y comparte una imagen limpia.",
-      "lead": "Abre un JPG, PNG o WebP desde tu dispositivo, o pega con Ctrl+V. Opcionalmente escanea correos, teléfonos, SSN, tarjetas y claves API, difumina lo necesario, limpia GPS y etiquetas de cámara, y descarga o copia una imagen limpia a Slack, Discord o X. Nada se sube."
+      "description": "Difumina secretos, recorta a tamaños de pasaporte o visado, quita EXIF/GPS y copia una imagen limpia. Pega con Ctrl+V. Sin subidas.",
+      "h1": "Difumina secretos, recorta a tamaño de pasaporte y quita la ubicación de la foto sin conexión.",
+      "lead": "Abre un JPG, PNG o WebP, o pega con Ctrl+V. Difumina secretos con OCR local o a mano, recorta a presets de pasaporte/visado u otros tamaños con DPI, quita GPS y etiquetas de cámara al exportar, y descarga o copia una imagen limpia. Nada se sube."
     },
     "scrubLink": {
       "title": "Quita etiquetas de rastreo de enlaces sin conexión | LocalScrub",

@@ -62,10 +62,10 @@ export const TOOL_ROUTES: AppRoute[] = [
     presetId: null,
     title: 'Offline image privacy tools | LocalScrub',
     description:
-      'Blur secrets in photos and screenshots, strip GPS, and copy a clean image. Paste with Ctrl+V. Zero uploads.',
-    h1: 'Blur secrets in photos and screenshots, then share a clean image.',
+      'Blur secrets, crop to passport or visa sizes, strip EXIF/GPS, and copy a clean image. Paste with Ctrl+V. Zero uploads.',
+    h1: 'Blur secrets, crop to passport sizes, and wipe photo location offline.',
     lead:
-      'Open a JPG, PNG, or WebP from your device, or paste with Ctrl+V. Optionally scan for emails, phones, SSNs, cards, and API keys, blur what matters, wipe GPS and camera tags, then download or copy a clean image into Slack, Discord, or X. Nothing is uploaded.',
+      'Open a JPG, PNG, or WebP, or paste with Ctrl+V. Blur secrets with local OCR or by hand, crop to passport/visa and other size presets with DPI, wipe GPS and camera tags on export, then download or copy a clean image. Nothing is uploaded.',
     settings: DEFAULT_SETTINGS,
   },
   {

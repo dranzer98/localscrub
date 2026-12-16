@@ -107,6 +107,7 @@ const overlay = {
   "image": {
     "crumb": "Bilder",
     "openPhoto": "Foto oder Bild ablegen, oder Ctrl+V",
+    "dropHint": "JPG, PNG oder WebP · Unschärfe, Zuschnitt, Passgrößen, EXIF wischen · bleibt in diesem Tab",
     "pasteHint": "Oder mit Ctrl+V aus der Zwischenablage einfügen",
     "copyClipboard": "Sauberes Bild in Zwischenablage kopieren",
     "autoScan": "Bild auf Geheimnisse & PII scannen"
@@ -119,8 +120,8 @@ const overlay = {
         "body": "Wählen Sie ein JPG, PNG oder WebP, oder drücken Sie Ctrl+V nach dem Kopieren eines Screenshots. Nichts wird hochgeladen."
       },
       {
-        "title": "Auto-Scan oder zum Verwischen ziehen",
-        "body": "Lokalen OCR-Scan für E-Mails, Telefone und API-Schlüssel starten, oder Unschärfe-Boxen von Hand ziehen. Zuschneiden und GPS wischen geht auch."
+        "title": "Unscharf machen, zuschneiden und Größe setzen",
+        "body": "OCR oder Unschärfe-Boxen, Zuschnitt mit Seitenverhältnis-Sperre, Pass-/Visum- oder eigene Größen mit DPI, GPS/EXIF beim Export wischen."
       },
       {
         "title": "Sauber kopieren oder herunterladen",
@@ -152,9 +153,9 @@ const overlay = {
     },
     "scrubImage": {
       "title": "Offline-Bild-Datenschutz-Tools | LocalScrub",
-      "description": "Geheimnisse in Fotos und Screenshots unscharf machen, GPS entfernen und ein sauberes Bild kopieren. Mit Ctrl+V einfügen. Keine Uploads.",
-      "h1": "Geheimnisse in Fotos und Screenshots unscharf machen und ein sauberes Bild teilen.",
-      "lead": "Öffnen Sie ein JPG, PNG oder WebP von Ihrem Gerät, oder fügen Sie mit Ctrl+V ein. Optional E-Mails, Telefone, SSN, Karten und API-Schlüssel scannen, unscharf machen, GPS und Kamera-Tags wischen, dann herunterladen oder ein sauberes Bild in Slack, Discord oder X kopieren. Nichts wird hochgeladen."
+      "description": "Geheimnisse unscharf machen, auf Pass- oder Visumgrößen zuschneiden, EXIF/GPS wischen und ein sauberes Bild kopieren. Mit Ctrl+V einfügen. Keine Uploads.",
+      "h1": "Geheimnisse unscharf machen, auf Passgröße zuschneiden und Foto-Standort offline wischen.",
+      "lead": "Öffnen Sie ein JPG, PNG oder WebP, oder fügen Sie mit Ctrl+V ein. Geheimnisse per lokalem OCR oder von Hand unscharf machen, auf Pass-/Visum- und andere Größen mit DPI zuschneiden, GPS und Kamera-Tags beim Export wischen, dann herunterladen oder ein sauberes Bild kopieren. Nichts wird hochgeladen."
     },
     "scrubLink": {
       "title": "Tracking-Tags aus Links offline entfernen | LocalScrub",

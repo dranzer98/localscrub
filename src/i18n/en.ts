@@ -226,7 +226,7 @@ const en: Messages = {
   image: {
     crumb: 'Images',
     openPhoto: 'Drop a photo or image, or press Ctrl+V',
-    dropHint: 'JPG, PNG, or WebP · crop, blur, remove location · stays in this tab',
+    dropHint: 'JPG, PNG, or WebP · blur, crop, passport sizes, wipe EXIF · stays in this tab',
     pasteHint: 'Or paste with Ctrl+V from the clipboard',
     download: 'Download scrubbed image',
     scrubbing: 'Scrubbing…',
@@ -361,8 +361,8 @@ const en: Messages = {
         body: 'Choose a JPG, PNG, or WebP, or press Ctrl+V after copying a screenshot. Nothing is uploaded.',
       },
       {
-        title: 'Auto-scan or drag to blur',
-        body: 'Run a local OCR scan for emails, phones, and API keys, or drag blur boxes by hand. Crop and wipe GPS too.',
+        title: 'Blur, crop, and size',
+        body: 'OCR-scan or drag blur boxes, crop with aspect lock, pick passport/visa or custom size presets with DPI, and wipe GPS/EXIF on export.',
       },
       {
         title: 'Copy clean or download',
@@ -518,10 +518,10 @@ const en: Messages = {
     scrubImage: {
       title: 'Offline image privacy tools | LocalScrub',
       description:
-        'Blur secrets in photos and screenshots, strip GPS, and copy a clean image. Paste with Ctrl+V. Zero uploads.',
-      h1: 'Blur secrets in photos and screenshots, then share a clean image.',
+        'Blur secrets, crop to passport or visa sizes, strip EXIF/GPS, and copy a clean image. Paste with Ctrl+V. Zero uploads.',
+      h1: 'Blur secrets, crop to passport sizes, and wipe photo location offline.',
       lead:
-        'Open a JPG, PNG, or WebP from your device, or paste with Ctrl+V. Optionally scan for emails, phones, SSNs, cards, and API keys, blur what matters, wipe GPS and camera tags, then download or copy a clean image into Slack, Discord, or X. Nothing is uploaded.',
+        'Open a JPG, PNG, or WebP, or paste with Ctrl+V. Blur secrets with local OCR or by hand, crop to passport/visa and other size presets with DPI, wipe GPS and camera tags on export, then download or copy a clean image. Nothing is uploaded.',
     },
     scrubText: {
       title: 'Sanitize logs and AI prompts offline | LocalScrub',

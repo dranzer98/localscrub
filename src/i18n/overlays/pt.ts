@@ -107,6 +107,7 @@ const overlay = {
   "image": {
     "crumb": "Imagens",
     "openPhoto": "Largue uma foto ou imagem, ou prima Ctrl+V",
+    "dropHint": "JPG, PNG ou WebP · desfoque, corte, tamanhos de passaporte, limpar EXIF · fica nesta aba",
     "pasteHint": "Ou cole com Ctrl+V a partir da área de transferência",
     "copyClipboard": "Copiar imagem limpa para a área de transferência",
     "autoScan": "Analisar imagem em busca de segredos e PII"
@@ -119,8 +120,8 @@ const overlay = {
         "body": "Escolha um JPG, PNG ou WebP, ou prima Ctrl+V depois de copiar uma captura. Nada é enviado."
       },
       {
-        "title": "Análise automática ou arraste para desfoque",
-        "body": "Execute OCR local para e-mails, telefones e chaves API, ou desenhe caixas à mão. Também pode cortar e limpar GPS."
+        "title": "Desfoque, corte e defina o tamanho",
+        "body": "OCR ou caixas de desfoque, corte com proporção bloqueada, presets de passaporte/visto ou tamanho personalizado com DPI, e limpe GPS/EXIF na exportação."
       },
       {
         "title": "Copie limpo ou descarregue",
@@ -152,9 +153,9 @@ const overlay = {
     },
     "scrubImage": {
       "title": "Ferramentas de privacidade de imagens offline | LocalScrub",
-      "description": "Desfoque segredos em fotos e capturas, remova GPS e copie uma imagem limpa. Cole com Ctrl+V. Sem uploads.",
-      "h1": "Desfoque segredos em fotos e capturas e partilhe uma imagem limpa.",
-      "lead": "Abra um JPG, PNG ou WebP do seu dispositivo, ou cole com Ctrl+V. Opcionalmente analise e-mails, telefones, SSN, cartões e chaves API, desfoque o necessário, limpe GPS e tags da câmara, depois descarregue ou copie uma imagem limpa para Slack, Discord ou X. Nada é enviado."
+      "description": "Desfoque segredos, corte para tamanhos de passaporte ou visto, limpe EXIF/GPS e copie uma imagem limpa. Cole com Ctrl+V. Sem uploads.",
+      "h1": "Desfoque segredos, corte para tamanho de passaporte e limpe a localização da foto offline.",
+      "lead": "Abra um JPG, PNG ou WebP, ou cole com Ctrl+V. Desfoque segredos com OCR local ou à mão, corte para presets de passaporte/visto e outros tamanhos com DPI, limpe GPS e tags da câmara na exportação, depois descarregue ou copie uma imagem limpa. Nada é enviado."
     },
     "scrubLink": {
       "title": "Remova tags de rastreio de links offline | LocalScrub",

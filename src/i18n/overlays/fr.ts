@@ -107,6 +107,7 @@ const overlay = {
   "image": {
     "crumb": "Images",
     "openPhoto": "Déposez une photo ou une image, ou appuyez sur Ctrl+V",
+    "dropHint": "JPG, PNG ou WebP · flou, recadrage, formats passeport, effacer EXIF · reste dans cet onglet",
     "pasteHint": "Ou collez avec Ctrl+V depuis le presse-papiers",
     "copyClipboard": "Copier l’image propre dans le presse-papiers",
     "autoScan": "Analyser l’image pour secrets et PII"
@@ -119,8 +120,8 @@ const overlay = {
         "body": "Choisissez un JPG, PNG ou WebP, ou appuyez sur Ctrl+V après avoir copié une capture. Rien n’est envoyé."
       },
       {
-        "title": "Scan auto ou glissez pour flouter",
-        "body": "Lancez un OCR local pour e-mails, téléphones et clés API, ou dessinez des zones à la main. Recadrez et retirez le GPS aussi."
+        "title": "Floutez, recadrez et dimensionnez",
+        "body": "OCR ou zones de flou, recadrage avec ratio verrouillé, presets passeport/visa ou taille perso avec DPI, et effacez GPS/EXIF à l’export."
       },
       {
         "title": "Copiez propre ou téléchargez",
@@ -152,9 +153,9 @@ const overlay = {
     },
     "scrubImage": {
       "title": "Outils de confidentialité image hors ligne | LocalScrub",
-      "description": "Floutez des secrets dans des photos et captures, retirez le GPS et copiez une image propre. Collez avec Ctrl+V. Sans envoi.",
-      "h1": "Floutez des secrets dans photos et captures, puis partagez une image propre.",
-      "lead": "Ouvrez un JPG, PNG ou WebP depuis votre appareil, ou collez avec Ctrl+V. Optionnellement scannez e-mails, téléphones, SSN, cartes et clés API, floutez le nécessaire, retirez GPS et balises appareil, puis téléchargez ou copiez une image propre dans Slack, Discord ou X. Rien n’est envoyé."
+      "description": "Floutez des secrets, recadrez aux formats passeport ou visa, effacez EXIF/GPS et copiez une image propre. Collez avec Ctrl+V. Sans envoi.",
+      "h1": "Floutez des secrets, recadrez au format passeport et effacez la localisation hors ligne.",
+      "lead": "Ouvrez un JPG, PNG ou WebP, ou collez avec Ctrl+V. Floutez les secrets avec OCR local ou à la main, recadrez aux presets passeport/visa et autres tailles avec DPI, effacez GPS et balises appareil à l’export, puis téléchargez ou copiez une image propre. Rien n’est envoyé."
     },
     "scrubLink": {
       "title": "Retirez les tags de tracking des liens hors ligne | LocalScrub",
