@@ -493,7 +493,7 @@ export default function ScrubImagePage() {
           <FirstVisitTip tipId="image" steps={t.tips.image} heading={t.tips.imageHeading} />
         </div>
 
-        <div className="mt-2 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="mt-2 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
           <div className="space-y-4">
             {!fileName ? (
               <button
@@ -611,11 +611,34 @@ export default function ScrubImagePage() {
                     )}
                   </div>
                 </div>
-                <p className="text-xs text-slate-500">
-                  Source {natural.width}×{natural.height}px · Crop {cropPx.width}×{cropPx.height}px → Export{' '}
-                  {outSize.width}×{outSize.height}px
-                  {dpi ? ` @ ${dpi} DPI` : ''}
-                </p>
+                <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+                  <div className="flex flex-wrap gap-2">
+                    <ToolBtn onClick={() => setBoxes((b) => b.slice(0, -1))} disabled={!boxes.length} label="Undo">
+                      <Undo2 className="size-4" /> Undo
+                    </ToolBtn>
+                    <ToolBtn onClick={() => setBoxes([])} disabled={!boxes.length} label="Clear">
+                      <Eraser className="size-4" /> Clear
+                    </ToolBtn>
+                    <ToolBtn
+                      onClick={() => {
+                        setFileName(null)
+                        setExif(null)
+                        setBoxes([])
+                        setCrop(FULL_CROP)
+                        sourceRef.current = null
+                        inputRef.current?.click()
+                      }}
+                      label="Replace"
+                    >
+                      <Trash2 className="size-4" /> Replace
+                    </ToolBtn>
+                  </div>
+                  <p className="text-xs text-slate-500">
+                    Source {natural.width}×{natural.height}px · Crop {cropPx.width}×{cropPx.height}px → Export{' '}
+                    {outSize.width}×{outSize.height}px
+                    {dpi ? ` @ ${dpi} DPI` : ''}
+                  </p>
+                </div>
               </>
             )}
             <input
@@ -634,9 +657,7 @@ export default function ScrubImagePage() {
                 {error}
               </p>
             )}
-          </div>
 
-          <aside className="space-y-4">
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <div className="flex items-start gap-3">
                 <span className="grid size-10 place-items-center rounded-xl bg-emerald-50 text-emerald-600">
@@ -671,7 +692,9 @@ export default function ScrubImagePage() {
                 <p className="mt-4 text-sm text-slate-500">Open a photo to inspect embedded tags.</p>
               )}
             </div>
+          </div>
 
+          <aside className="space-y-4 lg:sticky lg:top-24">
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <h2 className="flex items-center gap-2 font-semibold text-slate-900">
                 <Crop className="size-4 text-slate-500" /> Size &amp; crop
@@ -793,27 +816,6 @@ export default function ScrubImagePage() {
               <p className="mt-1 text-sm text-slate-500">
                 Drag blur boxes over faces, plates, or labels. Export burns them into the cropped output.
               </p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <ToolBtn onClick={() => setBoxes((b) => b.slice(0, -1))} disabled={!boxes.length} label="Undo">
-                  <Undo2 className="size-4" /> Undo
-                </ToolBtn>
-                <ToolBtn onClick={() => setBoxes([])} disabled={!boxes.length} label="Clear">
-                  <Eraser className="size-4" /> Clear
-                </ToolBtn>
-                <ToolBtn
-                  onClick={() => {
-                    setFileName(null)
-                    setExif(null)
-                    setBoxes([])
-                    setCrop(FULL_CROP)
-                    sourceRef.current = null
-                    inputRef.current?.click()
-                  }}
-                  label="Replace"
-                >
-                  <Trash2 className="size-4" /> Replace
-                </ToolBtn>
-              </div>
 
               <fieldset className="mt-4">
                 <legend className="text-xs font-semibold uppercase tracking-wide text-slate-500">
