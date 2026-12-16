@@ -13,7 +13,6 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
 import { describeHiddenContent, pageNeedsRaster } from '../engine/pdfExporter'
 import {
   COMPRESSION_ORDER,
@@ -25,6 +24,8 @@ import {
   megabytesToBytes,
 } from '../engine/settings'
 import { PlainLabel } from './PlainLabel'
+import { useI18n } from '../i18n/I18nContext'
+import { LocaleLink } from '../i18n/LocaleLink'
 import { pathForPreset } from '../routes'
 import type {
   ExportProgress,
@@ -76,6 +77,7 @@ export function ExportPanel({
   const sliderIndex = COMPRESSION_ORDER.indexOf(settings.compression)
 
   const update = (patch: Partial<ExportSettings>) => onSettingsChange({ ...settings, ...patch })
+  const { t } = useI18n()
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
@@ -180,15 +182,15 @@ export function ExportPanel({
 
       <aside aria-label="Export settings" className="order-first space-y-4 lg:order-none lg:sticky lg:top-20 lg:self-start">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="font-semibold text-slate-900">Export settings</h2>
+          <h2 className="font-semibold text-slate-900">{t.export.settings}</h2>
 
           <div className="mt-4">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Quick start</p>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{t.export.quickStart}</p>
             <div className="flex flex-wrap gap-1.5">
               {WORKFLOW_PRESETS.map((preset) => {
                 const path = pathForPreset(preset.id)
                 return (
-                  <Link
+                  <LocaleLink
                     key={preset.id}
                     to={path}
                     aria-current={preset.id === activePresetId ? 'page' : undefined}
@@ -200,7 +202,7 @@ export function ExportPanel({
                     }`}
                   >
                     {preset.label}
-                  </Link>
+                  </LocaleLink>
                 )
               })}
             </div>
@@ -208,7 +210,7 @@ export function ExportPanel({
 
           <fieldset className="mt-5">
             <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-              <PlainLabel tech="PDF flattening / rasterization">Make blackouts permanent</PlainLabel>
+              <PlainLabel tech="PDF flattening / rasterization">{t.export.makePermanent}</PlainLabel>
             </legend>
             <div className="space-y-2">
               <FlattenOption
@@ -216,16 +218,16 @@ export function ExportPanel({
                 current={settings.flattenMode}
                 onSelect={(flattenMode) => update({ flattenMode })}
                 icon={<ShieldCheck className="size-4" />}
-                title="Every page (maximum privacy)"
-                description="Turn each page into an image. Blacked-out text cannot be copied or recovered. Best for bank statements."
+                title={t.export.everyPage}
+                description={t.export.everyPageBody}
               />
               <FlattenOption
                 mode="redacted-only"
                 current={settings.flattenMode}
                 onSelect={(flattenMode) => update({ flattenMode })}
                 icon={<Layers className="size-4" />}
-                title="Only pages with black boxes"
-                description="Pages without boxes keep selectable text (good for resumes and job portals)."
+                title={t.export.onlyBoxed}
+                description={t.export.onlyBoxedBody}
               />
             </div>
             {settings.flattenMode === 'redacted-only' && (
@@ -248,13 +250,11 @@ export function ExportPanel({
               <span className="flex items-center gap-1.5 font-medium text-slate-800">
                 <EyeOff className="size-3.5 text-emerald-700" />
                 <PlainLabel tech="Strip PDF Info dictionary / metadata (Author, Creator, Producer, dates)">
-                  Remove who created this file
+                  {t.export.removeWho}
                 </PlainLabel>
               </span>
               <span className="mt-0.5 block text-xs text-slate-500">
-                {settings.stripMetadata
-                  ? 'Recommended. Clears author, software name, titles, and dates hidden in the PDF.'
-                  : 'Off. Keeps author, software name, titles, and dates from the first file in the packet.'}
+                {settings.stripMetadata ? t.export.removeWhoOn : t.export.removeWhoOff}
               </span>
             </span>
           </label>
@@ -262,7 +262,7 @@ export function ExportPanel({
           <div className="mt-5">
             <div className="mb-2 flex items-baseline justify-between">
               <label htmlFor="compression" className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                File size vs clarity
+                {t.export.sizeClarity}
               </label>
               <span className="text-sm font-semibold text-slate-900">{profile.label}</span>
             </div>
@@ -303,16 +303,14 @@ export function ExportPanel({
                 }
               />
               <span>
-                <span className="font-medium text-slate-800">Stay under a portal upload limit</span>
-                <span className="block text-xs text-slate-500">
-                  If the file is still too big, LocalScrub tries a smaller quality setting and asks before anything harsh.
-                </span>
+                <span className="font-medium text-slate-800">{t.export.portalLimit}</span>
+                <span className="block text-xs text-slate-500">{t.export.portalLimitBody}</span>
               </span>
             </label>
             {settings.targetMaxBytes !== null && (
               <div className="mt-3 flex items-center gap-2 pl-6">
                 <label htmlFor="portal-limit-mb" className="text-xs font-medium text-slate-600">
-                  Max size
+                  {t.export.maxSize}
                 </label>
                 <input
                   id="portal-limit-mb"
@@ -355,12 +353,12 @@ export function ExportPanel({
             {exporting ? (
               <>
                 <Loader2 className="size-4 animate-spin" />
-                Scrubbing locally…
+                {t.export.scrubbing}
               </>
             ) : (
               <>
                 <ScanLine className="size-4 text-emerald-400" />
-                Scrub &amp; Download PDF
+                {t.export.scrubDownload}
               </>
             )}
           </button>
@@ -373,7 +371,7 @@ export function ExportPanel({
               className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
             >
               {exportingImages ? <Loader2 className="size-3.5 animate-spin" /> : <FileImage className="size-3.5" />}
-              PNG ZIP
+              {t.export.pngZip}
             </button>
             <button
               type="button"
@@ -382,18 +380,18 @@ export function ExportPanel({
               className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
             >
               {exportingImages ? <Loader2 className="size-3.5 animate-spin" /> : <FileImage className="size-3.5" />}
-              JPEG ZIP
+              {t.export.jpegZip}
             </button>
           </div>
-          <p className="mt-2 text-center text-[11px] text-slate-500">
-            Image ZIP exports burn in redactions as high-res pages for portals that reject PDFs.
-          </p>
+          <p className="mt-2 text-center text-[11px] text-slate-500">{t.export.imageZipHint}</p>
 
           {(exporting || exportingImages) && progress && (
             <div className="mt-3" aria-live="polite">
               <p className="mb-1.5 text-xs font-semibold text-emerald-800">
-                Still on your device · step {Math.min(progress.done + 1, Math.max(1, progress.total))} of{' '}
-                {Math.max(1, progress.total)}
+                {t.export.stillOnDevice} ·{' '}
+                {t.export.stepOf
+                  .replace('{current}', String(Math.min(progress.done + 1, Math.max(1, progress.total))))
+                  .replace('{total}', String(Math.max(1, progress.total)))}
               </p>
               <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
                 <div
@@ -405,9 +403,7 @@ export function ExportPanel({
             </div>
           )}
 
-          <p className="mt-3 text-center text-xs text-slate-500">
-            Runs entirely in this tab. Your files never touch a network.
-          </p>
+          <p className="mt-3 text-center text-xs text-slate-500">{t.export.runsLocal}</p>
         </div>
       </aside>
     </div>
@@ -478,6 +474,7 @@ function ResultSummary({
   onDownloadAgain: () => void
   target: number | null
 }) {
+  const { t } = useI18n()
   const delta = result.scrubbedSize - result.originalSize
   const pct = result.originalSize ? Math.round((Math.abs(delta) / result.originalSize) * 100) : 0
   const overTarget = target !== null && result.scrubbedSize > target
@@ -513,9 +510,7 @@ function ResultSummary({
                 .join(' · ') || `${result.pageCount} page packet ready`}
               .
             </p>
-            <p className="mt-1 text-sm font-medium text-emerald-800">
-              Done on this device. Safe to close this tab.
-            </p>
+            <p className="mt-1 text-sm font-medium text-emerald-800">{t.export.safeClose}</p>
           </div>
         </div>
         <button
@@ -536,11 +531,13 @@ function ResultSummary({
           }`}
           role="status"
         >
-          {overTarget ? (
-            <>Will this upload? Likely no — {formatBytes(result.scrubbedSize)} is over {formatBytes(target)}.</>
-          ) : (
-            <>Will this upload? Yes for a {formatBytes(target)} cap — file is {formatBytes(result.scrubbedSize)}.</>
-          )}
+          {overTarget
+            ? t.export.willUploadNo
+                .replace('{size}', formatBytes(result.scrubbedSize))
+                .replace('{limit}', formatBytes(target))
+            : t.export.willUploadYes
+                .replace('{limit}', formatBytes(target))
+                .replace('{size}', formatBytes(result.scrubbedSize))}
         </div>
       )}
 

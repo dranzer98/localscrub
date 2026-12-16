@@ -1,5 +1,6 @@
 import { Check, X } from 'lucide-react'
 import { useState } from 'react'
+import { useI18n } from '../i18n/I18nContext'
 import { dismissTip, isTipDismissed } from '../lib/firstVisitTip'
 
 export interface TipStep {
@@ -16,6 +17,7 @@ interface FirstVisitTipProps {
 
 export function FirstVisitTip({ tipId, heading = 'How this works', steps }: FirstVisitTipProps) {
   const [visible, setVisible] = useState(() => !isTipDismissed(tipId))
+  const { t } = useI18n()
 
   if (!visible) return null
 
@@ -32,9 +34,7 @@ export function FirstVisitTip({ tipId, heading = 'How this works', steps }: Firs
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-emerald-950">{heading}</p>
-          <p className="mt-0.5 text-xs text-emerald-900/80">
-            Files never leave this tab. Nothing is uploaded to a server.
-          </p>
+          <p className="mt-0.5 text-xs text-emerald-900/80">{t.tips.neverLeave}</p>
         </div>
         <button
           type="button"
@@ -63,7 +63,7 @@ export function FirstVisitTip({ tipId, heading = 'How this works', steps }: Firs
         onClick={hide}
         className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 hover:text-emerald-950"
       >
-        <Check className="size-3.5" /> Got it, hide this tip
+        <Check className="size-3.5" /> {t.tips.gotIt}
       </button>
     </aside>
   )

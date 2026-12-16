@@ -1,17 +1,24 @@
-import { Link } from 'react-router-dom'
+import { LocaleLink } from '../i18n/LocaleLink'
+import { useI18n } from '../i18n/I18nContext'
+import { FooterLanguages } from './LanguageSwitcher'
 
 export function Footer() {
+  const { t } = useI18n()
+
   return (
     <footer className="border-t border-slate-200 bg-white">
       <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p>LocalScrub · localscrub.app</p>
+        <div className="flex flex-col gap-2">
+          <p>LocalScrub · localscrub.app</p>
+          <FooterLanguages />
+        </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Link to="/privacy" className="text-slate-500 transition hover:text-slate-900">
-            How privacy works
-          </Link>
-          <Link to="/faq" className="text-slate-500 transition hover:text-slate-900">
-            FAQ
-          </Link>
+          <LocaleLink to="/privacy" className="text-slate-500 transition hover:text-slate-900">
+            {t.footer.privacy}
+          </LocaleLink>
+          <LocaleLink to="/faq" className="text-slate-500 transition hover:text-slate-900">
+            {t.footer.faq}
+          </LocaleLink>
           <a
             href="https://github.com/dranzer98/localscrub/blob/main/LICENSE"
             target="_blank"

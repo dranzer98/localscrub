@@ -1,14 +1,24 @@
 import { ShieldCheck, WifiOff } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useI18n } from '../i18n/I18nContext'
+import { LocaleLink } from '../i18n/LocaleLink'
+import { LanguageSwitcher } from './LanguageSwitcher'
 
-const TOOLS = [
-  { to: '/pdf', label: 'PDF' },
-  { to: '/scrub-image', label: 'Images' },
-  { to: '/compress-video', label: 'Video' },
-  { to: '/faq', label: 'FAQ' },
-  { to: '/privacy', label: 'Privacy' },
-] as const
+function useIsDesktopNav() {
+  const [desktop, setDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 768px)').matches : true,
+  )
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)')
+    const onChange = () => setDesktop(mq.matches)
+    onChange()
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  return desktop
+}
 
 function isToolActive(pathname: string, to: string): boolean {
   if (to === '/pdf') {
@@ -24,58 +34,24 @@ function isToolActive(pathname: string, to: string): boolean {
   return pathname === to
 }
 
-function useIsDesktopNav() {
-  const [desktop, setDesktop] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia('(min-width: 640px)').matches : true,
-  )
-
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 640px)')
-    const onChange = () => setDesktop(mq.matches)
-    onChange()
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [])
-
-  return desktop
-}
-
-function ToolLinks({
-  pathname,
-  className,
-  linkClassName,
-}: {
-  pathname: string
-  className?: string
-  linkClassName: (active: boolean) => string
-}) {
-  return (
-    <div className={className}>
-      {TOOLS.map((tool) => {
-        const active = isToolActive(pathname, tool.to)
-        return (
-          <Link
-            key={tool.to}
-            to={tool.to}
-            aria-current={active ? 'page' : undefined}
-            className={linkClassName(active)}
-          >
-            {tool.label}
-          </Link>
-        )
-      })}
-    </div>
-  )
-}
-
 export function Header() {
-  const { pathname } = useLocation()
+  const { path, t } = useI18n()
   const desktop = useIsDesktopNav()
+
+  const tools = [
+    { to: '/scrub-image', label: t.nav.images },
+    { to: '/scrub-text', label: t.nav.text },
+    { to: '/scrub-link', label: t.nav.links },
+    { to: '/pdf', label: t.nav.pdf },
+    { to: '/scrub-audio', label: t.nav.audio },
+    { to: '/compress-video', label: t.nav.video },
+    { to: '/qr-code', label: t.nav.qr },
+  ] as const
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/85 backdrop-blur supports-[backdrop-filter]:bg-white/70">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <Link to="/" className="flex min-w-0 items-center gap-2.5" aria-label="LocalScrub home">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-6">
+        <LocaleLink to="/" className="flex min-w-0 items-center gap-2.5" aria-label={t.nav.homeAria}>
           <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-slate-900 text-emerald-400 shadow-sm">
             <ShieldCheck className="size-5" strokeWidth={2.25} />
           </span>
@@ -83,61 +59,76 @@ export function Header() {
             <span className="block text-lg font-semibold leading-tight tracking-tight text-slate-900">
               LocalScrub
             </span>
-            <span className="hidden text-xs text-slate-500 sm:block">Zero-upload privacy tools</span>
+            <span className="hidden text-xs text-slate-500 sm:block">{t.tagline}</span>
           </span>
-        </Link>
+        </LocaleLink>
 
         <nav
-          aria-label="Tools"
+          aria-label={t.nav.toolsAria}
           aria-hidden={!desktop}
           className={`items-center gap-1 ${desktop ? 'flex' : 'hidden'}`}
         >
-          <ToolLinks
-            pathname={pathname}
-            className="flex items-center gap-1"
-            linkClassName={(active) =>
-              `rounded-lg px-2.5 py-1.5 text-sm font-medium transition ${
-                active
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-              }`
-            }
-          />
+          {tools.map((tool) => {
+            const active = isToolActive(path, tool.to)
+            return (
+              <LocaleLink
+                key={tool.to}
+                to={tool.to}
+                aria-current={active ? 'page' : undefined}
+                className={`rounded-lg px-2 py-1.5 text-xs font-medium transition lg:px-2.5 lg:text-sm ${
+                  active
+                    ? 'bg-slate-900 text-white'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`}
+              >
+                {tool.label}
+              </LocaleLink>
+            )
+          })}
         </nav>
 
-        <span
-          className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800"
-          title="Every file is processed in this browser tab. Nothing is sent to a server."
-          aria-label="0 Bytes Uploaded, 100% Offline Ready"
-        >
-          <span className="relative flex size-2" aria-hidden="true">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-            <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+        <div className="flex items-center gap-2">
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800"
+            title={t.badge.title}
+            aria-label={t.badge.long}
+          >
+            <span className="relative flex size-2" aria-hidden="true">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+              <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+            </span>
+            <span className="sm:hidden" aria-hidden="true">
+              {t.badge.short}
+            </span>
+            <span className="hidden sm:inline" aria-hidden="true">
+              {t.badge.long}
+            </span>
+            <WifiOff className="hidden size-3.5 sm:block" aria-hidden="true" />
           </span>
-          <span className="sm:hidden" aria-hidden="true">
-            0 Bytes Uploaded
-          </span>
-          <span className="hidden sm:inline" aria-hidden="true">
-            0 Bytes Uploaded, 100% Offline Ready
-          </span>
-          <WifiOff className="hidden size-3.5 sm:block" aria-hidden="true" />
-        </span>
+          <LanguageSwitcher />
+        </div>
       </div>
 
       <nav
-        aria-label="Tools"
+        aria-label={t.nav.toolsAria}
         aria-hidden={desktop}
         className={`gap-1 border-t border-slate-100 px-4 py-1.5 ${desktop ? 'hidden' : 'flex'}`}
       >
-        <ToolLinks
-          pathname={pathname}
-          className="flex w-full gap-1"
-          linkClassName={(active) =>
-            `flex-1 rounded-md py-1.5 text-center text-xs font-semibold ${
-              active ? 'bg-slate-900 text-white' : 'text-slate-600'
-            }`
-          }
-        />
+        {tools.map((tool) => {
+          const active = isToolActive(path, tool.to)
+          return (
+            <LocaleLink
+              key={tool.to}
+              to={tool.to}
+              aria-current={active ? 'page' : undefined}
+              className={`flex-1 rounded-md py-1.5 text-center text-[11px] font-semibold sm:text-xs ${
+                active ? 'bg-slate-900 text-white' : 'text-slate-600'
+              }`}
+            >
+              {tool.label}
+            </LocaleLink>
+          )
+        })}
       </nav>
     </header>
   )

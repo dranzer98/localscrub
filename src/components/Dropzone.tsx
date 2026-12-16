@@ -1,6 +1,7 @@
 import { Check, FileLock2, FileUp, Loader2 } from 'lucide-react'
 import { useRef, useState, type DragEvent, type MouseEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { useI18n } from '../i18n/I18nContext'
+import { LocaleLink } from '../i18n/LocaleLink'
 import { pathForPreset } from '../routes'
 import { WORKFLOW_PRESETS } from '../engine/settings'
 
@@ -25,6 +26,7 @@ export function Dropzone({
   const [dragging, setDragging] = useState(false)
   const dragDepth = useRef(0)
   const busy = loading || sampleLoading
+  const { t } = useI18n()
 
   const handleDrop = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault()
@@ -45,13 +47,13 @@ export function Dropzone({
       {!compact && (
         <div>
           <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-            What are you preparing?
+            {t.dropzone.whatPreparing}
           </p>
-          <div className="flex flex-wrap gap-2" role="navigation" aria-label="Quick-start presets">
+          <div className="flex flex-wrap gap-2" role="navigation" aria-label={t.dropzone.whatPreparing}>
             {WORKFLOW_PRESETS.map((preset) => {
               const active = preset.id === activePresetId
               return (
-                <Link
+                <LocaleLink
                   key={preset.id}
                   to={pathForPreset(preset.id)}
                   title={preset.description}
@@ -64,19 +66,17 @@ export function Dropzone({
                 >
                   {active && <Check className="size-4" />}
                   {preset.label}
-                </Link>
+                </LocaleLink>
               )
             })}
           </div>
           <p className="mt-2 min-h-5 text-sm text-slate-500">
             {WORKFLOW_PRESETS.find((p) => p.id === activePresetId)?.description ??
-              'These set sensible defaults. You can change every option before you download.'}
+              t.dropzone.presetsFallback}
           </p>
           <p className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-600">
-            Example:{' '}
-            <span className="font-medium text-slate-800">
-              bank PDF + ID photo → black out account numbers → download under 2 MB
-            </span>
+            {t.dropzone.example}{' '}
+            <span className="font-medium text-slate-800">{t.dropzone.exampleFlow}</span>
           </p>
         </div>
       )}
@@ -140,23 +140,19 @@ export function Dropzone({
           <p className={`font-semibold text-slate-900 ${compact ? 'text-sm' : 'text-lg'}`}>
             {busy
               ? sampleLoading
-                ? 'Building sample PDF…'
-                : 'Reading files locally…'
+                ? t.dropzone.buildingSample
+                : t.dropzone.reading
               : dragging
-                ? 'Drop to open in your browser'
-                : 'Drop PDFs or images here'}
+                ? t.dropzone.dropNow
+                : t.dropzone.dropHere}
           </p>
-          {!compact && (
-            <p className="mt-1 text-sm text-slate-500">
-              Mix bank-statement PDFs with phone photos of IDs. Photos become PDF pages and location tags are removed. Nothing leaves this device.
-            </p>
-          )}
+          {!compact && <p className="mt-1 text-sm text-slate-500">{t.dropzone.hint}</p>}
         </div>
         {!compact && (
           <>
             <p className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
               <FileLock2 className="size-3.5 text-emerald-600" />
-              Processed in browser memory: no server, no uploads, no tracking
+              {t.dropzone.privacyPill}
             </p>
             <button
               type="button"
@@ -164,7 +160,7 @@ export function Dropzone({
               disabled={busy}
               className="text-sm font-medium text-emerald-700 underline-offset-2 hover:text-emerald-800 hover:underline disabled:opacity-50"
             >
-              Try with a sample PDF
+              {t.dropzone.trySample}
             </button>
           </>
         )}

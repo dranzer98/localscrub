@@ -1,11 +1,11 @@
 import { Download, Film, Loader2, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { FirstVisitTip } from '../components/FirstVisitTip'
 import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
 import { RelatedLinks } from '../components/RelatedLinks'
-import { VIDEO_TIP_STEPS } from '../content/siteCopy'
+import { useI18n } from '../i18n/I18nContext'
+import { LocaleLink } from '../i18n/LocaleLink'
 import { dismissTip } from '../lib/firstVisitTip'
 import { compressVideoFile } from '../engine/ffmpegLoader'
 import { downloadBytes } from '../engine/imageExport'
@@ -20,6 +20,7 @@ const PRESETS = [
 ] as const
 
 export default function CompressVideoPage() {
+  const { t } = useI18n()
   const route = matchToolRoute('/compress-video')
   const inputRef = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<File | null>(null)
@@ -83,16 +84,18 @@ export default function CompressVideoPage() {
       <Header />
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-16 pt-6 sm:px-6 sm:pt-8">
         <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-emerald-700">
-          <Link to="/" className="hover:underline">
+          <LocaleLink to="/" className="hover:underline">
             LocalScrub
-          </Link>{' '}
-          · Video
+          </LocaleLink>{' '}
+          · {t.video.crumb}
         </p>
-        <h1 className="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">{route.h1}</h1>
-        <p className="mt-3 text-base text-slate-600">{route.lead}</p>
+        <h1 className="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+          {t.routes.compressVideo.h1}
+        </h1>
+        <p className="mt-3 text-base text-slate-600">{t.routes.compressVideo.lead}</p>
 
         <div className="mt-6">
-          <FirstVisitTip tipId="video" steps={VIDEO_TIP_STEPS} heading="Three steps to a smaller video" />
+          <FirstVisitTip tipId="video" steps={t.tips.video} heading={t.tips.videoHeading} />
         </div>
 
         <div className="mt-2 space-y-5">
@@ -110,7 +113,7 @@ export default function CompressVideoPage() {
               {file ? <Film className="size-6" /> : <Upload className="size-6" />}
             </span>
             <span className="text-lg font-semibold text-slate-900">
-              {file ? file.name : 'Drop a video or click to browse'}
+              {file ? file.name : t.video.drop}
             </span>
             <span className="text-sm text-slate-500">
               {file
@@ -194,7 +197,7 @@ export default function CompressVideoPage() {
                 ? loadingCore
                   ? 'Loading FFmpeg…'
                   : progress?.label ?? 'Compressing…'
-                : `Compress under ${formatBytes(targetBytes)}`}
+                : `${t.video.compress} · ${formatBytes(targetBytes)}`}
             </button>
 
             {progress && (
