@@ -10,7 +10,7 @@ PRs must keep LocalScrub **100% client-side**:
 - No new external network requests for user files or personal data.
 - Prefer same-origin assets under CSP `default-src 'self'`. If a large engine cannot ship as a static Worker asset (today: FFmpeg core on jsDelivr for video/audio), document the exception clearly and keep user media local.
 - Do not introduce `localStorage` / remote persistence for sanitizer maps, redactionsctions, or clipboard handoffs.
-- Do not use em dashes (`—`) in UI copy or strings; use commas, colons, periods, or parentheses.
+- Do not use em dashes (Unicode U+2014) in UI copy or strings; use commas, colons, periods, or parentheses.
 
 ## Local setup
 
