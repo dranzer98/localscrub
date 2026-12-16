@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
+import { ComparisonTable } from '../components/ComparisonTable'
 import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
 import { FAQS, PDF_STEPS, USE_CASES } from '../content/siteCopy'
@@ -122,6 +123,8 @@ export default function FaqPage() {
             ))}
           </ul>
         </section>
+
+        <ComparisonTable />
 
         <section className="mt-14" aria-labelledby="faq-heading">
           <h2 id="faq-heading" className="text-xl font-semibold tracking-tight text-slate-900">

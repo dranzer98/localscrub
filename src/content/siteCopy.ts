@@ -44,7 +44,7 @@ export const USE_CASES = GOALS.map(({ to, title, body }) => ({ to, title, body }
 export const PDF_STEPS = [
   {
     title: 'Add your files',
-    body: 'Drop PDFs and phone photos into this tab. Photos become PDF pages with location tags removed. Nothing is uploaded.',
+    body: 'Drop PDFs and phone photos into this tab. Audit mode flags fake blackouts, hidden names, and scripts. Nothing is uploaded.',
   },
   {
     title: 'Black out private details',
@@ -90,6 +90,10 @@ export const FAQS: { q: string; a: string }[] = [
   {
     q: 'Does LocalScrub upload my PDF?',
     a: 'No. Every operation runs in your browser with pdf.js and pdf-lib. Once the page has loaded, you can disconnect from the internet and keep working on PDFs and images.',
+  },
+  {
+    q: 'What is Audit mode?',
+    a: 'After you add a PDF, Audit mode runs a quick local check for hidden author names, older file versions, embedded scripts or attachments, and black boxes that still sit over selectable text. It explains why scrubbing helps; it does not upload the file.',
   },
   {
     q: 'How do I redact a bank statement offline?',

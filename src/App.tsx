@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { AuditReportPanel } from './components/AuditReportPanel'
 import { Dropzone } from './components/Dropzone'
 import { ExportPanel } from './components/ExportPanel'
 import { FirstVisitTip } from './components/FirstVisitTip'
@@ -24,6 +25,7 @@ import { PageGrid } from './components/PageGrid'
 import { QualityGateDialog } from './components/QualityGateDialog'
 import { RedactionCanvas } from './components/RedactionCanvas'
 import { RelatedLinks } from './components/RelatedLinks'
+import { auditPdfFiles, type FileAuditReport } from './engine/pdfAudit'
 import { PDF_STEPS } from './content/siteCopy'
 import { nextRotation, rotateBoxClockwise } from './engine/geometry'
 import {
@@ -81,6 +83,8 @@ export default function App() {
   const [loading, setLoading] = useState(false)
   const [sampleLoading, setSampleLoading] = useState(false)
   const [loadErrors, setLoadErrors] = useState<string[]>([])
+  const [auditReports, setAuditReports] = useState<FileAuditReport[]>([])
+  const [auditLoading, setAuditLoading] = useState(false)
   const [editorIndex, setEditorIndex] = useState<number | null>(null)
   const [exporting, setExporting] = useState(false)
   const [progress, setProgress] = useState<ExportProgress | null>(null)
@@ -191,11 +195,13 @@ export default function App() {
 
     setLoading(true)
     setLoadErrors([])
+    const opened: SourceFile[] = []
     let added = 0
     for (const raw of incoming.filter(isSupportedImport)) {
       try {
         const file = isImageFile(raw) && !isPdfFile(raw) ? await imageFileToPdf(raw) : raw
         const { source, pages: newPages } = await loadPdf(file)
+        opened.push(source)
         setFiles((prev) => [...prev, source])
         setPages((prev) => [...prev, ...newPages])
         added++
@@ -212,6 +218,18 @@ export default function App() {
     if (added > 0) {
       setResult(null)
       setStep((s) => (s === 'upload' ? 'organize' : s))
+      setAuditLoading(true)
+      try {
+        const fresh = await auditPdfFiles(opened)
+        setAuditReports((prev) => {
+          const kept = prev.filter((r) => !fresh.some((f) => f.fileId === r.fileId))
+          return [...kept, ...fresh]
+        })
+      } catch (error) {
+        console.error(error)
+      } finally {
+        setAuditLoading(false)
+      }
     }
   }, [])
 
@@ -221,6 +239,7 @@ export default function App() {
       if (target) void destroyPdf(target)
       setFiles((prev) => prev.filter((f) => f.id !== fileId))
       setPages((prev) => prev.filter((p) => p.fileId !== fileId))
+      setAuditReports((prev) => prev.filter((r) => r.fileId !== fileId))
       setResult(null)
     },
     [files],
@@ -235,6 +254,8 @@ export default function App() {
     setResult(null)
     setExportError(null)
     setLoadErrors([])
+    setAuditReports([])
+    setAuditLoading(false)
     setEditorIndex(null)
     setStep('upload')
   }, [files, revokeThumb])
@@ -620,6 +641,8 @@ export default function App() {
                 onGoExport={() => setStep('export')}
               />
             )}
+            <AuditReportPanel reports={auditReports} loading={auditLoading} />
+
             <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Arrange &amp; redact</h1>

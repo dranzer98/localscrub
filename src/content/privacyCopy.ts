@@ -24,3 +24,58 @@ export const PRIVACY_SECTIONS = [
     body: 'It is not a government or bank portal. Size and crop presets are helpers for common rules; always confirm official instructions before you file. It does not guarantee every portal will accept every file.',
   },
 ] as const
+
+/** Everyday comparison — not a legal claim about every product feature. */
+export const COMPARISON_COLUMNS = [
+  'LocalScrub',
+  'Adobe Acrobat online tools',
+  'Smallpdf',
+  'iLovePDF',
+] as const
+
+export const COMPARISON_ROWS = [
+  {
+    label: 'Where does your file go?',
+    values: [
+      'Stays in this browser tab',
+      'Typically uploaded to their servers to process',
+      'Uploaded to their cloud to process',
+      'Uploaded to their cloud to process',
+    ],
+  },
+  {
+    label: 'Do you need an account?',
+    values: ['No', 'Often yes for full use', 'Often yes for full use', 'Often yes for full use'],
+  },
+  {
+    label: 'Can you read the code?',
+    values: [
+      'Yes — open source (MIT)',
+      'No — closed product',
+      'No — closed product',
+      'No — closed product',
+    ],
+  },
+  {
+    label: 'Bytes sent from your PDF?',
+    values: ['0 — never uploaded', 'The file is sent to process', 'The file is sent to process', 'The file is sent to process'],
+  },
+  {
+    label: 'Extra browser lock-down?',
+    values: [
+      'Yes — strict page rules (CSP) keep work on-device',
+      'Their own web app rules',
+      'Their own web app rules',
+      'Their own web app rules',
+    ],
+  },
+  {
+    label: 'Best when you…',
+    values: [
+      'Want redaction and scrubbing without trusting a cloud',
+      'Already live in Adobe’s world and accept cloud processing',
+      'Want quick cloud conversions and accept an upload',
+      'Want quick cloud conversions and accept an upload',
+    ],
+  },
+] as const
