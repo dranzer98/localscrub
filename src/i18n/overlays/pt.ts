@@ -106,10 +106,27 @@ const overlay = {
   },
   "image": {
     "crumb": "Imagens",
-    "openPhoto": "Largue uma foto ou prima Ctrl+V",
-    "pasteHint": "Ctrl+V a partir da área de transferência",
+    "openPhoto": "Largue uma foto ou imagem, ou prima Ctrl+V",
+    "pasteHint": "Ou cole com Ctrl+V a partir da área de transferência",
     "copyClipboard": "Copiar imagem limpa para a área de transferência",
-    "autoScan": "Analisar captura em busca de segredos e PII"
+    "autoScan": "Analisar imagem em busca de segredos e PII"
+  },
+  "tips": {
+    "imageHeading": "Três passos para uma imagem limpa",
+    "image": [
+      {
+        "title": "Abra uma foto ou cole uma imagem",
+        "body": "Escolha um JPG, PNG ou WebP, ou prima Ctrl+V depois de copiar uma captura. Nada é enviado."
+      },
+      {
+        "title": "Análise automática ou arraste para desfoque",
+        "body": "Execute OCR local para e-mails, telefones e chaves API, ou desenhe caixas à mão. Também pode cortar e limpar GPS."
+      },
+      {
+        "title": "Copie limpo ou descarregue",
+        "body": "Copie a imagem limpa para a área de transferência para Slack/Discord, ou descarregue um ficheiro."
+      }
+    ]
   },
   "text": {
     "crumb": "Texto e IA",
@@ -135,9 +152,9 @@ const overlay = {
     },
     "scrubImage": {
       "title": "Ferramentas de privacidade de imagens offline | LocalScrub",
-      "description": "Desfoque segredos em fotos ou capturas, remova GPS e copie uma imagem limpa. Cole com Ctrl+V. Sem uploads.",
-      "h1": "Cole uma captura, desfoque segredos e copie uma imagem limpa.",
-      "lead": "Faça uma captura, prima Ctrl+V, analise e-mails, telefones e chaves API, desfoque o necessário, limpe GPS e copie a imagem limpa para Slack, Discord ou X, sem enviar nada."
+      "description": "Desfoque segredos em fotos e capturas, remova GPS e copie uma imagem limpa. Cole com Ctrl+V. Sem uploads.",
+      "h1": "Desfoque segredos em fotos e capturas e partilhe uma imagem limpa.",
+      "lead": "Abra um JPG, PNG ou WebP do seu dispositivo, ou cole com Ctrl+V. Opcionalmente analise e-mails, telefones, SSN, cartões e chaves API, desfoque o necessário, limpe GPS e tags da câmara, depois descarregue ou copie uma imagem limpa para Slack, Discord ou X. Nada é enviado."
     },
     "scrubLink": {
       "title": "Remova tags de rastreio de links offline | LocalScrub",

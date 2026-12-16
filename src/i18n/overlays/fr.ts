@@ -106,10 +106,27 @@ const overlay = {
   },
   "image": {
     "crumb": "Images",
-    "openPhoto": "Déposez une photo ou appuyez sur Ctrl+V",
-    "pasteHint": "Coller avec Ctrl+V depuis le presse-papiers",
+    "openPhoto": "Déposez une photo ou une image, ou appuyez sur Ctrl+V",
+    "pasteHint": "Ou collez avec Ctrl+V depuis le presse-papiers",
     "copyClipboard": "Copier l’image propre dans le presse-papiers",
-    "autoScan": "Analyser la capture pour secrets et PII"
+    "autoScan": "Analyser l’image pour secrets et PII"
+  },
+  "tips": {
+    "imageHeading": "Trois étapes pour une image nettoyée",
+    "image": [
+      {
+        "title": "Ouvrez une photo ou collez une image",
+        "body": "Choisissez un JPG, PNG ou WebP, ou appuyez sur Ctrl+V après avoir copié une capture. Rien n’est envoyé."
+      },
+      {
+        "title": "Scan auto ou glissez pour flouter",
+        "body": "Lancez un OCR local pour e-mails, téléphones et clés API, ou dessinez des zones à la main. Recadrez et retirez le GPS aussi."
+      },
+      {
+        "title": "Copiez propre ou téléchargez",
+        "body": "Copiez l’image nettoyée dans le presse-papiers pour Slack/Discord, ou téléchargez un fichier."
+      }
+    ]
   },
   "text": {
     "crumb": "Texte et IA",
@@ -135,9 +152,9 @@ const overlay = {
     },
     "scrubImage": {
       "title": "Outils de confidentialité image hors ligne | LocalScrub",
-      "description": "Floutez des secrets dans des photos ou captures, retirez le GPS et copiez une image propre. Collez avec Ctrl+V. Sans envoi.",
-      "h1": "Collez une capture, floutez les secrets et copiez une image propre.",
-      "lead": "Faites une capture, appuyez sur Ctrl+V, scannez e-mails, téléphones et clés API, floutez le nécessaire, nettoyez le GPS, puis copiez l’image propre dans Slack, Discord ou X, sans rien envoyer."
+      "description": "Floutez des secrets dans des photos et captures, retirez le GPS et copiez une image propre. Collez avec Ctrl+V. Sans envoi.",
+      "h1": "Floutez des secrets dans photos et captures, puis partagez une image propre.",
+      "lead": "Ouvrez un JPG, PNG ou WebP depuis votre appareil, ou collez avec Ctrl+V. Optionnellement scannez e-mails, téléphones, SSN, cartes et clés API, floutez le nécessaire, retirez GPS et balises appareil, puis téléchargez ou copiez une image propre dans Slack, Discord ou X. Rien n’est envoyé."
     },
     "scrubLink": {
       "title": "Retirez les tags de tracking des liens hors ligne | LocalScrub",

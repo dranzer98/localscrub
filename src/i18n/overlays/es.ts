@@ -106,10 +106,27 @@ const overlay = {
   },
   "image": {
     "crumb": "Imágenes",
-    "openPhoto": "Suelta una foto o pulsa Ctrl+V",
-    "pasteHint": "Pegar con Ctrl+V desde el portapapeles",
+    "openPhoto": "Suelta una foto o imagen, o pulsa Ctrl+V",
+    "pasteHint": "O pega con Ctrl+V desde el portapapeles",
     "copyClipboard": "Copiar imagen limpia al portapapeles",
-    "autoScan": "Escanear captura en busca de secretos y PII"
+    "autoScan": "Escanear imagen en busca de secretos y PII"
+  },
+  "tips": {
+    "imageHeading": "Tres pasos para una imagen limpia",
+    "image": [
+      {
+        "title": "Abre una foto o pega una imagen",
+        "body": "Elige un JPG, PNG o WebP, o pulsa Ctrl+V tras copiar una captura. Nada se sube."
+      },
+      {
+        "title": "Escaneo automático o arrastra para difuminar",
+        "body": "Ejecuta un OCR local para correos, teléfonos y claves API, o dibuja cajas a mano. También puedes recortar y quitar el GPS."
+      },
+      {
+        "title": "Copia limpia o descarga",
+        "body": "Copia la imagen limpia al portapapeles para Slack/Discord, o descarga un archivo."
+      }
+    ]
   },
   "text": {
     "crumb": "Texto e IA",
@@ -135,9 +152,9 @@ const overlay = {
     },
     "scrubImage": {
       "title": "Herramientas de privacidad de imágenes sin conexión | LocalScrub",
-      "description": "Difumina secretos en fotos o capturas, quita el GPS y copia una imagen limpia. Pega con Ctrl+V. Sin subidas.",
-      "h1": "Pega una captura, difumina secretos y copia una imagen limpia.",
-      "lead": "Haz una captura, pulsa Ctrl+V, escanea correos, teléfonos y claves API, difumina lo necesario, limpia GPS y copia la imagen limpia a Slack, Discord o X, sin subir nada."
+      "description": "Difumina secretos en fotos y capturas, quita el GPS y copia una imagen limpia. Pega con Ctrl+V. Sin subidas.",
+      "h1": "Difumina secretos en fotos y capturas, y comparte una imagen limpia.",
+      "lead": "Abre un JPG, PNG o WebP desde tu dispositivo, o pega con Ctrl+V. Opcionalmente escanea correos, teléfonos, SSN, tarjetas y claves API, difumina lo necesario, limpia GPS y etiquetas de cámara, y descarga o copia una imagen limpia a Slack, Discord o X. Nada se sube."
     },
     "scrubLink": {
       "title": "Quita etiquetas de rastreo de enlaces sin conexión | LocalScrub",

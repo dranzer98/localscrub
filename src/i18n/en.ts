@@ -225,16 +225,16 @@ const en: Messages = {
   },
   image: {
     crumb: 'Images',
-    openPhoto: 'Drop a photo or press Ctrl+V',
+    openPhoto: 'Drop a photo or image, or press Ctrl+V',
     dropHint: 'JPG, PNG, or WebP · crop, blur, remove location · stays in this tab',
-    pasteHint: 'Ctrl+V paste from clipboard',
+    pasteHint: 'Or paste with Ctrl+V from the clipboard',
     download: 'Download scrubbed image',
     scrubbing: 'Scrubbing…',
     copyClipboard: 'Copy clean image to clipboard',
     copying: 'Copying…',
     copied: 'Clean image copied. Paste it into Slack, Discord, Reddit, or X.',
     copyFailed: 'Clipboard copy failed. Try Download instead, or allow clipboard permission.',
-    autoScan: 'Auto-scan screenshot for secrets & PII',
+    autoScan: 'Auto-scan image for secrets & PII',
     scanning: 'Scanning locally…',
     scanEmpty: 'No emails, phones, SSNs, cards, IPs, or API-key patterns found.',
     scanFound: 'Added {count} blur region(s) from local OCR. Review before copying.',
@@ -337,7 +337,7 @@ const en: Messages = {
   related: 'Related tasks',
   tips: {
     pdfHeading: 'Three steps to a clean PDF',
-    imageHeading: 'Three steps to a scrubbed photo',
+    imageHeading: 'Three steps to a scrubbed image',
     videoHeading: 'Three steps to a smaller video',
     neverLeave: 'Files never leave this tab. Nothing is uploaded to a server.',
     gotIt: 'Got it, hide this tip',
@@ -357,8 +357,8 @@ const en: Messages = {
     ],
     image: [
       {
-        title: 'Paste or open a screenshot',
-        body: 'Press Ctrl+V after a system screenshot, or choose a JPG/PNG/WebP. Nothing is uploaded.',
+        title: 'Open a photo or paste an image',
+        body: 'Choose a JPG, PNG, or WebP, or press Ctrl+V after copying a screenshot. Nothing is uploaded.',
       },
       {
         title: 'Auto-scan or drag to blur',
@@ -391,7 +391,7 @@ const en: Messages = {
     },
     {
       q: 'How does the image studio work?',
-      a: 'Paste a screenshot with Ctrl+V on the image studio (or the homepage). Optionally run a local OCR scan for emails, phones, SSNs, cards, and API-key prefixes, blur those regions, then copy a clean image back to your clipboard.',
+      a: 'Open a photo or paste an image with Ctrl+V on the image studio (or the homepage). Optionally run a local OCR scan for emails, phones, SSNs, cards, and API-key prefixes, blur those regions, then copy a clean image back to your clipboard.',
     },
     {
       q: 'Is the AI prompt sanitizer reversible?',
@@ -518,10 +518,10 @@ const en: Messages = {
     scrubImage: {
       title: 'Offline image privacy tools | LocalScrub',
       description:
-        'Blur secrets in photos or screenshots, strip GPS, and copy a clean image back to your clipboard. Paste with Ctrl+V. Zero uploads.',
-      h1: 'Paste a screenshot, blur secrets, and copy a clean image back.',
+        'Blur secrets in photos and screenshots, strip GPS, and copy a clean image. Paste with Ctrl+V. Zero uploads.',
+      h1: 'Blur secrets in photos and screenshots, then share a clean image.',
       lead:
-        'Take a screenshot, press Ctrl+V here, optionally auto-scan for emails, phones, SSNs, cards, and API keys, blur what matters, wipe GPS/camera tags, then download or copy the clean PNG/JPEG straight into Slack, Discord, or X, without uploading anything.',
+        'Open a JPG, PNG, or WebP from your device, or paste with Ctrl+V. Optionally scan for emails, phones, SSNs, cards, and API keys, blur what matters, wipe GPS and camera tags, then download or copy a clean image into Slack, Discord, or X. Nothing is uploaded.',
     },
     scrubText: {
       title: 'Sanitize logs and AI prompts offline | LocalScrub',

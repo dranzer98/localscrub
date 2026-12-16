@@ -106,10 +106,27 @@ const overlay = {
   },
   "image": {
     "crumb": "Bilder",
-    "openPhoto": "Foto ablegen oder Ctrl+V drücken",
-    "pasteHint": "Ctrl+V aus der Zwischenablage",
+    "openPhoto": "Foto oder Bild ablegen, oder Ctrl+V",
+    "pasteHint": "Oder mit Ctrl+V aus der Zwischenablage einfügen",
     "copyClipboard": "Sauberes Bild in Zwischenablage kopieren",
-    "autoScan": "Screenshot auf Geheimnisse & PII scannen"
+    "autoScan": "Bild auf Geheimnisse & PII scannen"
+  },
+  "tips": {
+    "imageHeading": "Drei Schritte zu einem bereinigten Bild",
+    "image": [
+      {
+        "title": "Foto öffnen oder Bild einfügen",
+        "body": "Wählen Sie ein JPG, PNG oder WebP, oder drücken Sie Ctrl+V nach dem Kopieren eines Screenshots. Nichts wird hochgeladen."
+      },
+      {
+        "title": "Auto-Scan oder zum Verwischen ziehen",
+        "body": "Lokalen OCR-Scan für E-Mails, Telefone und API-Schlüssel starten, oder Unschärfe-Boxen von Hand ziehen. Zuschneiden und GPS wischen geht auch."
+      },
+      {
+        "title": "Sauber kopieren oder herunterladen",
+        "body": "Kopieren Sie das bereinigte Bild zurück in die Zwischenablage für Slack/Discord, oder laden Sie eine Datei herunter."
+      }
+    ]
   },
   "text": {
     "crumb": "Text & KI",
@@ -135,9 +152,9 @@ const overlay = {
     },
     "scrubImage": {
       "title": "Offline-Bild-Datenschutz-Tools | LocalScrub",
-      "description": "Geheimnisse in Fotos oder Screenshots unscharf machen, GPS entfernen und ein sauberes Bild kopieren. Mit Ctrl+V einfügen. Keine Uploads.",
-      "h1": "Screenshot einfügen, Geheimnisse unscharf machen, sauberes Bild kopieren.",
-      "lead": "Screenshot erstellen, Ctrl+V, E-Mails/Telefone/API-Schlüssel scannen, unscharf machen, GPS wischen, dann sauberes Bild in Slack, Discord oder X einfügen, ohne Upload."
+      "description": "Geheimnisse in Fotos und Screenshots unscharf machen, GPS entfernen und ein sauberes Bild kopieren. Mit Ctrl+V einfügen. Keine Uploads.",
+      "h1": "Geheimnisse in Fotos und Screenshots unscharf machen und ein sauberes Bild teilen.",
+      "lead": "Öffnen Sie ein JPG, PNG oder WebP von Ihrem Gerät, oder fügen Sie mit Ctrl+V ein. Optional E-Mails, Telefone, SSN, Karten und API-Schlüssel scannen, unscharf machen, GPS und Kamera-Tags wischen, dann herunterladen oder ein sauberes Bild in Slack, Discord oder X kopieren. Nichts wird hochgeladen."
     },
     "scrubLink": {
       "title": "Tracking-Tags aus Links offline entfernen | LocalScrub",
