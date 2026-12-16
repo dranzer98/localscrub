@@ -1,0 +1,124 @@
+import type { Messages } from '../types'
+
+/** Nested partial overlay merged onto the base catalog. */
+const overlay = {
+  "nav": {
+    "images": "Capturas",
+    "text": "Texto / IA",
+    "video": "Vídeo"
+  },
+  "tagline": "Firewall de privacidade antes de partilhar",
+  "home": {
+    "firewallLabel": "Firewall de privacidade pré-partilha",
+    "scrubPhoto": "Proteger uma captura",
+    "scrubText": "Sanitizar texto para IA",
+    "pasteHint": "Dica: Ctrl+V uma captura aqui para abrir o protetor, ou cole texto para sanitizar antes da IA.",
+    "pasteTextTitle": "Texto detetado na área de transferência.",
+    "pasteTextBody": "Abra o sanitizador para mascarar e-mails, telefones, IPs e chaves API antes de colar num chat de IA.",
+    "pasteTextCta": "Sanitizar este texto",
+    "pasteDismiss": "Dispensar",
+    "toolsHeading": "Quatro formas de travar um vazamento antes de enviar",
+    "tools": [
+      {
+        "to": "/scrub-image",
+        "title": "Capturas e imagens",
+        "body": "Ctrl+V numa captura, analise segredos, desfoque, limpe GPS e copie uma imagem limpa para a área de transferência.",
+        "cta": "Abrir guarda de capturas"
+      },
+      {
+        "to": "/scrub-text",
+        "title": "Sanitizador de texto e IA",
+        "body": "Mascare PII e chaves API em logs ou prompts antes do ChatGPT ou Claude, depois restaure os valores reais localmente.",
+        "cta": "Abrir sanitizador de texto"
+      },
+      {
+        "to": "/pdf",
+        "title": "Pipeline de privacidade PDF",
+        "body": "Redação destrutiva, limpeza de metadados, foto para PDF e compressão para portais—sem enviar o pacote.",
+        "cta": "Abrir estúdio PDF"
+      },
+      {
+        "to": "/compress-video",
+        "title": "Compressor de vídeo",
+        "body": "Reduza clips MP4 e MOV sob limites do Discord ou e-mail. A codificação fica neste navegador.",
+        "cta": "Abrir ferramenta de vídeo"
+      }
+    ],
+    "goals": [
+      {
+        "to": "/scrub-image",
+        "title": "Desfoque segredos num screenshot antes de publicar",
+        "body": "Cole de Win+Shift+S ou Cmd+Shift+4, analise e-mails e chaves API e copie uma imagem limpa para o Slack ou Discord.",
+        "cta": "Abrir guarda de capturas"
+      },
+      {
+        "to": "/scrub-text",
+        "title": "Sanitize um log antes de colar numa IA",
+        "body": "Troque e-mails, IPs e chaves por tokens reversíveis, copie o texto seguro para o ChatGPT e re-hidrate a resposta aqui.",
+        "cta": "Abrir sanitizador de texto"
+      },
+      {
+        "to": "/apartment-application-packet",
+        "title": "Preparar um pacote de arrendamento ou empréstimo",
+        "body": "Combine PDFs bancários com fotos de ID, oculte números de conta e reduza o ficheiro para o portal.",
+        "cta": "Começar pacote de arrendamento"
+      },
+      {
+        "to": "/resume-privacy-scrub",
+        "title": "Limpar um currículo antes de candidatar-se",
+        "body": "Remova quem criou o ficheiro e com que app, mantendo o texto selecionável para portais de emprego.",
+        "cta": "Limpar um currículo"
+      },
+      {
+        "to": "/compress-pdf-under-2mb",
+        "title": "Reduzir um PDF sob um limite de tamanho",
+        "body": "Cumpra um teto de envio personalizado (predefinição 2 MB) com pré-visualização de qualidade.",
+        "cta": "Definir um limite de tamanho"
+      },
+      {
+        "to": "/compress-video",
+        "title": "Reduzir um vídeo para Discord ou e-mail",
+        "body": "Comprima MP4 ou MOV sob limites comuns. A codificação corre aqui; o clip não é enviado.",
+        "cta": "Abrir ferramenta de vídeo"
+      }
+    ]
+  },
+  "image": {
+    "crumb": "Capturas e imagens",
+    "openPhoto": "Largue uma foto ou prima Ctrl+V",
+    "pasteHint": "Ctrl+V a partir da área de transferência",
+    "copyClipboard": "Copiar imagem limpa para a área de transferência",
+    "autoScan": "Analisar captura em busca de segredos e PII"
+  },
+  "text": {
+    "crumb": "Texto e IA",
+    "reset": "Repor sessão",
+    "openFile": "Abrir .txt / .log / .csv",
+    "step1": "Passo 1 — Sanitizar antes de enviar",
+    "copySanitized": "Copiar texto sanitizado",
+    "step2": "Passo 2 — Re-hidratar a resposta da IA",
+    "copyRestored": "Copiar texto restaurado"
+  },
+  "routes": {
+    "home": {
+      "title": "Pare de vazar dados privados antes de enviar | LocalScrub",
+      "description": "Firewall de privacidade: cole capturas, limpe PDFs, sanitize logs para IA e remova GPS de fotos—no navegador, sem uploads.",
+      "h1": "Pare de vazar dados privados antes de enviar.",
+      "lead": "Cole uma captura, limpe um PDF, sanitize logs para IA ou remova GPS de fotos—o LocalScrub encontra e destrói metadados e dados pessoais no seu navegador antes de partilhar."
+    },
+    "scrubText": {
+      "title": "Sanitize logs e prompts de IA offline | LocalScrub",
+      "description": "Mascare e-mails, telefones, IPs, SSN, cartões e chaves API em logs ou prompts antes do ChatGPT ou Claude. Restaure respostas localmente. Sem uploads.",
+      "h1": "Sanitize texto para IA e restaure os valores reais localmente.",
+      "lead": "Cole logs, JSON, CSV ou um prompt. O LocalScrub troca dados sensíveis por tokens reversíveis como [EMAIL_1]. Copie o texto limpo para a IA e cole a resposta aqui para restaurar os originais."
+    },
+    "scrubImage": {
+      "title": "Guarda de capturas da área de transferência | LocalScrub",
+      "description": "Cole uma captura com Ctrl+V, analise segredos e PII, desfoque localmente, remova GPS e copie uma imagem limpa. Sem uploads.",
+      "h1": "Cole uma captura, desfoque segredos e copie uma imagem limpa.",
+      "lead": "Faça uma captura, prima Ctrl+V, analise e-mails, telefones e chaves API, desfoque o necessário, limpe GPS e copie a imagem limpa para Slack, Discord ou X—sem enviar nada."
+    }
+  }
+}
+
+export default overlay as Partial<Messages>

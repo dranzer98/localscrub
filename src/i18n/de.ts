@@ -1,6 +1,8 @@
 import type { Messages } from './types'
 
-const de: Messages = {
+// Partial overlays merged onto English in translations.ts
+
+const de = {
   loading: 'LocalScrub wird geladen…',
   nav: {
     pdf: 'PDF',
@@ -36,64 +38,6 @@ const de: Messages = {
     faqHeading: 'Kurze Antworten',
     seeAllFaqs: 'Alle FAQs ansehen',
     startLease: 'Mit einem Mietpaket starten',
-    tools: [
-      {
-        to: '/pdf',
-        title: 'PDF-Studio',
-        body: 'Schwärzen Sie private Texte, verbinden Sie Kontoauszüge mit Handyfotos, verkleinern Sie unter Portal-Limits und exportieren Sie Bild-ZIPs.',
-        cta: 'PDF-Studio öffnen',
-      },
-      {
-        to: '/scrub-image',
-        title: 'Bild-Studio',
-        body: 'Entfernen Sie Standortdaten aus Fotos, schneiden Sie auf gängige Formularformate zu, verwischen Sie Gesichter oder Etiketten und treffen Sie weiche Dateigrößen-Ziele.',
-        cta: 'Bild-Studio öffnen',
-      },
-      {
-        to: '/compress-video',
-        title: 'Video komprimieren',
-        body: 'Verkleinern Sie MP4- und MOV-Clips unter Discord- oder E-Mail-Limits. Die Kodierung bleibt in diesem Browser.',
-        cta: 'Video-Tool öffnen',
-      },
-    ],
-    goals: [
-      {
-        to: '/apartment-application-packet',
-        title: 'Miet- oder Kreditpaket vorbereiten',
-        body: 'Kombinieren Sie Bank-PDFs mit Handyfotos von Ausweisen, schwärzen Sie Kontonummern und verkleinern Sie die Datei für das Portal.',
-        cta: 'Mietpaket starten',
-      },
-      {
-        to: '/resume-privacy-scrub',
-        title: 'Lebenslauf vor der Bewerbung bereinigen',
-        body: 'Entfernen Sie, wer die Datei erstellt hat und welche App sie geschrieben hat – Text bleibt für Jobportale auswählbar.',
-        cta: 'Lebenslauf bereinigen',
-      },
-      {
-        to: '/compress-pdf-under-2mb',
-        title: 'PDF unter Größenlimit verkleinern',
-        body: 'Erreichen Sie ein eigenes Upload-Limit (Standard 2 MB) mit Qualitätsvorschau, bevor etwas zu aggressiv wird.',
-        cta: 'Größenlimit setzen',
-      },
-      {
-        to: '/scrub-pdf-metadata',
-        title: 'Versteckte PDF-Details entfernen',
-        body: 'Löschen Sie Autor, Software und Daten aus einem neu aufgebauten PDF. Die Datei verlässt diesen Browser nie.',
-        cta: 'Dateiinfo entfernen',
-      },
-      {
-        to: '/scrub-image',
-        title: 'Standort aus einem Foto entfernen',
-        body: 'Löschen Sie GPS- und Kamera-Tags, schneiden Sie auf gängige Formularformate zu und verwischen Sie Gesichter oder Etiketten vor dem Posten oder Einreichen.',
-        cta: 'Bild-Studio öffnen',
-      },
-      {
-        to: '/compress-video',
-        title: 'Video für Discord oder E-Mail verkleinern',
-        body: 'Komprimieren Sie MP4 oder MOV unter gängige Limits. Die Kodierung läuft hier; der Clip wird nie hochgeladen.',
-        cta: 'Video-Tool öffnen',
-      },
-    ],
   },
   faqPage: {
     help: 'Hilfe',
@@ -386,4 +330,4 @@ const de: Messages = {
   },
 }
 
-export default de
+export default de as Partial<Messages>

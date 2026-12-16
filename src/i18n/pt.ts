@@ -1,6 +1,8 @@
 import type { Messages } from './types'
 
-const pt: Messages = {
+// Partial overlays merged onto English in translations.ts
+
+const pt = {
   loading: 'Carregando LocalScrub…',
   nav: {
     pdf: 'PDF',
@@ -36,64 +38,6 @@ const pt: Messages = {
     faqHeading: 'Respostas rápidas',
     seeAllFaqs: 'Ver todas as perguntas',
     startLease: 'Começar com um pacote de aluguel',
-    tools: [
-      {
-        to: '/pdf',
-        title: 'Estúdio PDF',
-        body: 'Tape texto privado, una extratos com fotos do celular, reduza abaixo do limite do portal e exporte ZIPs de imagens.',
-        cta: 'Abrir estúdio PDF',
-      },
-      {
-        to: '/scrub-image',
-        title: 'Estúdio de imagens',
-        body: 'Remova a localização das fotos, recorte para tamanhos comuns de formulários, desfoque rostos ou etiquetas e atinja metas leves de tamanho.',
-        cta: 'Abrir estúdio de imagens',
-      },
-      {
-        to: '/compress-video',
-        title: 'Comprimir vídeo',
-        body: 'Reduza clips MP4 e MOV abaixo dos limites do Discord ou do e-mail. A codificação fica neste navegador.',
-        cta: 'Abrir ferramenta de vídeo',
-      },
-    ],
-    goals: [
-      {
-        to: '/apartment-application-packet',
-        title: 'Preparar um pacote de aluguel ou empréstimo',
-        body: 'Combine PDFs do banco com fotos de documentos, tape números de conta e reduza o arquivo para o portal.',
-        cta: 'Começar pacote de aluguel',
-      },
-      {
-        to: '/resume-privacy-scrub',
-        title: 'Limpar um currículo antes de se candidatar',
-        body: 'Remova quem criou o arquivo e qual app o gravou, mantendo o texto selecionável para portais de emprego.',
-        cta: 'Limpar um currículo',
-      },
-      {
-        to: '/compress-pdf-under-2mb',
-        title: 'Reduzir um PDF abaixo de um limite de tamanho',
-        body: 'Atinja um teto de upload personalizado (padrão 2 MB) com prévia de qualidade antes de qualquer coisa agressiva demais.',
-        cta: 'Definir um limite de tamanho',
-      },
-      {
-        to: '/scrub-pdf-metadata',
-        title: 'Remover detalhes ocultos do PDF',
-        body: 'Limpe autor, software e datas de um PDF reconstruído. O arquivo nunca sai deste navegador.',
-        cta: 'Remover info do arquivo',
-      },
-      {
-        to: '/scrub-image',
-        title: 'Remover localização de uma foto',
-        body: 'Apague GPS e tags da câmera, recorte para tamanhos comuns de formulários e desfoque rostos ou etiquetas antes de postar ou enviar.',
-        cta: 'Abrir estúdio de imagens',
-      },
-      {
-        to: '/compress-video',
-        title: 'Reduzir um vídeo para Discord ou e-mail',
-        body: 'Comprima MP4 ou MOV abaixo de tetos comuns. A codificação roda aqui; o clip nunca é enviado.',
-        cta: 'Abrir ferramenta de vídeo',
-      },
-    ],
   },
   faqPage: {
     help: 'Ajuda',
@@ -386,4 +330,4 @@ const pt: Messages = {
   },
 }
 
-export default pt
+export default pt as Partial<Messages>

@@ -6,11 +6,11 @@ import { LanguageSwitcher } from './LanguageSwitcher'
 
 function useIsDesktopNav() {
   const [desktop, setDesktop] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia('(min-width: 640px)').matches : true,
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 768px)').matches : true,
   )
 
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 640px)')
+    const mq = window.matchMedia('(min-width: 768px)')
     const onChange = () => setDesktop(mq.matches)
     onChange()
     mq.addEventListener('change', onChange)
@@ -39,11 +39,10 @@ export function Header() {
   const desktop = useIsDesktopNav()
 
   const tools = [
-    { to: '/pdf', label: t.nav.pdf },
     { to: '/scrub-image', label: t.nav.images },
+    { to: '/scrub-text', label: t.nav.text },
+    { to: '/pdf', label: t.nav.pdf },
     { to: '/compress-video', label: t.nav.video },
-    { to: '/faq', label: t.nav.faq },
-    { to: '/privacy', label: t.nav.privacy },
   ] as const
 
   return (
@@ -119,7 +118,7 @@ export function Header() {
               key={tool.to}
               to={tool.to}
               aria-current={active ? 'page' : undefined}
-              className={`flex-1 rounded-md py-1.5 text-center text-xs font-semibold ${
+              className={`flex-1 rounded-md py-1.5 text-center text-[11px] font-semibold sm:text-xs ${
                 active ? 'bg-slate-900 text-white' : 'text-slate-600'
               }`}
             >

@@ -12,6 +12,7 @@ dist
 dist-ssr
 *.local
 public/pdfjs
+public/tesseract
 test-artifacts
 
 # Editor directories and files

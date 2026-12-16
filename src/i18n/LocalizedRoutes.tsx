@@ -13,6 +13,7 @@ const HomePage = lazy(() => import('../pages/HomePage'))
 const FaqPage = lazy(() => import('../pages/FaqPage'))
 const PrivacyPage = lazy(() => import('../pages/PrivacyPage'))
 const ScrubImagePage = lazy(() => import('../pages/ScrubImagePage'))
+const ScrubTextPage = lazy(() => import('../pages/ScrubTextPage'))
 const CompressVideoPage = lazy(() => import('../pages/CompressVideoPage'))
 
 /**
@@ -40,6 +41,7 @@ function StrippedRoutes() {
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/scrub-image" element={<ScrubImagePage />} />
+        <Route path="/scrub-text" element={<ScrubTextPage />} />
         <Route path="/compress-video" element={<CompressVideoPage />} />
         <Route path="/scrub-pdf" element={<LocalizedRedirect to="/pdf" />} />
         <Route path="*" element={<App />} />

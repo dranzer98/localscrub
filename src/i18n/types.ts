@@ -27,6 +27,7 @@ export interface Messages {
   nav: {
     pdf: string
     images: string
+    text: string
     video: string
     faq: string
     privacy: string
@@ -46,9 +47,16 @@ export interface Messages {
     languages: string
   }
   home: {
+    firewallLabel: string
     scrubPdf: string
     scrubPhoto: string
+    scrubText: string
     readFaq: string
+    pasteHint: string
+    pasteTextTitle: string
+    pasteTextBody: string
+    pasteTextCta: string
+    pasteDismiss: string
     goalsHeading: string
     goalsLead: string
     toolsHeading: string
@@ -151,8 +159,44 @@ export interface Messages {
   image: {
     crumb: string
     openPhoto: string
+    dropHint: string
+    pasteHint: string
     download: string
     scrubbing: string
+    copyClipboard: string
+    copying: string
+    copied: string
+    copyFailed: string
+    autoScan: string
+    scanning: string
+    scanEmpty: string
+    scanFound: string
+    scanFailed: string
+  }
+  text: {
+    crumb: string
+    reset: string
+    openFile: string
+    badFile: string
+    copyFailed: string
+    step1: string
+    step1Lead: string
+    customWords: string
+    customPlaceholder: string
+    inputLabel: string
+    dropHint: string
+    inputPlaceholder: string
+    outputLabel: string
+    copySanitized: string
+    copied: string
+    step2: string
+    step2Lead: string
+    aiReplyLabel: string
+    aiReplyPlaceholder: string
+    restoredLabel: string
+    copyRestored: string
+    needMap: string
+    privacyNote: string
   }
   video: {
     crumb: string
@@ -182,6 +226,7 @@ export interface Messages {
     metadata: RouteCopy
     compressPdf: RouteCopy
     scrubImage: RouteCopy
+    scrubText: RouteCopy
     compressVideo: RouteCopy
   }
 }

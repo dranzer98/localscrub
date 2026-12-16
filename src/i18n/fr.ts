@@ -1,6 +1,8 @@
 import type { Messages } from './types'
 
-const fr: Messages = {
+// Partial overlays merged onto English in translations.ts
+
+const fr = {
   loading: 'Chargement de LocalScrub…',
   nav: {
     pdf: 'PDF',
@@ -36,64 +38,6 @@ const fr: Messages = {
     faqHeading: 'Réponses rapides',
     seeAllFaqs: 'Voir toute la FAQ',
     startLease: 'Commencer par un dossier de location',
-    tools: [
-      {
-        to: '/pdf',
-        title: 'Studio PDF',
-        body: 'Masquez du texte privé, fusionnez relevés et photos du téléphone, réduisez sous la limite du portail et exportez des ZIP d’images.',
-        cta: 'Ouvrir le studio PDF',
-      },
-      {
-        to: '/scrub-image',
-        title: 'Studio images',
-        body: 'Retirez la localisation des photos, recadrez aux formats courants, floutez visages ou étiquettes, et visez des tailles de fichier souples.',
-        cta: 'Ouvrir le studio images',
-      },
-      {
-        to: '/compress-video',
-        title: 'Compresser une vidéo',
-        body: 'Réduisez des clips MP4 et MOV sous les plafonds Discord ou e-mail. L’encodage reste dans ce navigateur.',
-        cta: 'Ouvrir l’outil vidéo',
-      },
-    ],
-    goals: [
-      {
-        to: '/apartment-application-packet',
-        title: 'Préparer un dossier de location ou de prêt',
-        body: 'Combinez PDF bancaires et photos de pièces d’identité, masquez les numéros de compte et réduisez le fichier pour le portail.',
-        cta: 'Commencer le dossier de location',
-      },
-      {
-        to: '/resume-privacy-scrub',
-        title: 'Nettoyer un CV avant de postuler',
-        body: 'Retirez qui a créé le fichier et avec quelle appli, tout en gardant le texte sélectionnable pour les portails d’emploi.',
-        cta: 'Nettoyer un CV',
-      },
-      {
-        to: '/compress-pdf-under-2mb',
-        title: 'Réduire un PDF sous une limite de taille',
-        body: 'Respectez un plafond d’envoi personnalisé (2 Mo par défaut) avec un aperçu de qualité avant toute compression trop agressive.',
-        cta: 'Fixer une limite de taille',
-      },
-      {
-        to: '/scrub-pdf-metadata',
-        title: 'Supprimer les détails cachés du PDF',
-        body: 'Effacez auteur, logiciel et dates d’un PDF reconstruit. Le fichier ne quitte jamais ce navigateur.',
-        cta: 'Retirer les infos du fichier',
-      },
-      {
-        to: '/scrub-image',
-        title: 'Retirer la localisation d’une photo',
-        body: 'Effacez GPS et balises appareil, recadrez aux formats courants et floutez visages ou étiquettes avant de publier ou de déposer.',
-        cta: 'Ouvrir le studio images',
-      },
-      {
-        to: '/compress-video',
-        title: 'Réduire une vidéo pour Discord ou l’e-mail',
-        body: 'Compressez MP4 ou MOV sous les plafonds courants. L’encodage se fait ici ; le clip n’est jamais envoyé.',
-        cta: 'Ouvrir l’outil vidéo',
-      },
-    ],
   },
   faqPage: {
     help: 'Aide',
@@ -386,4 +330,4 @@ const fr: Messages = {
   },
 }
 
-export default fr
+export default fr as Partial<Messages>

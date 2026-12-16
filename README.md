@@ -1,42 +1,34 @@
 # LocalScrub
 
-**[localscrub.app](https://localscrub.app)**: a 100% browser-based, zero-upload privacy toolkit for PDFs, images, and video.
+**[localscrub.app](https://localscrub.app)**: a **pre-share privacy firewall** — stop leaking private data before you hit send.
 
-Drop in PDFs (and phone photos), black out sensitive details, reorder/rotate/delete pages, and export a freshly
-rebuilt PDF or image ZIP with hidden metadata wiped. Adjacent tools scrub photo EXIF/GPS and compress video with
-ffmpeg.wasm. Your files are never uploaded: there is no backend and no analytics.
+Paste a screenshot, scrub a PDF, sanitize logs for AI, or strip GPS from photos. LocalScrub finds and destroys
+hidden metadata and personal data **inside your browser** before you share it. There is no backend and no analytics:
+your files and prompts are never uploaded.
 
-PDF and image tools run from this origin and keep working offline after the page has loaded. The video tool
-downloads the FFmpeg engine from jsDelivr on first use (the WASM is too large to ship in the static build);
-your video still never leaves the browser.
+## Four core modes
+
+1. **Screenshots & Images** (`/scrub-image`) — `Ctrl+V` clipboard paste, optional local OCR secret/PII scan, blur/pixelate, EXIF/GPS wipe, and **Copy clean image to clipboard**.
+2. **Text & AI Prompt Sanitizer** (`/scrub-text`) — reversible masking of emails, phones, IPs, SSNs, cards, URLs, and API keys (`sk-`, `ghp_`, `AKIA`, `Bearer `) plus custom names; re-hydrate AI replies locally.
+3. **PDF Privacy Pipeline** (`/pdf`) — destructive redaction, metadata wipe, photo-to-PDF, portal compression, image ZIP export.
+4. **Video Shrinker** (`/compress-video`) — local `ffmpeg.wasm` size compression for Discord/email caps.
+
+On the homepage, `Ctrl+V` with an image jumps straight into the screenshot guard; pasting plain text offers a one-click jump to `/scrub-text`.
 
 ## Features
 
+- **Clipboard leak guard**: system screenshot → `Ctrl+V` → auto-scan / manual blur → copy clean PNG back into Slack, Discord, Reddit, or X.
+- **Reversible text sanitizer**: deterministic tokens like `[EMAIL_1]` / `[API_KEY_1]`; mapping lives only in tab memory (cleared on Reset or tab close).
 - **Three-step PDF workflow**: Add files → Arrange & Redact → Scrub & Export.
-- **PII auto-detect**: regex scan of the PDF text layer for SSNs, Luhn-valid cards, emails, and phones, with one-click redact.
-- **Image-to-PDF**: drop JPG/PNG/WebP beside PDFs; EXIF/GPS is stripped as pages are built.
-- **PDF-to-image ZIP**: export scrubbed pages as high-res PNG or JPEG in a local ZIP (JSZip).
-- **`/scrub-image`**: EXIF inspector, crop/resize presets (passport, visa, square), DPI, soft size targets, and blur/pixelate.
-- **`/compress-video`**: ffmpeg.wasm shrinks MP4/MOV under Discord (10 MB) or email (25 MB) caps (engine fetched once from jsDelivr; video stays local).
-- **Workflow presets**: *Apartment / Loan Packet*, *Resume Privacy Scrub*, *Strict Portal Limit* (custom size target, default 2 MB).
-- **Destructive redaction**: boxes are stored as normalized (0..1) coordinates and burned into the page
-  bitmap with `ctx.fillRect('#000000')` on a 2.0× (or 1.5×) canvas. The original text under a box is gone,
-  not covered.
-- **Page organizer**: merge multiple files, drag or arrow-key reorder, rotate 90°, delete.
-- **Metadata inspector**: shows Author, Creator, Producer, dates, custom keys, XMP, attachments, form
-  fields and JavaScript found in the originals. **Remove hidden metadata** is on by default; turn it off
-  to keep document Info fields from the first file in the packet.
-- **Clean rebuild**: a brand-new `pdf-lib` document. With metadata removal on, Title/Author/Subject/Keywords/Creator
-  are emptied and Producer is set to `LocalScrub`. Choose **Flatten All Pages (Maximum Privacy)** or
-  **Flatten Redacted Pages Only** (unredacted pages copied via `copyPages`, keeping selectable text for ATS systems).
-- **Compression**: High Quality (JPEG 0.92), Balanced (0.75), Small File (0.55 at 1.5×), plus an optional
-  portal size target. When chasing a size limit, LocalScrub walks a quality ladder and asks before
-  entering aggressive compression, with a page preview so you can cancel or proceed.
-- **Before vs. After summary**: original vs. scrubbed size and the list of removed metadata.
+- **PII auto-detect** (PDF text layer): SSNs, Luhn-valid cards, emails, phones.
+- **Image-to-PDF** with EXIF/GPS stripped; **PDF-to-image ZIP** for portals that reject PDFs.
+- **Workflow presets**: Apartment / Loan Packet, Resume Privacy Scrub, Strict Portal Limit (default 2 MB).
+- **Destructive redaction**: blackouts burned into page pixels, not layered annotations.
+- **Local OCR** for screenshots via `tesseract.js` assets served from `/tesseract` (same origin, CSP-safe).
 
 ## Stack
 
-React 19 · TypeScript · Vite · Tailwind CSS v4 · `pdfjs-dist` · `pdf-lib` · `jszip` · `@ffmpeg/ffmpeg` · `lucide-react`
+React 19 · TypeScript · Vite · Tailwind CSS v4 · `pdfjs-dist` · `pdf-lib` · `jszip` · `@ffmpeg/ffmpeg` · `tesseract.js` · `lucide-react`
 
 ## Running locally
 
@@ -50,38 +42,47 @@ npm run preview   # serve the production build at http://127.0.0.1:4518
 npm run lint
 ```
 
-`npm run dev` and `npm run build` first run `scripts/copy-pdfjs-assets.mjs`, which copies pdf.js standard
-fonts, CMaps, ICC profiles and WASM image decoders into `public/pdfjs/` so they are served from the app's
-own origin. The pdf.js worker is bundled through Vite's `?url` import.
+`npm run dev` and `npm run build` first run asset copy scripts:
+
+- `scripts/copy-pdfjs-assets.mjs` → `public/pdfjs/`
+- `scripts/copy-tesseract-assets.mjs` → `public/tesseract/` (worker, LSTM cores, `eng.traineddata.gz`)
+
+Those folders are gitignored; they are regenerated on every build so OCR stays same-origin under `default-src 'self'`.
+
+PDF and image tools keep working offline after the page has loaded. Video downloads the FFmpeg engine from jsDelivr
+on first use of that route only; your video still never leaves the browser. Screenshot OCR language data is bundled
+locally under `/tesseract`.
 
 ## Privacy guarantees
 
-- Production builds ship a Content-Security-Policy that keeps PDF/image work on this origin (`default-src 'self'`).
-  The video route is allowed to fetch the FFmpeg engine from `cdn.jsdelivr.net` only; user files are never uploaded.
-- `PDFDocumentProxy` instances are destroyed when files are removed or the session is reset, and every
-  `URL.createObjectURL()` blob URL (thumbnails and downloads) is revoked as soon as it is no longer needed.
+- Production builds ship a Content-Security-Policy that keeps work on this origin (`default-src 'self'`).
+  The video route may fetch the FFmpeg engine from `cdn.jsdelivr.net` only; user files are never uploaded.
+- OCR worker, WASM, and English traineddata are served from `/tesseract` on this origin.
+- Text sanitizer maps and clipboard handoffs live in React/module memory only — never `localStorage`.
 
 ## Languages
 
-English is the default at the root (`/`, `/pdf`, …). Five more locales use URL prefixes with no heavy i18n library:
+English is the default at the root (`/`, `/pdf`, …). Five more locales use URL prefixes:
 
 | Code | Language | Example |
 | --- | --- | --- |
-| `en` | English | `/redact-pdf-offline` |
-| `es` | Español | `/es/redact-pdf-offline` |
-| `hi` | हिन्दी | `/hi/pdf` |
-| `pt` | Português | `/pt/scrub-image` |
+| `en` | English | `/scrub-text` |
+| `es` | Español | `/es/scrub-text` |
+| `hi` | हिन्दी | `/hi/scrub-image` |
+| `pt` | Português | `/pt/pdf` |
 | `fr` | Français | `/fr/compress-video` |
 | `de` | Deutsch | `/de/faq` |
 
-Copy lives in `src/i18n/`. `DocumentMeta` sets `html[lang]`, canonical URLs, and `hreflang` alternates. The header language switcher and footer links keep you on the same tool path when you change language.
+Copy lives in `src/i18n/`. `DocumentMeta` sets `html[lang]`, canonical URLs, and `hreflang` alternates.
 
 ## Routes
 
 | Path | Intent |
 | --- | --- |
-| `/` | Marketing home |
-| `/pdf` | PDF studio |
+| `/` | Pre-share privacy firewall home |
+| `/scrub-image` | Clipboard screenshot & photo leak guard |
+| `/scrub-text` | Reversible text / AI prompt sanitizer |
+| `/pdf` | PDF privacy pipeline |
 | `/faq` | FAQ and use cases |
 | `/privacy` | Printable “how this stays private” guide |
 | `/redact-pdf-offline` | General offline redaction |
@@ -89,7 +90,6 @@ Copy lives in `src/i18n/`. `DocumentMeta` sets `html[lang]`, canonical URLs, and
 | `/resume-privacy-scrub` | Resume / ATS-friendly scrub |
 | `/scrub-pdf-metadata` | Metadata removal |
 | `/compress-pdf-under-2mb` | Portal size limit |
-| `/scrub-image` | Image EXIF + crop studio |
 | `/compress-video` | Local video compress |
 
 ## Project layout
@@ -98,11 +98,14 @@ Copy lives in `src/i18n/`. `DocumentMeta` sets `html[lang]`, canonical URLs, and
 src/
 ├── types/pdf.ts                 # PageItem, RedactionBox (normalized), ExportSettings, …
 ├── routes.ts                    # SEO routes and preset deep links
-├── pages/                       # Home, FAQ, /scrub-image, /compress-video
+├── pages/                       # Home, FAQ, scrub-image, scrub-text, compress-video
 ├── content/siteCopy.ts          # Shared FAQ and use-case copy
 ├── seo/DocumentMeta.tsx         # title / Open Graph / canonical / hreflang
 ├── i18n/                        # Lightweight locale catalogs + URL helpers
+├── lib/clipboardHandoff.ts      # In-memory Ctrl+V handoff between routes
 ├── engine/
+│   ├── textSanitizer.ts         # Reversible PII / secret masking
+│   ├── imageSecretScan.ts       # Local OCR + secret pattern boxes
 │   ├── pdfLoader.ts             # pdf.js loading, thumbnails, metadata extraction
 │   ├── piiScanner.ts            # text-layer PII detection
 │   ├── imageImport.ts           # image → PDF with EXIF stripped
@@ -119,4 +122,4 @@ src/
 
 ## License
 
-[MIT](./LICENSE)
+MIT — see [LICENSE](./LICENSE).

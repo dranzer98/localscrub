@@ -1,10 +1,12 @@
 import {
+  ClipboardCopy,
   Crop,
   Download,
   Eraser,
   ImageIcon,
   Loader2,
   Lock,
+  ScanSearch,
   ShieldCheck,
   Trash2,
   Undo2,
@@ -28,8 +30,10 @@ import { useI18n } from '../i18n/I18nContext'
 import { LocaleLink } from '../i18n/LocaleLink'
 import { dismissTip } from '../lib/firstVisitTip'
 import { downloadBytes } from '../engine/imageExport'
+import { scanImageForSecrets } from '../engine/imageSecretScan'
 import { createId } from '../engine/pdfLoader'
 import { readExif, type ExifReport } from '../engine/exif'
+import { takeClipboardHandoff } from '../lib/clipboardHandoff'
 import {
   FULL_CROP,
   PHOTO_PRESETS,
@@ -88,9 +92,13 @@ export default function ScrubImagePage() {
   const [current, setCurrent] = useState<Point | null>(null)
   const [loading, setLoading] = useState(false)
   const [exporting, setExporting] = useState(false)
+  const [copying, setCopying] = useState(false)
+  const [scanning, setScanning] = useState(false)
+  const [scanProgress, setScanProgress] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [format, setFormat] = useState<'image/jpeg' | 'image/png'>('image/jpeg')
   const [lastExportNote, setLastExportNote] = useState<string | null>(null)
+  const [copiedNote, setCopiedNote] = useState<string | null>(null)
 
   const preset = PHOTO_PRESETS.find((p) => p.id === presetId) ?? PHOTO_PRESETS[0]
   const isCustom = presetId === 'custom'
@@ -211,6 +219,8 @@ export default function ScrubImagePage() {
     setError(null)
     setBoxes([])
     setLastExportNote(null)
+    setCopiedNote(null)
+    setScanProgress(null)
     try {
       const report = await readExif(file)
       setExif(report)
@@ -245,6 +255,41 @@ export default function ScrubImagePage() {
       setLoading(false)
     }
   }
+
+  const loadFileRef = useRef(loadFile)
+
+  useEffect(() => {
+    loadFileRef.current = loadFile
+  })
+
+  useEffect(() => {
+    const handoff = takeClipboardHandoff('image')
+    if (handoff?.kind === 'image') {
+      void loadFileRef.current(handoff.file)
+    }
+
+    const onPaste = (event: ClipboardEvent) => {
+      const target = event.target as HTMLElement | null
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+        return
+      }
+      const items = event.clipboardData?.items
+      if (!items) return
+      for (const item of items) {
+        if (!item.type.startsWith('image/')) continue
+        const blob = item.getAsFile()
+        if (!blob) continue
+        event.preventDefault()
+        const file = new File([blob], blob.name || `clipboard-${Date.now()}.png`, {
+          type: blob.type || 'image/png',
+        })
+        void loadFileRef.current(file)
+        return
+      }
+    }
+    window.addEventListener('paste', onPaste)
+    return () => window.removeEventListener('paste', onPaste)
+  }, [])
 
   const toPoint = (event: ReactPointerEvent) => {
     const rect = canvasRef.current?.getBoundingClientRect()
@@ -325,6 +370,92 @@ export default function ScrubImagePage() {
     }
   }
 
+  const buildScrubbedBlob = async () => {
+    if (!sourceRef.current || !fileName || !natural.width) return null
+    return exportScrubbedPhoto({
+      source: sourceRef.current,
+      sourceWidth: natural.width,
+      sourceHeight: natural.height,
+      crop,
+      outWidth: outSize.width,
+      outHeight: outSize.height,
+      blurs: boxes,
+      format,
+      dpi,
+      maxBytes: format === 'image/jpeg' ? maxBytes : null,
+    })
+  }
+
+  const copyCleanImage = async () => {
+    if (!sourceRef.current || !fileName) return
+    setCopying(true)
+    setError(null)
+    setCopiedNote(null)
+    try {
+      const result = await buildScrubbedBlob()
+      if (!result) return
+      // Clipboard image write is widely supported as PNG.
+      let blob = result.blob
+      if (blob.type !== 'image/png') {
+        const bitmap = await createImageBitmap(blob)
+        const canvas = document.createElement('canvas')
+        canvas.width = bitmap.width
+        canvas.height = bitmap.height
+        const ctx = canvas.getContext('2d')
+        if (!ctx) throw new Error('canvas')
+        ctx.drawImage(bitmap, 0, 0)
+        blob = await new Promise<Blob>((resolve, reject) => {
+          canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('png'))), 'image/png')
+        })
+        bitmap.close()
+        canvas.width = 0
+        canvas.height = 0
+      }
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+      setCopiedNote(t.image.copied)
+      dismissTip('image')
+    } catch (e) {
+      console.error(e)
+      setError(t.image.copyFailed)
+    } finally {
+      setCopying(false)
+    }
+  }
+
+  const autoScanSecrets = async () => {
+    if (!sourceRef.current || !natural.width) return
+    setScanning(true)
+    setError(null)
+    setScanProgress(t.image.scanning)
+    try {
+      const detected = await scanImageForSecrets(sourceRef.current, (_ratio, label) => {
+        setScanProgress(label)
+      })
+      if (!detected.length) {
+        setScanProgress(t.image.scanEmpty)
+        return
+      }
+      setBoxes((prev) => [
+        ...prev,
+        ...detected.map((d) => ({
+          id: createId('blur'),
+          x: d.x,
+          y: d.y,
+          width: d.width,
+          height: d.height,
+        })),
+      ])
+      setTool('blur')
+      setScanProgress(t.image.scanFound.replace('{count}', String(detected.length)))
+    } catch (e) {
+      console.error(e)
+      setError(t.image.scanFailed)
+      setScanProgress(null)
+    } finally {
+      setScanning(false)
+    }
+  }
+
   const draft = start && current
     ? (() => {
         let box: NormRect = {
@@ -381,8 +512,9 @@ export default function ScrubImagePage() {
                   {loading ? <Loader2 className="size-6 animate-spin" /> : <Upload className="size-6" />}
                 </span>
                 <span className="text-lg font-semibold text-slate-900">{t.image.openPhoto}</span>
-                <span className="text-sm text-slate-500">
-                  JPG, PNG, or WebP · crop, blur, remove location · stays in this tab
+                <span className="text-sm text-slate-500">{t.image.dropHint}</span>
+                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+                  {t.image.pasteHint}
                 </span>
               </button>
             ) : (
@@ -753,16 +885,43 @@ export default function ScrubImagePage() {
 
               <button
                 type="button"
+                disabled={!fileName || scanning}
+                onClick={() => void autoScanSecrets()}
+                className="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-emerald-300 bg-emerald-50 text-sm font-semibold text-emerald-900 transition hover:bg-emerald-100 disabled:opacity-50"
+              >
+                {scanning ? <Loader2 className="size-4 animate-spin" /> : <ScanSearch className="size-4" />}
+                {scanning ? t.image.scanning : t.image.autoScan}
+              </button>
+              {scanProgress && (
+                <p className="mt-2 text-center text-xs font-medium text-emerald-800">{scanProgress}</p>
+              )}
+
+              <button
+                type="button"
                 disabled={!fileName || exporting}
                 onClick={() => void exportImage()}
-                className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-slate-900 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:opacity-50"
+                className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-slate-900 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:opacity-50"
               >
                 {exporting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
                 {exporting ? t.image.scrubbing : t.image.download}
               </button>
+              <button
+                type="button"
+                disabled={!fileName || copying || exporting}
+                onClick={() => void copyCleanImage()}
+                className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50 disabled:opacity-50"
+              >
+                {copying ? <Loader2 className="size-4 animate-spin" /> : <ClipboardCopy className="size-4" />}
+                {copying ? t.image.copying : t.image.copyClipboard}
+              </button>
               <p className="mt-2 text-center text-xs text-slate-500">
                 {boxes.length} blur region{boxes.length === 1 ? '' : 's'} · 0 bytes uploaded
               </p>
+              {copiedNote && (
+                <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-center text-xs text-emerald-900">
+                  {copiedNote}
+                </p>
+              )}
               {lastExportNote && (
                 <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-center text-xs text-emerald-900">
                   {lastExportNote}

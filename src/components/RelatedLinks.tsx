@@ -2,27 +2,26 @@ import { useI18n } from '../i18n/I18nContext'
 import { LocaleLink } from '../i18n/LocaleLink'
 
 const BY_TOOL: Record<string, string[]> = {
-  pdf: [
-    '/apartment-application-packet',
-    '/compress-pdf-under-2mb',
-    '/resume-privacy-scrub',
-  ],
-  image: ['/scrub-image', '/apartment-application-packet', '/scrub-pdf-metadata'],
-  video: ['/compress-video', '/compress-pdf-under-2mb', '/scrub-image'],
+  pdf: ['/scrub-text', '/scrub-image', '/compress-pdf-under-2mb'],
+  image: ['/scrub-text', '/pdf', '/compress-video'],
+  text: ['/scrub-image', '/pdf', '/compress-video'],
+  video: ['/scrub-image', '/scrub-text', '/pdf'],
 }
 
 export function RelatedLinks({
   tool,
   currentPath,
 }: {
-  tool: 'pdf' | 'image' | 'video'
+  tool: 'pdf' | 'image' | 'text' | 'video'
   currentPath: string
 }) {
   const { t } = useI18n()
   const paths = BY_TOOL[tool].filter((p) => p !== currentPath).slice(0, 3)
-  const items = paths
-    .map((path) => t.home.goals.find((g) => g.to === path) ?? { to: path, title: path, body: '', cta: '' })
-    .filter(Boolean)
+  const items = paths.map((path) => {
+    const fromGoals = t.home.goals.find((g) => g.to === path)
+    const fromTools = t.home.tools.find((g) => g.to === path)
+    return fromGoals ?? fromTools ?? { to: path, title: path, body: '', cta: '' }
+  })
 
   if (!items.length) return null
 

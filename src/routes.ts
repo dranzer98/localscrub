@@ -23,12 +23,12 @@ const byId = (id: string) => {
 export const HOME_ROUTE: AppRoute = {
   path: '/',
   presetId: null,
-  title: 'Redact bank statements & scrub photos in your browser | LocalScrub',
+  title: 'Stop leaking private data before you hit send | LocalScrub',
   description:
-    'Black out PDFs, strip photo GPS, crop passport sizes, and shrink video locally. Free browser tools with zero uploads.',
-  h1: 'Privacy tools that never upload your files.',
+    'Pre-share privacy firewall: paste screenshots, scrub PDFs, sanitize logs for AI, and strip GPS from photos—entirely in your browser with zero uploads.',
+  h1: 'Stop Leaking Private Data Before You Hit Send.',
   lead:
-    'LocalScrub redacts PDFs, strips photo GPS, and compresses video entirely in your browser. Close the tab and nothing remains on a server, because nothing was sent.',
+    'Paste a screenshot, scrub a PDF, sanitize logs for AI, or strip GPS from photos—LocalScrub finds and destroys hidden metadata and personal data inside your browser before you share it.',
   settings: DEFAULT_SETTINGS,
 }
 
@@ -60,12 +60,23 @@ export const TOOL_ROUTES: AppRoute[] = [
   {
     path: '/scrub-image',
     presetId: null,
-    title: 'Remove GPS from a photo offline | LocalScrub',
+    title: 'Clipboard screenshot leak guard offline | LocalScrub',
     description:
-      'Strip GPS and camera tags, crop to passport or visa pixel sizes, lock aspect ratio, blur private details, and hit soft file-size targets. Zero uploads.',
-    h1: 'Wipe photo metadata, crop to size, and blur private details offline.',
+      'Paste a screenshot with Ctrl+V, auto-scan for secrets and PII, blur them locally, strip GPS, and copy a clean image back to your clipboard. Zero uploads.',
+    h1: 'Paste a screenshot, blur secrets, and copy a clean image back.',
     lead:
-      'Drop a JPG, PNG, or WebP to inspect GPS and camera tags, crop to common passport or square sizes with DPI, blur faces or labels, and download a scrubbed image that never left this device. Size presets match common rules; always confirm the official guide before filing.',
+      'Take a screenshot, press Ctrl+V here, optionally auto-scan for emails, phones, SSNs, cards, and API keys, blur what matters, wipe GPS/camera tags, then download or copy the clean PNG/JPEG straight into Slack, Discord, or X—without uploading anything.',
+    settings: DEFAULT_SETTINGS,
+  },
+  {
+    path: '/scrub-text',
+    presetId: null,
+    title: 'Sanitize logs and AI prompts offline | LocalScrub',
+    description:
+      'Mask emails, phones, IPs, SSNs, cards, and API keys in logs, CSVs, or prompts before pasting into ChatGPT or Claude. Re-hydrate AI replies locally. Zero uploads.',
+    h1: 'Sanitize text for AI, then restore real values locally.',
+    lead:
+      'Paste logs, JSON, CSV, or an AI prompt. LocalScrub replaces emails, phones, IPs, SSNs, cards, URLs, and API keys with reversible tokens like [EMAIL_1]. Copy the sanitized text into ChatGPT or Claude, then paste the reply here to restore the originals—mapping stays in this tab only.',
     settings: DEFAULT_SETTINGS,
   },
   {

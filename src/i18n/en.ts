@@ -4,7 +4,8 @@ const en: Messages = {
   loading: 'Loading LocalScrub…',
   nav: {
     pdf: 'PDF',
-    images: 'Images',
+    images: 'Screenshots',
+    text: 'Text / AI',
     video: 'Video',
     faq: 'FAQ',
     privacy: 'Privacy',
@@ -17,45 +18,70 @@ const en: Messages = {
     long: '0 Bytes Uploaded, 100% Offline Ready',
     title: 'Every file is processed in this browser tab. Nothing is sent to a server.',
   },
-  tagline: 'Zero-upload privacy tools',
+  tagline: 'Pre-share privacy firewall',
   footer: {
     privacy: 'How privacy works',
     faq: 'FAQ',
     languages: 'Languages',
   },
   home: {
+    firewallLabel: 'Pre-Share Privacy Firewall',
     scrubPdf: 'Scrub a PDF',
-    scrubPhoto: 'Scrub a photo',
+    scrubPhoto: 'Guard a screenshot',
+    scrubText: 'Sanitize text for AI',
     readFaq: 'Read the FAQ',
+    pasteHint: 'Tip: Ctrl+V a screenshot here to open the leak guard, or paste text to sanitize it for AI.',
+    pasteTextTitle: 'Text detected on your clipboard.',
+    pasteTextBody: 'Open the sanitizer to mask emails, phones, IPs, and API keys before you paste into an AI chat.',
+    pasteTextCta: 'Sanitize this text',
+    pasteDismiss: 'Dismiss',
     goalsHeading: 'What do you need to do?',
-    goalsLead: 'Pick the job. LocalScrub opens the right tool with settings already aimed at that task.',
-    toolsHeading: 'Or jump straight to a tool',
+    goalsLead: 'Pick the job. LocalScrub opens the right pre-share tool with settings already aimed at that task.',
+    toolsHeading: 'Four ways to stop a leak before you hit send',
     toolsLead:
-      'Same privacy promise on every route: files stay in tab memory, with no account and no upload API.',
+      'Same privacy promise on every route: files and prompts stay in tab memory, with no account and no upload API.',
     faqHeading: 'Quick answers',
     seeAllFaqs: 'See all FAQs',
     startLease: 'Start with a lease packet',
     tools: [
       {
+        to: '/scrub-image',
+        title: 'Screenshots & Images',
+        body: 'Ctrl+V a screenshot, auto-scan for secrets, blur them, wipe GPS, and copy a clean image back to your clipboard.',
+        cta: 'Open screenshot guard',
+      },
+      {
+        to: '/scrub-text',
+        title: 'Text & AI Prompt Sanitizer',
+        body: 'Mask PII and API keys in logs, CSVs, or prompts before ChatGPT or Claude, then restore real values locally.',
+        cta: 'Open text sanitizer',
+      },
+      {
         to: '/pdf',
-        title: 'PDF studio',
-        body: 'Black out private text, merge statements with phone photos, shrink under portal limits, and export image ZIPs.',
+        title: 'PDF Privacy Pipeline',
+        body: 'Destructive redaction, metadata wipe, photo-to-PDF, and portal compression—without uploading the packet.',
         cta: 'Open PDF studio',
       },
       {
-        to: '/scrub-image',
-        title: 'Image studio',
-        body: 'Remove location from photos, crop to common form sizes, blur faces or labels, and hit soft file-size targets.',
-        cta: 'Open image studio',
-      },
-      {
         to: '/compress-video',
-        title: 'Video compress',
+        title: 'Video Shrinker',
         body: 'Shrink MP4 and MOV clips under Discord or email caps. Encoding stays in this browser.',
         cta: 'Open video tool',
       },
     ],
     goals: [
+      {
+        to: '/scrub-image',
+        title: 'Blur secrets in a screenshot before posting',
+        body: 'Paste from Win+Shift+S or Cmd+Shift+4, auto-scan for emails and API keys, then copy a clean image into Slack or Discord.',
+        cta: 'Open screenshot guard',
+      },
+      {
+        to: '/scrub-text',
+        title: 'Sanitize a log before pasting into AI',
+        body: 'Replace emails, IPs, and keys with reversible tokens, copy the safe text into ChatGPT, then re-hydrate the reply here.',
+        cta: 'Open text sanitizer',
+      },
       {
         to: '/apartment-application-packet',
         title: 'Prepare a lease or loan packet',
@@ -73,18 +99,6 @@ const en: Messages = {
         title: 'Shrink a PDF under a size limit',
         body: 'Hit a custom upload cap (default 2 MB) with a quality preview before anything too aggressive.',
         cta: 'Set a size limit',
-      },
-      {
-        to: '/scrub-pdf-metadata',
-        title: 'Remove hidden PDF details',
-        body: 'Clear author, software, and dates from a rebuilt PDF. The file never leaves this browser.',
-        cta: 'Strip file info',
-      },
-      {
-        to: '/scrub-image',
-        title: 'Strip location from a photo',
-        body: 'Wipe GPS and camera tags, crop to common form sizes, and blur faces or labels before you post or file.',
-        cta: 'Open image studio',
       },
       {
         to: '/compress-video',
@@ -189,10 +203,49 @@ const en: Messages = {
     runsLocal: 'Runs entirely in this tab. Your files never touch a network.',
   },
   image: {
-    crumb: 'Images',
-    openPhoto: 'Open a photo',
+    crumb: 'Screenshots & Images',
+    openPhoto: 'Drop a photo or press Ctrl+V',
+    dropHint: 'JPG, PNG, or WebP · crop, blur, remove location · stays in this tab',
+    pasteHint: 'Ctrl+V paste from clipboard',
     download: 'Download scrubbed image',
     scrubbing: 'Scrubbing…',
+    copyClipboard: 'Copy clean image to clipboard',
+    copying: 'Copying…',
+    copied: 'Clean image copied — paste it into Slack, Discord, Reddit, or X.',
+    copyFailed: 'Clipboard copy failed. Try Download instead, or allow clipboard permission.',
+    autoScan: 'Auto-scan screenshot for secrets & PII',
+    scanning: 'Scanning locally…',
+    scanEmpty: 'No emails, phones, SSNs, cards, IPs, or API-key patterns found.',
+    scanFound: 'Added {count} blur region(s) from local OCR. Review before copying.',
+    scanFailed: 'Local OCR scan failed. You can still drag to blur manually.',
+  },
+  text: {
+    crumb: 'Text & AI',
+    reset: 'Reset session',
+    openFile: 'Open .txt / .log / .csv',
+    badFile: 'That file could not be read as text in this browser.',
+    copyFailed: 'Clipboard copy failed. Select the text and copy manually.',
+    step1: 'Step 1 — Sanitize before sending',
+    step1Lead:
+      'Paste logs, JSON, CSV, or a prompt. Sensitive values become numbered tokens like [EMAIL_1]. The mapping stays in this tab only.',
+    customWords: 'Custom words / names to mask',
+    customPlaceholder: 'Acme Corp, Jane Doe, Project Nightingale',
+    inputLabel: 'Original text',
+    dropHint: 'Drop .txt, .log, .json, or .csv',
+    inputPlaceholder: 'Paste a log, email thread, CSV row, or AI prompt…',
+    outputLabel: 'Sanitized output',
+    copySanitized: 'Copy sanitized text',
+    copied: 'Copied',
+    step2: 'Step 2 — Re-hydrate AI response',
+    step2Lead:
+      'Paste the AI reply that still contains [EMAIL_1] / [IP_1] tokens. LocalScrub restores the real values using the map from Step 1.',
+    aiReplyLabel: 'AI reply with tokens',
+    aiReplyPlaceholder: 'Paste the model response that includes [EMAIL_1], [API_KEY_1], …',
+    restoredLabel: 'Restored output',
+    copyRestored: 'Copy restored text',
+    needMap: 'Sanitize some text in Step 1 first so tokens can be restored.',
+    privacyNote:
+      'Mapping table never leaves this browser tab. Close the tab or hit Reset session to wipe originals.',
   },
   video: {
     crumb: 'Video',
@@ -222,16 +275,16 @@ const en: Messages = {
     ],
     image: [
       {
-        title: 'Open a photo',
-        body: 'Choose a JPG, PNG, or WebP from your device. It stays in this tab.',
+        title: 'Paste or open a screenshot',
+        body: 'Press Ctrl+V after a system screenshot, or choose a JPG/PNG/WebP. Nothing is uploaded.',
       },
       {
-        title: 'Blur, crop, resize',
-        body: 'Blur private spots, crop to passport or square sizes, and optionally aim for a soft file-size target.',
+        title: 'Auto-scan or drag to blur',
+        body: 'Run a local OCR scan for emails, phones, and API keys, or drag blur boxes by hand. Crop and wipe GPS too.',
       },
       {
-        title: 'Download',
-        body: 'Save a new image with GPS and camera tags removed. Safe to close the tab after.',
+        title: 'Copy clean or download',
+        body: 'Copy the scrubbed image straight back to your clipboard for Slack/Discord, or download a file.',
       },
     ],
     video: [
@@ -250,6 +303,18 @@ const en: Messages = {
     ],
   },
   faqs: [
+    {
+      q: 'Does LocalScrub upload my files or prompts?',
+      a: 'No. PDFs, screenshots, text, and video are processed in your browser tab. Close the tab and nothing remains on a LocalScrub server, because nothing was sent.',
+    },
+    {
+      q: 'How does the screenshot leak guard work?',
+      a: 'Paste a screenshot with Ctrl+V on the image studio (or the homepage). Optionally run a local OCR scan for emails, phones, SSNs, cards, and API-key prefixes, blur those regions, then copy a clean image back to your clipboard.',
+    },
+    {
+      q: 'Is the AI prompt sanitizer reversible?',
+      a: 'Yes. Sensitive values become tokens like [EMAIL_1]. After the model replies, paste that reply into Step 2 to restore originals. The mapping lives only in this tab’s memory.',
+    },
     {
       q: 'Does LocalScrub upload my PDF?',
       a: 'No. Every operation runs in your browser with pdf.js and pdf-lib. Once the page has loaded, you can disconnect from the internet and keep working on PDFs and images.',
@@ -305,11 +370,12 @@ const en: Messages = {
   ],
   routes: {
     home: {
-      title: 'Redact bank statements & scrub photos in your browser | LocalScrub',
+      title: 'Stop leaking private data before you hit send | LocalScrub',
       description:
-        'Black out PDFs, strip photo GPS, crop passport sizes, and shrink video locally. Free browser tools with zero uploads.',
-      h1: 'Privacy tools that never upload your files.',
-      lead: 'LocalScrub redacts PDFs, strips photo GPS, and compresses video entirely in your browser. Close the tab and nothing remains on a server, because nothing was sent.',
+        'Pre-share privacy firewall: paste screenshots, scrub PDFs, sanitize logs for AI, and strip GPS from photos—entirely in your browser with zero uploads.',
+      h1: 'Stop Leaking Private Data Before You Hit Send.',
+      lead:
+        'Paste a screenshot, scrub a PDF, sanitize logs for AI, or strip GPS from photos—LocalScrub finds and destroys hidden metadata and personal data inside your browser before you share it.',
     },
     faq: {
       title: 'How do I redact a PDF offline? LocalScrub FAQ',
@@ -368,11 +434,20 @@ const en: Messages = {
       lead: 'Chase a custom upload cap (default 2 MB) with smaller quality settings. Add phone photos as PDF pages if needed, then LocalScrub warns you before quality drops too far and shows a preview so you can decide whether to proceed.',
     },
     scrubImage: {
-      title: 'Remove GPS from a photo offline | LocalScrub',
+      title: 'Clipboard screenshot leak guard offline | LocalScrub',
       description:
-        'Strip GPS and camera tags, crop to passport or visa pixel sizes, lock aspect ratio, blur private details, and hit soft file-size targets. Zero uploads.',
-      h1: 'Wipe photo metadata, crop to size, and blur private details offline.',
-      lead: 'Drop a JPG, PNG, or WebP to inspect GPS and camera tags, crop to common passport or square sizes with DPI, blur faces or labels, and download a scrubbed image that never left this device. Size presets match common rules; always confirm the official guide before filing.',
+        'Paste a screenshot with Ctrl+V, auto-scan for secrets and PII, blur them locally, strip GPS, and copy a clean image back to your clipboard. Zero uploads.',
+      h1: 'Paste a screenshot, blur secrets, and copy a clean image back.',
+      lead:
+        'Take a screenshot, press Ctrl+V here, optionally auto-scan for emails, phones, SSNs, cards, and API keys, blur what matters, wipe GPS/camera tags, then download or copy the clean PNG/JPEG straight into Slack, Discord, or X—without uploading anything.',
+    },
+    scrubText: {
+      title: 'Sanitize logs and AI prompts offline | LocalScrub',
+      description:
+        'Mask emails, phones, IPs, SSNs, cards, and API keys in logs, CSVs, or prompts before pasting into ChatGPT or Claude. Re-hydrate AI replies locally. Zero uploads.',
+      h1: 'Sanitize text for AI, then restore real values locally.',
+      lead:
+        'Paste logs, JSON, CSV, or an AI prompt. LocalScrub replaces emails, phones, IPs, SSNs, cards, URLs, and API keys with reversible tokens like [EMAIL_1]. Copy the sanitized text into ChatGPT or Claude, then paste the reply here to restore the originals—mapping stays in this tab only.',
     },
     compressVideo: {
       title: 'Shrink a video for Discord or email offline | LocalScrub',
