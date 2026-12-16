@@ -60,9 +60,9 @@ export const TOOL_ROUTES: AppRoute[] = [
   {
     path: '/scrub-image',
     presetId: null,
-    title: 'Clipboard screenshot leak guard offline | LocalScrub',
+    title: 'Offline image privacy tools | LocalScrub',
     description:
-      'Paste a screenshot with Ctrl+V, auto-scan for secrets and PII, blur them locally, strip GPS, and copy a clean image back to your clipboard. Zero uploads.',
+      'Blur secrets in photos or screenshots, strip GPS, and copy a clean image back to your clipboard. Paste with Ctrl+V. Zero uploads.',
     h1: 'Paste a screenshot, blur secrets, and copy a clean image back.',
     lead:
       'Take a screenshot, press Ctrl+V here, optionally auto-scan for emails, phones, SSNs, cards, and API keys, blur what matters, wipe GPS/camera tags, then download or copy the clean PNG/JPEG straight into Slack, Discord, or X, without uploading anything.',

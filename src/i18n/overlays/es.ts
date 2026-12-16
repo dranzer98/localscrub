@@ -3,7 +3,7 @@ import type { Messages } from '../types'
 /** Nested partial overlay merged onto the base catalog. */
 const overlay = {
   "nav": {
-    "images": "Capturas",
+    "images": "Imágenes",
     "text": "Texto / IA",
     "video": "Vídeo",
     "links": "Enlaces",
@@ -24,9 +24,9 @@ const overlay = {
     "tools": [
       {
         "to": "/scrub-image",
-        "title": "Capturas e imágenes",
+        "title": "Imágenes",
         "body": "Ctrl+V una captura, escanea secretos, difumínalos, limpia el GPS y copia una imagen limpia.",
-        "cta": "Abrir protector de capturas"
+        "cta": "Abrir estudio de imágenes"
       },
       {
         "to": "/scrub-text",
@@ -70,7 +70,7 @@ const overlay = {
         "to": "/scrub-image",
         "title": "Difumina secretos de una captura antes de publicarla",
         "body": "Pega desde Win+Shift+S o Cmd+Shift+4, escanea correos y claves API, y copia una imagen limpia a Slack o Discord.",
-        "cta": "Abrir protector de capturas"
+        "cta": "Abrir estudio de imágenes"
       },
       {
         "to": "/scrub-text",
@@ -105,7 +105,7 @@ const overlay = {
     ]
   },
   "image": {
-    "crumb": "Capturas e imágenes",
+    "crumb": "Imágenes",
     "openPhoto": "Suelta una foto o pulsa Ctrl+V",
     "pasteHint": "Pegar con Ctrl+V desde el portapapeles",
     "copyClipboard": "Copiar imagen limpia al portapapeles",
@@ -134,8 +134,8 @@ const overlay = {
       "lead": "Pega logs, JSON, CSV o un prompt. LocalScrub sustituye datos sensibles por tokens reversibles como [EMAIL_1]. Copia el texto saneado a la IA y pega la respuesta aquí para restaurar los originales."
     },
     "scrubImage": {
-      "title": "Protector de capturas del portapapeles sin conexión | LocalScrub",
-      "description": "Pega una captura con Ctrl+V, escanea secretos y PII, difumínalos en local, quita el GPS y copia una imagen limpia. Sin subidas.",
+      "title": "Herramientas de privacidad de imágenes sin conexión | LocalScrub",
+      "description": "Difumina secretos en fotos o capturas, quita el GPS y copia una imagen limpia. Pega con Ctrl+V. Sin subidas.",
       "h1": "Pega una captura, difumina secretos y copia una imagen limpia.",
       "lead": "Haz una captura, pulsa Ctrl+V, escanea correos, teléfonos y claves API, difumina lo necesario, limpia GPS y copia la imagen limpia a Slack, Discord o X, sin subir nada."
     },

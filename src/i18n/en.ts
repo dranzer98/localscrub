@@ -4,7 +4,7 @@ const en: Messages = {
   loading: 'Loading LocalScrub…',
   nav: {
     pdf: 'PDF',
-    images: 'Screenshots',
+    images: 'Images',
     text: 'Text / AI',
     links: 'Links',
     audio: 'Audio',
@@ -33,7 +33,7 @@ const en: Messages = {
     scrubPhoto: 'Guard a screenshot',
     scrubText: 'Sanitize text for AI',
     readFaq: 'Read the FAQ',
-    pasteHint: 'Tip: Ctrl+V a screenshot here to open the leak guard, or paste text to sanitize it for AI.',
+    pasteHint: 'Tip: Ctrl+V a screenshot here to open the image studio, or paste text to sanitize it for AI.',
     pasteTextTitle: 'Text detected on your clipboard.',
     pasteTextBody: 'Open the sanitizer to mask emails, phones, IPs, and API keys before you paste into an AI chat.',
     pasteTextCta: 'Sanitize this text',
@@ -49,9 +49,9 @@ const en: Messages = {
     tools: [
       {
         to: '/scrub-image',
-        title: 'Screenshots & Images',
+        title: 'Images',
         body: 'Ctrl+V a screenshot, auto-scan for secrets, blur them, wipe GPS, and copy a clean image back to your clipboard.',
-        cta: 'Open screenshot guard',
+        cta: 'Open image studio',
       },
       {
         to: '/scrub-text',
@@ -95,7 +95,7 @@ const en: Messages = {
         to: '/scrub-image',
         title: 'Blur secrets in a screenshot before posting',
         body: 'Paste from Win+Shift+S or Cmd+Shift+4, auto-scan for emails and API keys, then copy a clean image into Slack or Discord.',
-        cta: 'Open screenshot guard',
+        cta: 'Open image studio',
       },
       {
         to: '/scrub-text',
@@ -224,7 +224,7 @@ const en: Messages = {
     runsLocal: 'Runs entirely in this tab. Your files never touch a network.',
   },
   image: {
-    crumb: 'Screenshots & Images',
+    crumb: 'Images',
     openPhoto: 'Drop a photo or press Ctrl+V',
     dropHint: 'JPG, PNG, or WebP · crop, blur, remove location · stays in this tab',
     pasteHint: 'Ctrl+V paste from clipboard',
@@ -390,7 +390,7 @@ const en: Messages = {
       a: 'No. PDFs, screenshots, text, and video are processed in your browser tab. Close the tab and nothing remains on a LocalScrub server, because nothing was sent.',
     },
     {
-      q: 'How does the screenshot leak guard work?',
+      q: 'How does the image studio work?',
       a: 'Paste a screenshot with Ctrl+V on the image studio (or the homepage). Optionally run a local OCR scan for emails, phones, SSNs, cards, and API-key prefixes, blur those regions, then copy a clean image back to your clipboard.',
     },
     {
@@ -516,9 +516,9 @@ const en: Messages = {
       lead: 'Chase a custom upload cap (default 2 MB) with smaller quality settings. Add phone photos as PDF pages if needed, then LocalScrub warns you before quality drops too far and shows a preview so you can decide whether to proceed.',
     },
     scrubImage: {
-      title: 'Clipboard screenshot leak guard offline | LocalScrub',
+      title: 'Offline image privacy tools | LocalScrub',
       description:
-        'Paste a screenshot with Ctrl+V, auto-scan for secrets and PII, blur them locally, strip GPS, and copy a clean image back to your clipboard. Zero uploads.',
+        'Blur secrets in photos or screenshots, strip GPS, and copy a clean image back to your clipboard. Paste with Ctrl+V. Zero uploads.',
       h1: 'Paste a screenshot, blur secrets, and copy a clean image back.',
       lead:
         'Take a screenshot, press Ctrl+V here, optionally auto-scan for emails, phones, SSNs, cards, and API keys, blur what matters, wipe GPS/camera tags, then download or copy the clean PNG/JPEG straight into Slack, Discord, or X, without uploading anything.',

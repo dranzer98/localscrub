@@ -3,7 +3,7 @@ import type { Messages } from '../types'
 /** Nested partial overlay merged onto the base catalog. */
 const overlay = {
   "nav": {
-    "images": "Screenshots",
+    "images": "Bilder",
     "text": "Text / KI",
     "video": "Video",
     "links": "Links",
@@ -24,9 +24,9 @@ const overlay = {
     "tools": [
       {
         "to": "/scrub-image",
-        "title": "Screenshots & Bilder",
+        "title": "Bilder",
         "body": "Ctrl+V, Geheimnisse scannen, unscharf machen, GPS wischen, sauberes Bild kopieren.",
-        "cta": "Screenshot-Guard öffnen"
+        "cta": "Bildstudio öffnen"
       },
       {
         "to": "/scrub-text",
@@ -70,7 +70,7 @@ const overlay = {
         "to": "/scrub-image",
         "title": "Geheimnisse im Screenshot vor dem Posten unscharf machen",
         "body": "Von Win+Shift+S oder Cmd+Shift+4 einfügen, E-Mails und API-Schlüssel scannen, sauberes Bild in Slack oder Discord kopieren.",
-        "cta": "Screenshot-Guard öffnen"
+        "cta": "Bildstudio öffnen"
       },
       {
         "to": "/scrub-text",
@@ -105,7 +105,7 @@ const overlay = {
     ]
   },
   "image": {
-    "crumb": "Screenshots & Bilder",
+    "crumb": "Bilder",
     "openPhoto": "Foto ablegen oder Ctrl+V drücken",
     "pasteHint": "Ctrl+V aus der Zwischenablage",
     "copyClipboard": "Sauberes Bild in Zwischenablage kopieren",
@@ -134,8 +134,8 @@ const overlay = {
       "lead": "Fügen Sie Logs, JSON, CSV oder einen Prompt ein. LocalScrub ersetzt sensible Werte durch umkehrbare Token wie [EMAIL_1]. Kopieren Sie den bereinigten Text in die KI und fügen Sie die Antwort hier ein, um Originale wiederherzustellen."
     },
     "scrubImage": {
-      "title": "Zwischenablage-Screenshot-Leak-Guard offline | LocalScrub",
-      "description": "Screenshot mit Ctrl+V einfügen, Geheimnisse und PII scannen, lokal unscharf machen, GPS entfernen und sauberes Bild kopieren. Keine Uploads.",
+      "title": "Offline-Bild-Datenschutz-Tools | LocalScrub",
+      "description": "Geheimnisse in Fotos oder Screenshots unscharf machen, GPS entfernen und ein sauberes Bild kopieren. Mit Ctrl+V einfügen. Keine Uploads.",
       "h1": "Screenshot einfügen, Geheimnisse unscharf machen, sauberes Bild kopieren.",
       "lead": "Screenshot erstellen, Ctrl+V, E-Mails/Telefone/API-Schlüssel scannen, unscharf machen, GPS wischen, dann sauberes Bild in Slack, Discord oder X einfügen, ohne Upload."
     },

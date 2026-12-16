@@ -3,7 +3,7 @@ import type { Messages } from '../types'
 /** Nested partial overlay merged onto the base catalog. */
 const overlay = {
   "nav": {
-    "images": "Capturas",
+    "images": "Imagens",
     "text": "Texto / IA",
     "video": "Vídeo",
     "links": "Links",
@@ -24,9 +24,9 @@ const overlay = {
     "tools": [
       {
         "to": "/scrub-image",
-        "title": "Capturas e imagens",
+        "title": "Imagens",
         "body": "Ctrl+V, analise segredos, desfoque, limpe GPS e copie uma imagem limpa.",
-        "cta": "Abrir guarda de capturas"
+        "cta": "Abrir estúdio de imagens"
       },
       {
         "to": "/scrub-text",
@@ -70,7 +70,7 @@ const overlay = {
         "to": "/scrub-image",
         "title": "Desfoque segredos num screenshot antes de publicar",
         "body": "Cole de Win+Shift+S ou Cmd+Shift+4, analise e-mails e chaves API e copie uma imagem limpa para o Slack ou Discord.",
-        "cta": "Abrir guarda de capturas"
+        "cta": "Abrir estúdio de imagens"
       },
       {
         "to": "/scrub-text",
@@ -105,7 +105,7 @@ const overlay = {
     ]
   },
   "image": {
-    "crumb": "Capturas e imagens",
+    "crumb": "Imagens",
     "openPhoto": "Largue uma foto ou prima Ctrl+V",
     "pasteHint": "Ctrl+V a partir da área de transferência",
     "copyClipboard": "Copiar imagem limpa para a área de transferência",
@@ -134,8 +134,8 @@ const overlay = {
       "lead": "Cole logs, JSON, CSV ou um prompt. O LocalScrub troca dados sensíveis por tokens reversíveis como [EMAIL_1]. Copie o texto limpo para a IA e cole a resposta aqui para restaurar os originais."
     },
     "scrubImage": {
-      "title": "Guarda de capturas da área de transferência | LocalScrub",
-      "description": "Cole uma captura com Ctrl+V, analise segredos e PII, desfoque localmente, remova GPS e copie uma imagem limpa. Sem uploads.",
+      "title": "Ferramentas de privacidade de imagens offline | LocalScrub",
+      "description": "Desfoque segredos em fotos ou capturas, remova GPS e copie uma imagem limpa. Cole com Ctrl+V. Sem uploads.",
       "h1": "Cole uma captura, desfoque segredos e copie uma imagem limpa.",
       "lead": "Faça uma captura, prima Ctrl+V, analise e-mails, telefones e chaves API, desfoque o necessário, limpe GPS e copie a imagem limpa para Slack, Discord ou X, sem enviar nada."
     },

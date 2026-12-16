@@ -6,7 +6,7 @@ Free offline privacy tools that run entirely in your browser. There is no LocalS
 
 ## Core privacy tools
 
-1. **Screenshots & images** (`/scrub-image`): paste with `Ctrl+V`, optional local OCR for secrets/PII, blur, wipe EXIF/GPS, copy a clean image back to the clipboard.
+1. **Images** (`/scrub-image`): paste a screenshot with `Ctrl+V`, optional local OCR for secrets/PII, blur, wipe EXIF/GPS, copy a clean image back to the clipboard.
 2. **Text & AI prompt sanitizer** (`/scrub-text`): mask emails, phones, IPs, SSNs, cards, URLs, and API keys with reversible tokens; restore AI replies in this tab only.
 3. **Link tracker stripper** (`/scrub-link`): remove `utm_*`, `fbclid`, `igshid`, and similar trackers; clean common share URLs.
 4. **PDF privacy pipeline** (`/pdf`): destructive redaction, metadata wipe, photo-to-PDF, portal compression, page-image ZIP export.

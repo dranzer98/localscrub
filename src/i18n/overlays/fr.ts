@@ -3,7 +3,7 @@ import type { Messages } from '../types'
 /** Nested partial overlay merged onto the base catalog. */
 const overlay = {
   "nav": {
-    "images": "Captures",
+    "images": "Images",
     "text": "Texte / IA",
     "video": "Vidéo",
     "links": "Liens",
@@ -24,9 +24,9 @@ const overlay = {
     "tools": [
       {
         "to": "/scrub-image",
-        "title": "Captures et images",
+        "title": "Images",
         "body": "Ctrl+V, scannez secrets, floutez, nettoyez le GPS, copiez une image propre.",
-        "cta": "Ouvrir le garde de captures"
+        "cta": "Ouvrir le studio images"
       },
       {
         "to": "/scrub-text",
@@ -70,7 +70,7 @@ const overlay = {
         "to": "/scrub-image",
         "title": "Floutez les secrets d’une capture avant de publier",
         "body": "Collez depuis Win+Shift+S ou Cmd+Shift+4, scannez e-mails et clés API, puis copiez une image propre dans Slack ou Discord.",
-        "cta": "Ouvrir le garde de captures"
+        "cta": "Ouvrir le studio images"
       },
       {
         "to": "/scrub-text",
@@ -105,7 +105,7 @@ const overlay = {
     ]
   },
   "image": {
-    "crumb": "Captures et images",
+    "crumb": "Images",
     "openPhoto": "Déposez une photo ou appuyez sur Ctrl+V",
     "pasteHint": "Coller avec Ctrl+V depuis le presse-papiers",
     "copyClipboard": "Copier l’image propre dans le presse-papiers",
@@ -134,8 +134,8 @@ const overlay = {
       "lead": "Collez logs, JSON, CSV ou un prompt. LocalScrub remplace les valeurs sensibles par des jetons réversibles comme [EMAIL_1]. Copiez le texte assaini dans l’IA, puis collez la réponse ici pour restaurer les originaux."
     },
     "scrubImage": {
-      "title": "Garde de captures du presse-papiers hors ligne | LocalScrub",
-      "description": "Collez une capture avec Ctrl+V, scannez secrets et PII, floutez localement, retirez le GPS et copiez une image propre. Sans envoi.",
+      "title": "Outils de confidentialité image hors ligne | LocalScrub",
+      "description": "Floutez des secrets dans des photos ou captures, retirez le GPS et copiez une image propre. Collez avec Ctrl+V. Sans envoi.",
       "h1": "Collez une capture, floutez les secrets et copiez une image propre.",
       "lead": "Faites une capture, appuyez sur Ctrl+V, scannez e-mails, téléphones et clés API, floutez le nécessaire, nettoyez le GPS, puis copiez l’image propre dans Slack, Discord ou X, sans rien envoyer."
     },

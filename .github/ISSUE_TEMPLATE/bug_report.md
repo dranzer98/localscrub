@@ -12,7 +12,7 @@ A short description of the unexpected behavior.
 
 ## Which tool?
 
-- [ ] Screenshots & images (`/scrub-image`)
+- [ ] Images (`/scrub-image`)
 - [ ] Text & AI prompt sanitizer (`/scrub-text`)
 - [ ] Link tracker stripper (`/scrub-link`)
 - [ ] PDF privacy pipeline (`/pdf` or a PDF preset)
