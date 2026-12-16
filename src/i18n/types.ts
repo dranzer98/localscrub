@@ -28,6 +28,9 @@ export interface Messages {
     pdf: string
     images: string
     text: string
+    links: string
+    audio: string
+    qr: string
     video: string
     faq: string
     privacy: string
@@ -203,6 +206,63 @@ export interface Messages {
     drop: string
     compress: string
   }
+  link: {
+    crumb: string
+    offlineNote: string
+    modeLabel: string
+    modeSingle: string
+    modeParagraph: string
+    inputSingle: string
+    inputParagraph: string
+    placeholderSingle: string
+    placeholderParagraph: string
+    cleanHeading: string
+    empty: string
+    copyClean: string
+    copied: string
+    copyFailed: string
+    removedCount: string
+    removedHeading: string
+    privacyNote: string
+  }
+  qr: {
+    crumb: string
+    privacyHook: string
+    privacyBody: string
+    tabsLabel: string
+    tabText: string
+    tabWifi: string
+    textLabel: string
+    ssid: string
+    password: string
+    security: string
+    none: string
+    hidden: string
+    fg: string
+    bg: string
+    ecc: string
+    previewAlt: string
+    downloadPng: string
+    downloadSvg: string
+    failed: string
+  }
+  audio: {
+    crumb: string
+    drop: string
+    formats: string
+    staysLocal: string
+    options: string
+    trimSilence: string
+    normalize: string
+    metaNote: string
+    scrubDownload: string
+    working: string
+    loadingEngine: string
+    failed: string
+    done: string
+    downloadAgain: string
+    engineNote: string
+  }
   related: string
   tips: {
     pdfHeading: string
@@ -227,6 +287,9 @@ export interface Messages {
     compressPdf: RouteCopy
     scrubImage: RouteCopy
     scrubText: RouteCopy
+    scrubLink: RouteCopy
+    qrCode: RouteCopy
+    scrubAudio: RouteCopy
     compressVideo: RouteCopy
   }
 }

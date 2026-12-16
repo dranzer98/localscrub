@@ -47,6 +47,9 @@ function routeCopyFor(route: AppRoute, t: Messages): { title: string; descriptio
     '/compress-pdf-under-2mb': 'compressPdf',
     '/scrub-image': 'scrubImage',
     '/scrub-text': 'scrubText',
+    '/scrub-link': 'scrubLink',
+    '/qr-code': 'qrCode',
+    '/scrub-audio': 'scrubAudio',
     '/compress-video': 'compressVideo',
   }
   const key = map[route.path]

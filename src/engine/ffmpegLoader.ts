@@ -110,3 +110,64 @@ function extOf(name: string): string {
   const m = name.match(/\.[a-z0-9]+$/i)
   return m ? m[0].toLowerCase() : '.mp4'
 }
+
+/**
+ * Strip metadata, trim silence, normalize loudness, and export compact MP3.
+ * Reuses the same lazy ffmpeg.wasm instance as /compress-video (CDN core only).
+ */
+export async function scrubAudioFile(options: {
+  file: File
+  trimSilence?: boolean
+  normalize?: boolean
+  onProgress?: (ratio: number, label: string) => void
+  onLog?: (message: string) => void
+}): Promise<{ bytes: Uint8Array; fileName: string; mime: string }> {
+  const { file, trimSilence = true, normalize = true, onProgress, onLog } = options
+  const ffmpeg = await loadFfmpeg(onLog)
+  const { fetchFile } = await import('@ffmpeg/util')
+
+  const inputName = 'ainput' + extOf(file.name)
+  const outputName = 'aoutput.mp3'
+
+  onProgress?.(0.05, 'Loading audio into the local encoder…')
+  await ffmpeg.writeFile(inputName, await fetchFile(file))
+
+  const filters: string[] = []
+  if (trimSilence) {
+    // Trim leading/trailing silence; keep internal pauses mostly intact.
+    filters.push(
+      'silenceremove=start_periods=1:start_silence=0.25:start_threshold=-40dB:detection=peak',
+      'areverse',
+      'silenceremove=start_periods=1:start_silence=0.25:start_threshold=-40dB:detection=peak',
+      'areverse',
+    )
+  }
+  if (normalize) {
+    filters.push('loudnorm=I=-16:TP=-1.5:LRA=11')
+  }
+
+  ffmpeg.on('progress', ({ progress }) => {
+    onProgress?.(Math.min(0.95, 0.1 + progress * 0.85), 'Cleaning audio locally…')
+  })
+
+  onProgress?.(0.1, 'Stripping tags and encoding MP3…')
+  const args = ['-i', inputName, '-map_metadata', '-1', '-vn']
+  if (filters.length) {
+    args.push('-af', filters.join(','))
+  }
+  args.push('-c:a', 'libmp3lame', '-b:a', '128k', outputName)
+  await ffmpeg.exec(args)
+
+  const data = await ffmpeg.readFile(outputName)
+  await ffmpeg.deleteFile(inputName).catch(() => undefined)
+  await ffmpeg.deleteFile(outputName).catch(() => undefined)
+
+  const bytes = data instanceof Uint8Array ? data : new TextEncoder().encode(String(data))
+  onProgress?.(1, 'Done')
+  const stem = file.name.replace(/\.[^.]+$/, '') || 'audio'
+  return {
+    bytes: bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes),
+    fileName: `${stem}-scrubbed.mp3`,
+    mime: 'audio/mpeg',
+  }
+}

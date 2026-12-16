@@ -5,7 +5,10 @@ const overlay = {
   "nav": {
     "images": "Screenshots",
     "text": "Text / KI",
-    "video": "Video"
+    "video": "Video",
+    "links": "Links",
+    "audio": "Audio",
+    "qr": "QR"
   },
   "tagline": "Datenschutz-Firewall vor dem Teilen",
   "home": {
@@ -17,31 +20,49 @@ const overlay = {
     "pasteTextBody": "Öffnen Sie den Bereiniger, um E-Mails, Telefone, IPs und API-Schlüssel zu maskieren, bevor Sie in einen KI-Chat einfügen.",
     "pasteTextCta": "Diesen Text bereinigen",
     "pasteDismiss": "Verwerfen",
-    "toolsHeading": "Vier Wege, Lecks zu stoppen, bevor Sie senden",
+    "toolsHeading": "Jedes Alltagsformat, bereinigt vor dem Teilen",
     "tools": [
       {
         "to": "/scrub-image",
         "title": "Screenshots & Bilder",
-        "body": "Ctrl+V einen Screenshot, Geheimnisse scannen, unscharf machen, GPS wischen und sauberes Bild in die Zwischenablage kopieren.",
+        "body": "Ctrl+V, Geheimnisse scannen, unscharf machen, GPS wischen, sauberes Bild kopieren.",
         "cta": "Screenshot-Guard öffnen"
       },
       {
         "to": "/scrub-text",
-        "title": "Text- & KI-Prompt-Bereiniger",
-        "body": "PII und API-Schlüssel in Logs oder Prompts vor ChatGPT oder Claude maskieren, dann echte Werte lokal wiederherstellen.",
+        "title": "Text- & KI-Bereiniger",
+        "body": "PII und API-Schlüssel vor ChatGPT oder Claude maskieren.",
         "cta": "Text-Bereiniger öffnen"
+      },
+      {
+        "to": "/scrub-link",
+        "title": "Link-Tracker-Entferner",
+        "body": "utm_*, fbclid, igshid entfernen; Amazon/YouTube/Reddit/TikTok/X bereinigen.",
+        "cta": "Link-Scrubber öffnen"
       },
       {
         "to": "/pdf",
         "title": "PDF-Datenschutz-Pipeline",
-        "body": "Zerstörerische Schwärzung, Metadaten-Wipe, Foto-zu-PDF und Portal-Kompression—ohne Upload.",
+        "body": "Schwärzung, Metadaten-Wipe, Foto-zu-PDF—ohne Upload.",
         "cta": "PDF-Studio öffnen"
+      },
+      {
+        "to": "/scrub-audio",
+        "title": "Sprachnotiz-Bereiniger",
+        "body": "ID3 entfernen, Stille kürzen, Lautstärke normalisieren, MP3 exportieren.",
+        "cta": "Audio-Bereiniger öffnen"
       },
       {
         "to": "/compress-video",
         "title": "Video-Verkleinerer",
-        "body": "MP4- und MOV-Clips unter Discord- oder E-Mail-Limits verkleinern. Encoding bleibt in diesem Browser.",
+        "body": "MP4/MOV unter Discord- oder E-Mail-Limits verkleinern.",
         "cta": "Video-Tool öffnen"
+      },
+      {
+        "to": "/qr-code",
+        "title": "Statische QR-Codes",
+        "body": "Direkte URL-/Text-/Wi‑Fi-QR ohne Tracking-Redirects.",
+        "cta": "QR-Generator öffnen"
       }
     ],
     "goals": [
@@ -117,6 +138,24 @@ const overlay = {
       "description": "Screenshot mit Ctrl+V einfügen, Geheimnisse und PII scannen, lokal unscharf machen, GPS entfernen und sauberes Bild kopieren. Keine Uploads.",
       "h1": "Screenshot einfügen, Geheimnisse unscharf machen, sauberes Bild kopieren.",
       "lead": "Screenshot erstellen, Ctrl+V, E-Mails/Telefone/API-Schlüssel scannen, unscharf machen, GPS wischen, dann sauberes Bild in Slack, Discord oder X einfügen—ohne Upload."
+    },
+    "scrubLink": {
+      "title": "Tracking-Tags aus Links offline entfernen | LocalScrub",
+      "description": "Entfernen Sie utm_*, fbclid, gclid, igshid. Bereinigen Sie Amazon/YouTube/Reddit/TikTok/X. Ganzen Absatz einfügen. Keine Uploads.",
+      "h1": "Tracking-Tags entfernen und Share-Links offline bereinigen.",
+      "lead": "URL oder ganze Nachricht einfügen. LocalScrub entfernt Kampagnen-/Klick-IDs und verkürzt Share-URLs zu sauberen kanonischen Links—nur in diesem Tab."
+    },
+    "qrCode": {
+      "title": "Offline-Generator für statische QR-Codes | LocalScrub",
+      "description": "Direkte URL-/Text-/Wi‑Fi-QR im Browser. Keine Tracking-Redirects, kein Ablauf. PNG oder SVG.",
+      "h1": "Statischen QR erzeugen, der nie nach Hause telefoniert.",
+      "lead": "Direkten QR für URL, Notiz oder Wi‑Fi. Nur in diesem Tab—kein Short-Link-Dienst. PNG oder SVG herunterladen."
+    },
+    "scrubAudio": {
+      "title": "Sprachnotizen offline bereinigen | LocalScrub",
+      "description": "ID3 aus m4a/mp3/wav/ogg entfernen, Stille kürzen, normalisieren, MP3 exportieren. Lokales ffmpeg.wasm. Keine Uploads.",
+      "h1": "Sprachnotizen bereinigen: Tags entfernen, Stille kürzen, MP3 exportieren.",
+      "lead": "m4a, mp3, wav oder ogg ablegen. LocalScrub löscht Metadaten, kürzt Stille, normalisiert und lädt ein kompaktes MP3 mit demselben lokalen ffmpeg.wasm wie beim Video herunter."
     }
   }
 }

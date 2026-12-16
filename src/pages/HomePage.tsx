@@ -3,6 +3,9 @@ import {
   ClipboardPaste,
   FileText,
   ImageIcon,
+  Link2,
+  Mic,
+  QrCode,
   ShieldCheck,
   TextCursorInput,
   Video,
@@ -17,7 +20,7 @@ import { stashClipboardHandoff } from '../lib/clipboardHandoff'
 import { DocumentMeta, localizeRoute } from '../seo/DocumentMeta'
 import { HOME_ROUTE } from '../routes'
 
-const ICONS = [ImageIcon, TextCursorInput, FileText, Video] as const
+const ICONS = [ImageIcon, TextCursorInput, Link2, FileText, Mic, Video, QrCode] as const
 
 export default function HomePage() {
   const { t, localize } = useI18n()
@@ -157,7 +160,7 @@ export default function HomePage() {
             {t.home.toolsHeading}
           </h2>
           <p className="mt-2 max-w-2xl text-slate-600">{t.home.toolsLead}</p>
-          <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {t.home.tools.map((tool, i) => {
               const Icon = ICONS[i] ?? FileText
               return (

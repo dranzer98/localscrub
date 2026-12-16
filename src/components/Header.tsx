@@ -41,8 +41,11 @@ export function Header() {
   const tools = [
     { to: '/scrub-image', label: t.nav.images },
     { to: '/scrub-text', label: t.nav.text },
+    { to: '/scrub-link', label: t.nav.links },
     { to: '/pdf', label: t.nav.pdf },
+    { to: '/scrub-audio', label: t.nav.audio },
     { to: '/compress-video', label: t.nav.video },
+    { to: '/qr-code', label: t.nav.qr },
   ] as const
 
   return (
@@ -72,7 +75,7 @@ export function Header() {
                 key={tool.to}
                 to={tool.to}
                 aria-current={active ? 'page' : undefined}
-                className={`rounded-lg px-2.5 py-1.5 text-sm font-medium transition ${
+                className={`rounded-lg px-2 py-1.5 text-xs font-medium transition lg:px-2.5 lg:text-sm ${
                   active
                     ? 'bg-slate-900 text-white'
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'

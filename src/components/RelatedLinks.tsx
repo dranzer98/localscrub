@@ -2,17 +2,20 @@ import { useI18n } from '../i18n/I18nContext'
 import { LocaleLink } from '../i18n/LocaleLink'
 
 const BY_TOOL: Record<string, string[]> = {
-  pdf: ['/scrub-text', '/scrub-image', '/compress-pdf-under-2mb'],
-  image: ['/scrub-text', '/pdf', '/compress-video'],
-  text: ['/scrub-image', '/pdf', '/compress-video'],
-  video: ['/scrub-image', '/scrub-text', '/pdf'],
+  pdf: ['/scrub-text', '/scrub-image', '/scrub-link'],
+  image: ['/scrub-text', '/scrub-link', '/qr-code'],
+  text: ['/scrub-link', '/scrub-image', '/pdf'],
+  link: ['/qr-code', '/scrub-text', '/scrub-image'],
+  qr: ['/scrub-link', '/scrub-text', '/scrub-image'],
+  audio: ['/compress-video', '/scrub-image', '/scrub-link'],
+  video: ['/scrub-audio', '/scrub-image', '/scrub-link'],
 }
 
 export function RelatedLinks({
   tool,
   currentPath,
 }: {
-  tool: 'pdf' | 'image' | 'text' | 'video'
+  tool: 'pdf' | 'image' | 'text' | 'link' | 'qr' | 'audio' | 'video'
   currentPath: string
 }) {
   const { t } = useI18n()

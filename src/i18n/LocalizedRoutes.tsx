@@ -14,6 +14,9 @@ const FaqPage = lazy(() => import('../pages/FaqPage'))
 const PrivacyPage = lazy(() => import('../pages/PrivacyPage'))
 const ScrubImagePage = lazy(() => import('../pages/ScrubImagePage'))
 const ScrubTextPage = lazy(() => import('../pages/ScrubTextPage'))
+const ScrubLinkPage = lazy(() => import('../pages/ScrubLinkPage'))
+const QrGeneratorPage = lazy(() => import('../pages/QrGeneratorPage'))
+const ScrubAudioPage = lazy(() => import('../pages/ScrubAudioPage'))
 const CompressVideoPage = lazy(() => import('../pages/CompressVideoPage'))
 
 /**
@@ -42,6 +45,9 @@ function StrippedRoutes() {
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/scrub-image" element={<ScrubImagePage />} />
         <Route path="/scrub-text" element={<ScrubTextPage />} />
+        <Route path="/scrub-link" element={<ScrubLinkPage />} />
+        <Route path="/qr-code" element={<QrGeneratorPage />} />
+        <Route path="/scrub-audio" element={<ScrubAudioPage />} />
         <Route path="/compress-video" element={<CompressVideoPage />} />
         <Route path="/scrub-pdf" element={<LocalizedRedirect to="/pdf" />} />
         <Route path="*" element={<App />} />

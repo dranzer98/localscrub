@@ -6,12 +6,15 @@ Paste a screenshot, scrub a PDF, sanitize logs for AI, or strip GPS from photos.
 hidden metadata and personal data **inside your browser** before you share it. There is no backend and no analytics:
 your files and prompts are never uploaded.
 
-## Four core modes
+## Everyday formats
 
 1. **Screenshots & Images** (`/scrub-image`) — `Ctrl+V` clipboard paste, optional local OCR secret/PII scan, blur/pixelate, EXIF/GPS wipe, and **Copy clean image to clipboard**.
 2. **Text & AI Prompt Sanitizer** (`/scrub-text`) — reversible masking of emails, phones, IPs, SSNs, cards, URLs, and API keys (`sk-`, `ghp_`, `AKIA`, `Bearer `) plus custom names; re-hydrate AI replies locally.
-3. **PDF Privacy Pipeline** (`/pdf`) — destructive redaction, metadata wipe, photo-to-PDF, portal compression, image ZIP export.
-4. **Video Shrinker** (`/compress-video`) — local `ffmpeg.wasm` size compression for Discord/email caps.
+3. **Link Tracker Stripper** (`/scrub-link`) — strip `utm_*`, `fbclid`, `igshid`, and other trackers; clean Amazon/YouTube/Reddit/TikTok/X share URLs; scrub every link in a pasted paragraph.
+4. **PDF Privacy Pipeline** (`/pdf`) — destructive redaction, metadata wipe, photo-to-PDF, portal compression, image ZIP export.
+5. **Voice Note & Audio Cleaner** (`/scrub-audio`) — strip ID3/metadata, trim silence, normalize, export compact MP3 via the shared local `ffmpeg.wasm` loader.
+6. **Video Shrinker** (`/compress-video`) — local `ffmpeg.wasm` size compression for Discord/email caps.
+7. **Static QR Codes** (`/qr-code`) — direct URL/text/Wi-Fi QR with no tracking redirects; download PNG or SVG.
 
 On the homepage, `Ctrl+V` with an image jumps straight into the screenshot guard; pasting plain text offers a one-click jump to `/scrub-text`.
 
@@ -28,7 +31,7 @@ On the homepage, `Ctrl+V` with an image jumps straight into the screenshot guard
 
 ## Stack
 
-React 19 · TypeScript · Vite · Tailwind CSS v4 · `pdfjs-dist` · `pdf-lib` · `jszip` · `@ffmpeg/ffmpeg` · `tesseract.js` · `lucide-react`
+React 19 · TypeScript · Vite · Tailwind CSS v4 · `pdfjs-dist` · `pdf-lib` · `jszip` · `@ffmpeg/ffmpeg` · `tesseract.js` · `qrcode` · `lucide-react`
 
 ## Running locally
 
@@ -82,6 +85,9 @@ Copy lives in `src/i18n/`. `DocumentMeta` sets `html[lang]`, canonical URLs, and
 | `/` | Pre-share privacy firewall home |
 | `/scrub-image` | Clipboard screenshot & photo leak guard |
 | `/scrub-text` | Reversible text / AI prompt sanitizer |
+| `/scrub-link` | Tracking-parameter & share-link stripper |
+| `/qr-code` | Offline static QR generator (URL / Wi-Fi) |
+| `/scrub-audio` | Voice note metadata strip + silence trim |
 | `/pdf` | PDF privacy pipeline |
 | `/faq` | FAQ and use cases |
 | `/privacy` | Printable “how this stays private” guide |

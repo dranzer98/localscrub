@@ -80,6 +80,39 @@ export const TOOL_ROUTES: AppRoute[] = [
     settings: DEFAULT_SETTINGS,
   },
   {
+    path: '/scrub-link',
+    presetId: null,
+    title: 'Strip tracking tags from links offline | LocalScrub',
+    description:
+      'Remove utm_*, fbclid, gclid, igshid, and other trackers from URLs. Clean Amazon, YouTube, Reddit, TikTok, and X share links. Paste a whole paragraph to scrub every link. Zero uploads.',
+    h1: 'Strip tracking tags and clean share links offline.',
+    lead:
+      'Paste one URL or a whole message. LocalScrub removes campaign and click IDs (utm_*, fbclid, gclid, igshid, si, and more) and collapses messy Amazon/YouTube/Reddit/TikTok/X share URLs to clean canonical links—entirely in this tab.',
+    settings: DEFAULT_SETTINGS,
+  },
+  {
+    path: '/qr-code',
+    presetId: null,
+    title: 'Offline static QR code generator | LocalScrub',
+    description:
+      'Generate direct static QR codes for URLs, text, or Wi-Fi networks in your browser. No tracking redirects, never expires, never phones home. Download PNG or SVG.',
+    h1: 'Make a static QR code that never phones home.',
+    lead:
+      'Create a direct QR for a URL, note, or Wi-Fi network (SSID + password). The code is generated in this tab only—no tracking redirects, no expiry service, and no account. Download PNG or SVG.',
+    settings: DEFAULT_SETTINGS,
+  },
+  {
+    path: '/scrub-audio',
+    presetId: null,
+    title: 'Clean voice notes offline | LocalScrub',
+    description:
+      'Strip ID3/metadata from m4a, mp3, wav, or ogg, trim silence, normalize volume, and export compact MP3 for email or Discord. Runs locally with ffmpeg.wasm. Zero uploads.',
+    h1: 'Scrub voice notes: strip tags, trim silence, export MP3.',
+    lead:
+      'Drop an .m4a, .mp3, .wav, or .ogg. LocalScrub clears hidden metadata, optionally trims leading/trailing silence, normalizes loudness, and downloads a compact MP3—using the same local ffmpeg.wasm engine as the video tool. Your audio never uploads.',
+    settings: DEFAULT_SETTINGS,
+  },
+  {
     path: '/compress-video',
     presetId: null,
     title: 'Shrink a video for Discord or email offline | LocalScrub',

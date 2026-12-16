@@ -5,7 +5,10 @@ const overlay = {
   "nav": {
     "images": "Capturas",
     "text": "Texto / IA",
-    "video": "Vídeo"
+    "video": "Vídeo",
+    "links": "Links",
+    "audio": "Áudio",
+    "qr": "QR"
   },
   "tagline": "Firewall de privacidade antes de partilhar",
   "home": {
@@ -17,31 +20,49 @@ const overlay = {
     "pasteTextBody": "Abra o sanitizador para mascarar e-mails, telefones, IPs e chaves API antes de colar num chat de IA.",
     "pasteTextCta": "Sanitizar este texto",
     "pasteDismiss": "Dispensar",
-    "toolsHeading": "Quatro formas de travar um vazamento antes de enviar",
+    "toolsHeading": "Cada formato do dia a dia, limpo antes de partilhar",
     "tools": [
       {
         "to": "/scrub-image",
         "title": "Capturas e imagens",
-        "body": "Ctrl+V numa captura, analise segredos, desfoque, limpe GPS e copie uma imagem limpa para a área de transferência.",
+        "body": "Ctrl+V, analise segredos, desfoque, limpe GPS e copie uma imagem limpa.",
         "cta": "Abrir guarda de capturas"
       },
       {
         "to": "/scrub-text",
         "title": "Sanitizador de texto e IA",
-        "body": "Mascare PII e chaves API em logs ou prompts antes do ChatGPT ou Claude, depois restaure os valores reais localmente.",
+        "body": "Mascare PII e chaves API antes do ChatGPT ou Claude.",
         "cta": "Abrir sanitizador de texto"
+      },
+      {
+        "to": "/scrub-link",
+        "title": "Removedor de rastreio em links",
+        "body": "Remova utm_*, fbclid, igshid e limpe links Amazon/YouTube/Reddit/TikTok/X.",
+        "cta": "Abrir limpeza de links"
       },
       {
         "to": "/pdf",
         "title": "Pipeline de privacidade PDF",
-        "body": "Redação destrutiva, limpeza de metadados, foto para PDF e compressão para portais—sem enviar o pacote.",
+        "body": "Redação, metadados, foto para PDF e compressão—sem upload.",
         "cta": "Abrir estúdio PDF"
+      },
+      {
+        "to": "/scrub-audio",
+        "title": "Limpador de notas de voz",
+        "body": "Remova ID3, corte silêncio, normalize volume e exporte MP3.",
+        "cta": "Abrir limpador de áudio"
       },
       {
         "to": "/compress-video",
         "title": "Compressor de vídeo",
-        "body": "Reduza clips MP4 e MOV sob limites do Discord ou e-mail. A codificação fica neste navegador.",
+        "body": "Reduza MP4/MOV sob limites do Discord ou e-mail.",
         "cta": "Abrir ferramenta de vídeo"
+      },
+      {
+        "to": "/qr-code",
+        "title": "QR codes estáticos",
+        "body": "Gere QR diretos de URL, texto ou Wi‑Fi sem redirects de tracking.",
+        "cta": "Abrir gerador QR"
       }
     ],
     "goals": [
@@ -117,6 +138,24 @@ const overlay = {
       "description": "Cole uma captura com Ctrl+V, analise segredos e PII, desfoque localmente, remova GPS e copie uma imagem limpa. Sem uploads.",
       "h1": "Cole uma captura, desfoque segredos e copie uma imagem limpa.",
       "lead": "Faça uma captura, prima Ctrl+V, analise e-mails, telefones e chaves API, desfoque o necessário, limpe GPS e copie a imagem limpa para Slack, Discord ou X—sem enviar nada."
+    },
+    "scrubLink": {
+      "title": "Remova tags de rastreio de links offline | LocalScrub",
+      "description": "Remova utm_*, fbclid, gclid, igshid. Limpe links Amazon/YouTube/Reddit/TikTok/X. Cole um parágrafo inteiro. Sem uploads.",
+      "h1": "Remova tags de rastreio e limpe links partilhados offline.",
+      "lead": "Cole um URL ou uma mensagem. O LocalScrub remove IDs de campanha/clique e reduz URLs de partilha a canónicos limpos—só neste separador."
+    },
+    "qrCode": {
+      "title": "Gerador de QR estático offline | LocalScrub",
+      "description": "Gere QR diretos de URL, texto ou Wi‑Fi no browser. Sem redirects de tracking nem expiração. PNG ou SVG.",
+      "h1": "Faça um QR estático que nunca liga para casa.",
+      "lead": "Crie um QR direto para URL, nota ou Wi‑Fi. Gerado só neste separador—sem encurtadores. Descarregue PNG ou SVG."
+    },
+    "scrubAudio": {
+      "title": "Limpe notas de voz offline | LocalScrub",
+      "description": "Remova ID3 de m4a/mp3/wav/ogg, corte silêncio, normalize e exporte MP3. ffmpeg.wasm local. Sem uploads.",
+      "h1": "Limpe notas de voz: remova tags, corte silêncio, exporte MP3.",
+      "lead": "Largue m4a, mp3, wav ou ogg. O LocalScrub limpa metadados, corta silêncio, normaliza e descarrega um MP3 compacto com o mesmo ffmpeg.wasm local do vídeo."
     }
   }
 }
