@@ -61,6 +61,21 @@ own origin. The pdf.js worker is bundled through Vite's `?url` import.
 - `PDFDocumentProxy` instances are destroyed when files are removed or the session is reset, and every
   `URL.createObjectURL()` blob URL (thumbnails and downloads) is revoked as soon as it is no longer needed.
 
+## Languages
+
+English is the default at the root (`/`, `/pdf`, …). Five more locales use URL prefixes with no heavy i18n library:
+
+| Code | Language | Example |
+| --- | --- | --- |
+| `en` | English | `/redact-pdf-offline` |
+| `es` | Español | `/es/redact-pdf-offline` |
+| `hi` | हिन्दी | `/hi/pdf` |
+| `pt` | Português | `/pt/scrub-image` |
+| `fr` | Français | `/fr/compress-video` |
+| `de` | Deutsch | `/de/faq` |
+
+Copy lives in `src/i18n/`. `DocumentMeta` sets `html[lang]`, canonical URLs, and `hreflang` alternates. The header language switcher and footer links keep you on the same tool path when you change language.
+
 ## Routes
 
 | Path | Intent |
@@ -85,7 +100,8 @@ src/
 ├── routes.ts                    # SEO routes and preset deep links
 ├── pages/                       # Home, FAQ, /scrub-image, /compress-video
 ├── content/siteCopy.ts          # Shared FAQ and use-case copy
-├── seo/DocumentMeta.tsx         # title / Open Graph / canonical updates
+├── seo/DocumentMeta.tsx         # title / Open Graph / canonical / hreflang
+├── i18n/                        # Lightweight locale catalogs + URL helpers
 ├── engine/
 │   ├── pdfLoader.ts             # pdf.js loading, thumbnails, metadata extraction
 │   ├── piiScanner.ts            # text-layer PII detection

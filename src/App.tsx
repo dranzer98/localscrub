@@ -13,7 +13,9 @@ import {
   X,
 } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
+import { useI18n } from './i18n/I18nContext'
+import { LocaleLink } from './i18n/LocaleLink'
 import { AuditReportPanel } from './components/AuditReportPanel'
 import { Dropzone } from './components/Dropzone'
 import { ExportPanel } from './components/ExportPanel'
@@ -26,7 +28,6 @@ import { QualityGateDialog } from './components/QualityGateDialog'
 import { RedactionCanvas } from './components/RedactionCanvas'
 import { RelatedLinks } from './components/RelatedLinks'
 import { auditPdfFiles, type FileAuditReport } from './engine/pdfAudit'
-import { PDF_STEPS } from './content/siteCopy'
 import { nextRotation, rotateBoxClockwise } from './engine/geometry'
 import {
   downloadBytes,
@@ -42,7 +43,7 @@ import { createSamplePdf } from './engine/samplePdf'
 import { DEFAULT_PORTAL_LIMIT_BYTES, WORKFLOW_PRESETS, formatBytes } from './engine/settings'
 import { dismissTip } from './lib/firstVisitTip'
 import { SITE_ORIGIN, matchPdfRoute } from './routes'
-import { DocumentMeta } from './seo/DocumentMeta'
+import { DocumentMeta, localizeRoute } from './seo/DocumentMeta'
 import { JsonLd } from './seo/JsonLd'
 import type {
   ExportProgress,
@@ -58,12 +59,6 @@ import { ExportCancelledError } from './types/pdf'
 
 type Step = 'upload' | 'organize' | 'export'
 
-const STEPS: { id: Step; label: string; short: string }[] = [
-  { id: 'upload', label: 'Add files', short: 'Add' },
-  { id: 'organize', label: 'Arrange & Redact', short: 'Redact' },
-  { id: 'export', label: 'Scrub & Export', short: 'Export' },
-]
-
 interface ThumbEntry {
   url: string
   rotation: number
@@ -71,7 +66,13 @@ interface ThumbEntry {
 
 export default function App() {
   const location = useLocation()
-  const route = matchPdfRoute(location.pathname)
+  const { path: appPath, t, localize } = useI18n()
+  const route = localizeRoute(matchPdfRoute(appPath), t)
+  const STEPS: { id: Step; label: string; short: string }[] = [
+    { id: 'upload', label: t.steps.add, short: t.steps.addShort },
+    { id: 'organize', label: t.steps.redact, short: t.steps.redactShort },
+    { id: 'export', label: t.steps.export, short: t.steps.exportShort },
+  ]
 
   const [step, setStep] = useState<Step>('upload')
   const [files, setFiles] = useState<SourceFile[]>([])
@@ -486,25 +487,25 @@ export default function App() {
   const totalSize = files.reduce((n, f) => n + f.size, 0)
   const canAdvance = pages.length > 0
 
-  const showLeaseGuide = activePresetId === 'loan-packet' || location.pathname.includes('apartment')
+  const showLeaseGuide = activePresetId === 'loan-packet' || appPath.includes('apartment')
 
   const howToLd = useMemo(
     () => ({
       '@context': 'https://schema.org',
       '@type': 'HowTo',
-      name: 'Scrub a PDF offline with LocalScrub',
+      name: route.h1,
       description: route.description,
       totalTime: 'PT5M',
       tool: { '@type': 'HowToTool', name: 'Web browser' },
-      step: PDF_STEPS.map((s, i) => ({
+      step: t.tips.pdf.map((s, i) => ({
         '@type': 'HowToStep',
         position: i + 1,
         name: s.title,
         text: s.body,
-        url: `${SITE_ORIGIN}${route.path}`,
+        url: `${SITE_ORIGIN}${localize(route.path)}`,
       })),
     }),
-    [route.description, route.path],
+    [route.description, route.h1, route.path, t.tips.pdf, localize],
   )
 
   return (
@@ -514,7 +515,7 @@ export default function App() {
       <Header />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-16 pt-6 sm:px-6 sm:pt-8">
-        <Stepper step={step} canAdvance={canAdvance} onStep={setStep} />
+        <Stepper step={step} canAdvance={canAdvance} onStep={setStep} steps={STEPS} />
 
         {loadErrors.length > 0 && (
           <div role="alert" className="mb-5 flex items-start justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
@@ -531,7 +532,7 @@ export default function App() {
 
         {step === 'upload' && (
           <>
-            <FirstVisitTip tipId="pdf" steps={PDF_STEPS} heading="Three steps to a clean PDF" />
+            <FirstVisitTip tipId="pdf" steps={t.tips.pdf} heading={t.tips.pdfHeading} />
             {showLeaseGuide && (
               <GuidedLeasePanel
                 status={{
@@ -576,7 +577,9 @@ export default function App() {
                     onClick={() => setStep('organize')}
                     className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 hover:text-emerald-800"
                   >
-                    Continue with {pages.length} loaded page{pages.length === 1 ? '' : 's'}{' '}
+                    {t.pdfStudio.continueWith}{' '}
+                    {pages.length}{' '}
+                    {pages.length === 1 ? t.pdfStudio.page : t.pdfStudio.pages}{' '}
                     <ArrowRight className="size-4" />
                   </button>
                 )}
@@ -585,35 +588,34 @@ export default function App() {
               <aside className="space-y-3 lg:pt-2">
                 <Feature
                   icon={<SquareDashedMousePointer className="size-4" />}
-                  title="Blackouts that stick"
-                  body="Boxes are burned into the page, not layered on top. The text underneath is gone, not just covered."
+                  title={t.pdfStudio.blackoutsStick}
+                  body={t.pdfStudio.blackoutsStickBody}
                 />
                 <Feature
                   icon={<EyeOff className="size-4" />}
-                  title="Who-created-this removed"
-                  body="Author, software name, and dates are cleared from a freshly built PDF. Nothing is uploaded to do it."
+                  title={t.pdfStudio.whoCreated}
+                  body={t.pdfStudio.whoCreatedBody}
                 />
                 <Feature
                   icon={<LayoutGrid className="size-4" />}
-                  title="Build a packet"
-                  body="Merge PDFs and phone photos, auto-find account numbers and SSNs, then download a scrubbed PDF or image ZIP."
+                  title={t.pdfStudio.buildPacket}
+                  body={t.pdfStudio.buildPacketBody}
                 />
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-sm text-emerald-900">
-                  <p className="font-semibold">Questions?</p>
+                  <p className="font-semibold">{t.pdfStudio.questions}</p>
                   <p className="mt-1 text-emerald-800/90">
-                    See the{' '}
-                    <Link to="/faq" className="font-semibold underline-offset-2 hover:underline">
-                      FAQ
-                    </Link>{' '}
-                    for redaction, compression, and image-to-PDF details, or open{' '}
-                    <Link to="/scrub-image" className="font-semibold underline-offset-2 hover:underline">
-                      Images
-                    </Link>{' '}
-                    /{' '}
-                    <Link to="/compress-video" className="font-semibold underline-offset-2 hover:underline">
-                      Video
-                    </Link>
-                    .
+                    {t.pdfStudio.questionsBody}{' '}
+                    <LocaleLink to="/faq" className="font-semibold underline-offset-2 hover:underline">
+                      {t.nav.faq}
+                    </LocaleLink>
+                    {' · '}
+                    <LocaleLink to="/scrub-image" className="font-semibold underline-offset-2 hover:underline">
+                      {t.nav.images}
+                    </LocaleLink>
+                    {' · '}
+                    <LocaleLink to="/compress-video" className="font-semibold underline-offset-2 hover:underline">
+                      {t.nav.video}
+                    </LocaleLink>
                   </p>
                 </div>
               </aside>
@@ -645,10 +647,8 @@ export default function App() {
 
             <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Arrange &amp; redact</h1>
-                <p className="mt-1 text-sm text-slate-500">
-                  Tap a page to black out sensitive details. Drag cards or use the arrows to reorder.
-                </p>
+                <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{t.pdfStudio.arrangeTitle}</h1>
+                <p className="mt-1 text-sm text-slate-500">{t.pdfStudio.arrangeLead}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <input
@@ -665,19 +665,20 @@ export default function App() {
                   }}
                 />
                 <SecondaryButton onClick={() => addInputRef.current?.click()} disabled={loading}>
-                  <FilePlus2 className="size-4" /> {loading ? 'Adding…' : 'Add files'}
+                  <FilePlus2 className="size-4" /> {loading ? t.pdfStudio.adding : t.pdfStudio.addFiles}
                 </SecondaryButton>
                 <SecondaryButton onClick={() => void detectPiiAll()} disabled={piiScanningAll || pages.length === 0}>
-                  <ScanSearch className="size-4" /> {piiScanningAll ? 'Scanning…' : 'Black out detected PII'}
+                  <ScanSearch className="size-4" />{' '}
+                  {piiScanningAll ? t.pdfStudio.scanning : t.pdfStudio.blackoutPii}
                 </SecondaryButton>
                 <SecondaryButton onClick={undoLastAnywhere} disabled={totalBoxes === 0}>
-                  <Undo2 className="size-4" /> Undo last box
+                  <Undo2 className="size-4" /> {t.pdfStudio.undoLast}
                 </SecondaryButton>
                 <SecondaryButton onClick={clearAllBoxes} disabled={totalBoxes === 0}>
-                  <Eraser className="size-4" /> Clear all blackouts
+                  <Eraser className="size-4" /> {t.pdfStudio.clearAll}
                 </SecondaryButton>
                 <SecondaryButton onClick={startOver}>
-                  <RotateCcw className="size-4" /> Start over
+                  <RotateCcw className="size-4" /> {t.pdfStudio.startOver}
                 </SecondaryButton>
                 <button
                   type="button"
@@ -685,7 +686,7 @@ export default function App() {
                   onClick={() => setStep('export')}
                   className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-slate-900 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:opacity-50"
                 >
-                  Continue to export <ArrowRight className="size-4" />
+                  {t.pdfStudio.continueExport} <ArrowRight className="size-4" />
                 </button>
               </div>
             </div>
@@ -772,18 +773,16 @@ export default function App() {
             )}
             <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Scrub &amp; export</h1>
-                <p className="mt-1 text-sm text-slate-500">
-                  Review what will be removed, choose how permanent blackouts are, then download.
-                </p>
+                <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{t.pdfStudio.exportTitle}</h1>
+                <p className="mt-1 text-sm text-slate-500">{t.pdfStudio.exportLead}</p>
               </div>
               <SecondaryButton onClick={() => setStep('organize')}>
-                <ArrowLeft className="size-4" /> Back to pages
+                <ArrowLeft className="size-4" /> {t.pdfStudio.backToPages}
               </SecondaryButton>
             </div>
             {pages.length === 0 ? (
               <p className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
-                There are no pages to export. Go back and add a PDF.
+                {t.pdfStudio.noPages}
               </p>
             ) : (
               <ExportPanel
@@ -805,7 +804,7 @@ export default function App() {
           </div>
         )}
 
-        <RelatedLinks tool="pdf" currentPath={location.pathname} />
+        <RelatedLinks tool="pdf" currentPath={appPath} />
       </main>
 
       <Footer />
@@ -840,16 +839,18 @@ function Stepper({
   step,
   canAdvance,
   onStep,
+  steps,
 }: {
   step: Step
   canAdvance: boolean
   onStep: (step: Step) => void
+  steps: { id: Step; label: string; short: string }[]
 }) {
-  const currentIndex = STEPS.findIndex((s) => s.id === step)
+  const currentIndex = steps.findIndex((s) => s.id === step)
   return (
     <nav aria-label="Workflow" className="mb-8">
       <ol className="flex items-center gap-2 sm:gap-3">
-        {STEPS.map((s, i) => {
+        {steps.map((s, i) => {
           const done = i < currentIndex
           const active = i === currentIndex
           const enabled = i === 0 || canAdvance
@@ -882,7 +883,7 @@ function Stepper({
                   <span className="hidden sm:inline">{s.label}</span>
                 </span>
               </button>
-              {i < STEPS.length - 1 && (
+              {i < steps.length - 1 && (
                 <span className={`h-px flex-1 ${done ? 'bg-emerald-500' : 'bg-slate-200'}`} aria-hidden="true" />
               )}
             </li>

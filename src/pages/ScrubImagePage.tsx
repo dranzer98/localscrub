@@ -20,12 +20,12 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react'
-import { Link } from 'react-router-dom'
 import { FirstVisitTip } from '../components/FirstVisitTip'
 import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
 import { RelatedLinks } from '../components/RelatedLinks'
-import { IMAGE_TIP_STEPS } from '../content/siteCopy'
+import { useI18n } from '../i18n/I18nContext'
+import { LocaleLink } from '../i18n/LocaleLink'
 import { dismissTip } from '../lib/firstVisitTip'
 import { downloadBytes } from '../engine/imageExport'
 import { createId } from '../engine/pdfLoader'
@@ -62,6 +62,7 @@ type ToolMode = 'blur' | 'crop'
 const MIN_BOX_PX = 6
 
 export default function ScrubImagePage() {
+  const { t } = useI18n()
   const route = matchToolRoute('/scrub-image')
   const inputRef = useRef<HTMLInputElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -347,18 +348,18 @@ export default function ScrubImagePage() {
       <Header />
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-16 pt-6 sm:px-6 sm:pt-8">
         <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-emerald-700">
-          <Link to="/" className="hover:underline">
+          <LocaleLink to="/" className="hover:underline">
             LocalScrub
-          </Link>{' '}
-          · Image studio
+          </LocaleLink>{' '}
+          · {t.image.crumb}
         </p>
         <h1 className="max-w-2xl text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
-          {route.h1}
+          {t.routes.scrubImage.h1}
         </h1>
-        <p className="mt-3 max-w-2xl text-base text-slate-600">{route.lead}</p>
+        <p className="mt-3 max-w-2xl text-base text-slate-600">{t.routes.scrubImage.lead}</p>
 
         <div className="mt-6">
-          <FirstVisitTip tipId="image" steps={IMAGE_TIP_STEPS} heading="Three steps to a scrubbed photo" />
+          <FirstVisitTip tipId="image" steps={t.tips.image} heading={t.tips.imageHeading} />
         </div>
 
         <div className="mt-2 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -379,9 +380,7 @@ export default function ScrubImagePage() {
                 <span className="grid size-14 place-items-center rounded-2xl bg-slate-900 text-emerald-400">
                   {loading ? <Loader2 className="size-6 animate-spin" /> : <Upload className="size-6" />}
                 </span>
-                <span className="text-lg font-semibold text-slate-900">
-                  Drop a photo or click to browse
-                </span>
+                <span className="text-lg font-semibold text-slate-900">{t.image.openPhoto}</span>
                 <span className="text-sm text-slate-500">
                   JPG, PNG, or WebP · crop, blur, remove location · stays in this tab
                 </span>
@@ -759,7 +758,7 @@ export default function ScrubImagePage() {
                 className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-slate-900 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:opacity-50"
               >
                 {exporting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
-                {exporting ? 'Scrubbing…' : 'Download scrubbed image'}
+                {exporting ? t.image.scrubbing : t.image.download}
               </button>
               <p className="mt-2 text-center text-xs text-slate-500">
                 {boxes.length} blur region{boxes.length === 1 ? '' : 's'} · 0 bytes uploaded
