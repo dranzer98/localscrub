@@ -56,6 +56,11 @@ export const PRIVACY_ROUTE: AppRoute = {
   settings: DEFAULT_SETTINGS,
 }
 
+/**
+ * Tool deep links. Each path is also registered in LocalizedRoutes and covered
+ * by the Cloudflare Workers SPA fallback (wrangler not_found_handling) so a
+ * hard refresh or shared URL returns the app shell, not a bare 404.
+ */
 export const TOOL_ROUTES: AppRoute[] = [
   {
     path: '/scrub-image',

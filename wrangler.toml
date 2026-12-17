@@ -10,5 +10,8 @@ compatibility_date = "2026-12-15"
 [assets]
 directory = "./dist"
 binding = "ASSETS"
+# Deep links (/scrub-link, /qr-code, /faq, PDF presets, /{lang}/...) need the
+# app shell. worker.js still blocks SPA fallback for /assets, /pdfjs, and
+# crawl meta files (robots.txt, sitemap.xml, site.webmanifest).
 not_found_handling = "single-page-application"
 html_handling = "auto-trailing-slash"
