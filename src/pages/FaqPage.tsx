@@ -1,5 +1,4 @@
 import { useMemo } from 'react'
-import { ComparisonTable } from '../components/ComparisonTable'
 import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
 import { useI18n } from '../i18n/I18nContext'
@@ -124,8 +123,6 @@ export default function FaqPage() {
             ))}
           </ul>
         </section>
-
-        <ComparisonTable />
 
         <section className="mt-14" aria-labelledby="faq-heading">
           <h2 id="faq-heading" className="text-xl font-semibold tracking-tight text-slate-900">

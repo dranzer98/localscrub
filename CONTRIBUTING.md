@@ -59,7 +59,7 @@ src/
 ├── routes.ts                    # SEO routes and preset deep links
 ├── pages/                       # Home, FAQ, scrub-image, scrub-text, scrub-link, scrub-audio, QR, compress-video, privacy
 ├── content/siteCopy.ts          # Shared FAQ and use-case copy
-├── content/privacyCopy.ts       # Privacy comparison copy
+├── content/privacyCopy.ts       # Privacy guide section copy
 ├── seo/DocumentMeta.tsx         # title / Open Graph / canonical / hreflang
 ├── seo/JsonLd.tsx               # Structured data helpers
 ├── i18n/                        # Locale catalogs, overlays, URL helpers
