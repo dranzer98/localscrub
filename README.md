@@ -2,7 +2,7 @@
 
 **Live site:** [https://localscrub.app](https://localscrub.app)
 
-Free offline privacy tools that run entirely in your browser. There is no LocalScrub backend, no accounts, and no analytics. Your files and prompts are never uploaded.
+Free offline privacy tools that run entirely in your browser. There is no account. Your files and prompts are never uploaded.
 
 ## Core privacy tools
 
