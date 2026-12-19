@@ -6,6 +6,10 @@
 # ref, so this introducing pull request previews candidate policy with
 # policy-ref HEAD. After this policy lands on main, remove policy-ref so
 # later pull requests load trusted base-branch policy.
+#
+# Check out the pull request head, not the merge commit. Default checkout
+# fetches GITHUB_SHA as a merge ref, and that fetch failed on this
+# introducing pull request with "couldn't find remote ref".
 
 name: Policy
 
@@ -21,6 +25,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
 
       - uses: actions/setup-node@v4
         with:
