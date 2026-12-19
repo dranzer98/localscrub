@@ -1,0 +1,71 @@
+# Conservative built-in policy for LocalScrub.
+# Built-in rules only. No baseline, packs, or plugins.
+# required-tests is omitted: this tree has no test files, so that rule
+# would fail the current sources for existing debt.
+version: 1
+
+rules:
+  # Keep src/engine and src/types from depending on UI layers.
+  # Current engine files import only other engine modules, src/types, and packages.
+  architecture-boundaries:
+    severity: error
+    options:
+      layers:
+        - name: types
+          paths:
+            - "src/types/**"
+          mayImport:
+            - types
+        - name: engine
+          paths:
+            - "src/engine/**"
+          mayImport:
+            - engine
+            - types
+        - name: app
+          paths:
+            - "src/App.tsx"
+            - "src/main.tsx"
+            - "src/routes.ts"
+            - "src/pages/**"
+            - "src/components/**"
+            - "src/i18n/**"
+            - "src/lib/**"
+            - "src/seo/**"
+            - "src/content/**"
+          mayImport:
+            - app
+            - engine
+            - types
+
+  no-circular-dependencies:
+    severity: error
+    options:
+      ignoreTypeOnly: true
+
+  # LocalScrub is a zero-upload browser app. These packages are not in the
+  # current tree. Literal names also match subpath imports.
+  no-forbidden-imports:
+    severity: error
+    options:
+      forbidden:
+        - "@sentry/browser"
+        - "@sentry/react"
+        - posthog-js
+        - mixpanel-browser
+        - "@amplitude/analytics-browser"
+        - firebase
+        - react-ga
+        - react-ga4
+        - "@hotjar/browser"
+        - "@segment/analytics-next"
+
+  # Warn when deploy or CSP files change. Warning severity keeps existing
+  # debt from failing a check.
+  protected-paths:
+    severity: warning
+    options:
+      paths:
+        - wrangler.toml
+        - public/_headers
+        - LICENSE
