@@ -2,10 +2,8 @@
 # with --base origin/main: after the tip moves the range is empty and the
 # check can exit 0 without evaluating the merged commits.
 #
-# origin/main has no .axiomlet.yml yet. --base loads policy from the base
-# ref, so this introducing pull request previews candidate policy with
-# policy-ref HEAD. After this policy lands on main, remove policy-ref so
-# later pull requests load trusted base-branch policy.
+# Policy now lives on main. --base loads .axiomlet.yml from the base ref,
+# so pull requests use trusted base-branch policy. Do not set policy-ref.
 #
 # This repository uses SHA-256 object IDs. actions/checkout@v4 initializes
 # a SHA-1 git repo, so fetch fails with "couldn't find remote ref" or
@@ -36,4 +34,3 @@ jobs:
         uses: dranzer98/axiomlet@v0.4.3
         with:
           version: "0.4.3"
-          policy-ref: HEAD
